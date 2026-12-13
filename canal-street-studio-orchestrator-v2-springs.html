@@ -1,0 +1,3676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canal Street Studio Orchestrator v2.1 — Spectral Spring Diagrams &amp; Bay Studio</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #121722;
+      --panel-2: #18202e;
+      --panel-3: #1f293b;
+      --ink: #eef2f7;
+      --muted: #8f9eb3;
+      --accent: #c49a6c;
+      --teal: #4ecdc4;
+      --violet: #a78bfa;
+      --rose: #f472b6;
+      --warn: #e09f3e;
+      --ok: #52b788;
+      --danger: #ef4444;
+      --border: #283347;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP WAYFINDING & ORCHESTRATOR SHELL */
+    .orchestrator-header {
+      background: linear-gradient(180deg, #141a26 0%, #0f141e 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.45);
+    }
+    .orch-top-row {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--accent);
+      letter-spacing: 0.01em;
+    }
+    .location-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(78, 205, 196, 0.12);
+      border: 1px solid rgba(78, 205, 196, 0.35);
+      color: var(--teal);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 8px var(--teal);
+    }
+
+    /* PIPELINE STEPPER */
+    .pipeline-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .step-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .step-btn:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+    .step-btn.active {
+      background: var(--panel-3);
+      border-color: var(--teal);
+      color: var(--ink);
+      box-shadow: 0 0 0 1px rgba(78, 205, 196, 0.35);
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #0b0e14;
+      border: 1px solid var(--border);
+      font-size: 0.72rem;
+      font-family: ui-monospace, monospace;
+      color: var(--accent);
+    }
+    .step-btn.active .step-num {
+      background: var(--teal);
+      color: #0b0e14;
+      border-color: var(--teal);
+      font-weight: 800;
+    }
+    .step-arrow {
+      color: #46556e;
+      font-size: 0.85rem;
+      user-select: none;
+    }
+
+    /* CONTRACT BUS TELEMETRY RIBBON */
+    .contract-ribbon {
+      max-width: 1480px;
+      margin: 8px auto 0;
+      padding-top: 8px;
+      border-top: 1px solid rgba(40, 51, 71, 0.7);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.76rem;
+    }
+    .telemetry-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .t-chip {
+      background: #0d1119;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-family: ui-monospace, monospace;
+      color: var(--muted);
+    }
+    .t-chip strong { color: var(--ink); }
+    .t-chip.ok strong { color: var(--ok); }
+    .t-chip.warn strong { color: var(--warn); }
+    .t-chip.danger strong { color: var(--danger); }
+
+    .bus-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .mini-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--accent); }
+    .mini-btn.accent {
+      background: var(--accent);
+      color: #0b0e14;
+      border-color: var(--accent);
+    }
+
+    /* STAGE CONTAINERS */
+    .stage-wrapper {
+      flex: 1;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+    }
+    .stage-view { display: none; }
+    .stage-view.active { display: block; }
+
+    .stage-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+    .stage-banner h1 {
+      margin: 0 0 2px;
+      font-size: 1.15rem;
+      color: var(--ink);
+    }
+    .stage-banner p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .next-stage-btn {
+      background: var(--teal);
+      color: #0b0e14;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .next-stage-btn:hover { filter: brightness(1.06); }
+
+    /* SHARED CARDS & CONTROLS */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    .box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .tag {
+      display: inline-block;
+      background: rgba(224, 159, 62, 0.14);
+      color: var(--warn);
+      border: 1px solid rgba(224, 159, 62, 0.4);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.76rem;
+      margin: 2px 3px 2px 0;
+    }
+    .ctrl-row {
+      margin-bottom: 10px;
+    }
+    .ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .ctrl-label span.val {
+      color: var(--accent);
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    select.studio-select {
+      background: #0d1119;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+    }
+    select.studio-select:focus {
+      outline: none;
+      border-color: var(--teal);
+    }
+    pre.json-box {
+      background: #080b10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 11.5px;
+      color: #dce6f2;
+      overflow: auto;
+      max-height: 360px;
+      margin: 0;
+    }
+
+    /* STAGE 01: GOVERNANCE MATRIX & TABLES */
+    .e0-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin-top: 6px;
+    }
+    .e0-table th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.69rem;
+      letter-spacing: 0.04em;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      background: #0d1119;
+    }
+    .e0-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid rgba(40, 51, 71, 0.55);
+      color: var(--ink);
+      vertical-align: middle;
+    }
+    .e0-table tr:last-child td { border-bottom: none; }
+    .status-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .status-pill.pass {
+      background: rgba(82, 183, 136, 0.16);
+      color: var(--ok);
+      border: 1px solid rgba(82, 183, 136, 0.4);
+    }
+    .status-pill.warn {
+      background: rgba(224, 159, 62, 0.16);
+      color: var(--warn);
+      border: 1px solid rgba(224, 159, 62, 0.4);
+    }
+    .status-pill.stop {
+      background: rgba(239, 68, 68, 0.18);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    /* STAGE 02: SPECTRAL SPRING GRAPH */
+    .graph-layout {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .graph-layout { grid-template-columns: 1fr; }
+    }
+    canvas#graphCanvas {
+      width: 100%;
+      height: 520px;
+      background: #080b10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+      cursor: grab;
+    }
+    canvas#graphCanvas:active { cursor: grabbing; }
+    .eigen-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 52px;
+      margin-top: 8px;
+      padding: 6px;
+      background: #080b10;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .eigen-bar {
+      flex: 1;
+      background: var(--teal);
+      border-radius: 2px 2px 0 0;
+      min-height: 3px;
+      transition: height 0.2s ease;
+    }
+
+    /* STAGE 03 & STAGE 04: WORKBENCHES */
+    .morph-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 355px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1180px) {
+      .morph-layout { grid-template-columns: 1fr; }
+    }
+    .children-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .child-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .child-card:hover { border-color: var(--accent); }
+    .child-card.selected {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 1px rgba(78, 205, 196, 0.4);
+      background: #1b2638;
+    }
+    .child-canvas {
+      width: 100%;
+      height: 128px;
+      background: #080b10;
+      border-radius: 6px;
+      display: block;
+    }
+    .main-viewport-wrap {
+      position: relative;
+      background: #080b10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    canvas#mainMorphCanvas {
+      width: 100%;
+      height: 440px;
+      display: block;
+      cursor: pointer;
+    }
+    .viewport-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      font-size: 0.74rem;
+    }
+    .overlay-badge {
+      background: rgba(11, 14, 20, 0.85);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      color: var(--ink);
+    }
+    .lineage-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .lineage-node {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-family: ui-monospace, monospace;
+      color: var(--muted);
+    }
+    .lineage-node.current {
+      border-color: var(--teal);
+      color: var(--teal);
+      font-weight: 700;
+    }
+    .arb-inspector-card {
+      margin-top: 12px;
+      background: linear-gradient(135deg, #161f2e 0%, #111824 100%);
+      border: 1px solid rgba(78, 205, 196, 0.45);
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+    .arb-pill {
+      display: inline-block;
+      background: rgba(78, 205, 196, 0.16);
+      color: var(--teal);
+      border: 1px solid rgba(78, 205, 196, 0.4);
+      font-family: ui-monospace, monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+
+    /* STAGE 04: FACADE BAY STUDIO */
+    canvas#bayElevationCanvas {
+      width: 100%;
+      height: 310px;
+      background: #080b10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+    .bay-library-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .bay-lib-chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bay-lib-chip:hover { border-color: var(--accent); }
+    .bay-lib-chip.active {
+      border-color: var(--teal);
+      background: #1a2838;
+      color: var(--teal);
+      font-weight: 700;
+    }
+    .zone-assign-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(40, 51, 71, 0.55);
+      font-size: 0.78rem;
+    }
+    .zone-assign-row:last-child { border-bottom: none; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 20px;
+      background: #182234;
+      border: 1px solid var(--teal);
+      color: var(--ink);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <!-- PERSISTENT WAYFINDING & PIPELINE CONTROL SHELL -->
+  <header class="orchestrator-header">
+    <div class="orch-top-row">
+      <div class="brand-cluster">
+        <span class="brand-title">CANAL ST. STUDIO ORCHESTRATOR v2.1</span>
+        <span class="location-pill" id="wayfinding-pill">
+          <span class="pulse-dot"></span>
+          <span id="wayfinding-text">YOU ARE HERE: 01 · NATIONAL CONSTRAINTS (EDGE E0)</span>
+        </span>
+      </div>
+
+      <nav class="pipeline-stepper" aria-label="Pipeline Stages">
+        <button class="step-btn active" data-stage="constraints" id="nav-constraints">
+          <span class="step-num">01</span>
+          <span>National Constraints (Edge E0)</span>
+        </button>
+        <span class="step-arrow">→</span>
+        <button class="step-btn" data-stage="spectral" id="nav-spectral">
+          <span class="step-num">02</span>
+          <span>Spectral Spring Graph (λ₂)</span>
+        </button>
+        <span class="step-arrow">→</span>
+        <button class="step-btn" data-stage="morphology" id="nav-morphology">
+          <span class="step-num">03</span>
+          <span>Typology Evolution</span>
+        </button>
+        <span class="step-arrow">→</span>
+        <button class="step-btn" data-stage="bays" id="nav-bays">
+          <span class="step-num">04</span>
+          <span>Facade Bays &amp; Components</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- LIVE JSON CONTRACT BUS RIBBON -->
+    <div class="contract-ribbon">
+      <div class="telemetry-chips">
+        <span class="t-chip ok" id="ribbon-e0-verdict">E0 GATE: <strong>PASS</strong></span>
+        <span class="t-chip" id="ribbon-tm59">TM59: <strong>24.6 °C</strong> / 26.0 °C</span>
+        <span class="t-chip" id="ribbon-carbon">CO₂: <strong>412</strong> / 450 kg/m²</span>
+        <span class="t-chip" id="ribbon-fiedler">Fiedler λ₂: <strong>0.294</strong></span>
+        <span class="t-chip" id="ribbon-specimen">Courtyard: <strong>GEN-0 · 2 Blocks</strong> (1,480 m² GFA)</span>
+      </div>
+      <div class="bus-actions">
+        <button class="mini-btn" id="btn-export-master-json" title="Download unified JSON contract">Export Master JSON</button>
+        <label class="mini-btn" style="cursor:pointer;">
+          Load JSON
+          <input type="file" id="input-import-json" accept=".json" style="display:none;" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-wrapper">
+
+    <!-- =================================================================== -->
+    <!-- STAGE 01: NATIONAL CONSTRAINTS & EDGE E0 GOVERNANCE GATE            -->
+    <!-- =================================================================== -->
+    <section class="stage-view active" id="stage-constraints">
+      <div class="stage-banner">
+        <div>
+          <h1>Stage 01 · National Constraints &amp; Edge E0 Governance Envelope</h1>
+          <p>Sets the hard statutory walls (Approved Docs A/B/E/M/O, Flood Datum) and elastic performance thresholds (CIBSE TM59, LETI, RIBA 2030) governing all downstream massing and facade bay mutations.</p>
+        </div>
+        <button class="next-stage-btn" data-goto="spectral">Proceed to 02 · Spectral Spring Graph →</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>1. Hard Statutory Walls (Non-Negotiable Legal Ceiling)</h2>
+          <p style="font-size:0.78rem; color:var(--muted); margin-top:0;">Breaching any UK Building Regulation or Nottingham flood datum triggers an immediate <code>STATUTORY_HARD_STOP</code> across all courtyard spawns.</p>
+          <table class="e0-table" id="statutory-walls-table">
+            <thead>
+              <tr>
+                <th>Statutory Rule</th>
+                <th>Governing Code</th>
+                <th>Ceiling / Floor</th>
+                <th>Live Value</th>
+                <th>Gate</th>
+              </tr>
+            </thead>
+            <tbody id="statutory-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>2. Elastic Environmental &amp; ARB Performance Thresholds</h2>
+          <p style="font-size:0.78rem; color:var(--muted); margin-top:0;">Aggregates both massing volume and assigned Stage 04 facade bay glazing/fins into CIBSE TM59 and LETI benchmarks.</p>
+          <table class="e0-table" id="elastic-thresholds-table">
+            <thead>
+              <tr>
+                <th>Performance Lens</th>
+                <th>ARB / Benchmark</th>
+                <th>Target Limit</th>
+                <th>Simulated</th>
+                <th>Gate</th>
+              </tr>
+            </thead>
+            <tbody id="elastic-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>3. Interactive Constraint Stress-Test (Edge E0)</h2>
+          <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">Adjust building and site parameters to test Hard Statutory Stops vs. Elastic Performance Excursions. Changes propagate immediately into the Master JSON Contract, Stage 03, and Stage 04.</p>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Max Escape Travel Distance (Approved Doc B ≤ 18.0 m)</span><span class="val" id="val-escape">16.5 m</span></div>
+            <input type="range" id="ctrl-escape" min="12" max="24" step="0.5" value="16.5" />
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Primary Glulam Clear Span (Approved Doc A ≤ 9.0 m)</span><span class="val" id="val-span">8.4 m</span></div>
+            <input type="range" id="ctrl-span" min="6.0" max="11.5" step="0.2" value="8.4" />
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Ground Plinth Above 24.0 m Datum (Flood Zone ≥ 600 mm)</span><span class="val" id="val-plinth">650 mm</span></div>
+            <input type="range" id="ctrl-plinth" min="300" max="900" step="50" value="650" />
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Baseline Glazing Ratio (CIBSE TM59 &amp; Doc O)</span><span class="val" id="val-glazing">38 %</span></div>
+            <input type="range" id="ctrl-glazing" min="20" max="65" step="1" value="38" />
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Baseline Timber Brise-Soleil Fin Depth</span><span class="val" id="val-fins">450 mm</span></div>
+            <input type="range" id="ctrl-fins" min="0" max="800" step="25" value="450" />
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Quiet Zone Acoustic Coupling (Laplacian λ₂ Target ≤ 0.35)</span><span class="val" id="val-lambda">0.28</span></div>
+            <input type="range" id="ctrl-lambda" min="0.05" max="0.75" step="0.01" value="0.28" />
+          </div>
+
+          <div class="box" style="margin-top:12px;">
+            <div style="font-size:0.76rem; font-weight:700; color:var(--teal); margin-bottom:6px;">ACTIVE COUNTER-MUTATION SUGGESTIONS</div>
+            <div id="counter-mutation-list" style="font-size:0.8rem; color:var(--muted);">All statutory and environmental bounds satisfied.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>4. Live Edge E0 JSON Contract Payload</h2>
+          <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">This payload acts as the single source of truth shared between Constraints, Spectral Graph, Massing, and Facade Bay Components.</p>
+          <pre class="json-box" id="e0-json-preview"></pre>
+
+          <div style="margin-top:12px;">
+            <span class="tag">Approved Doc A / B / E / M / O</span>
+            <span class="tag">CIBSE TM59 ≤ 26.0°C</span>
+            <span class="tag">LETI ≤ 450 kgCO₂e/m²</span>
+            <span class="tag">RIBA 2030 ≤ 65 kWh/m²/yr</span>
+            <span class="tag">ARB: CAK · D · RE · MPL · PE</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 02: SPECTRAL SPRING DIAGRAMS & LAPLACIAN EIGENSPACE           -->
+    <!-- =================================================================== -->
+    <section class="stage-view" id="stage-spectral">
+      <div class="stage-banner">
+        <div>
+          <h1>Stage 02 · Spectral Spring Diagrams &amp; Laplacian Eigenspace</h1>
+          <p>Live spring-mass relaxation anchored in normalized Laplacian eigenspace (v₂, v₃) across Tripartite Hierarchy, Laplacian Eigenspace, Program Zoning (T1–T6), and the ARB / OCR Competency Cluster.</p>
+        </div>
+        <button class="next-stage-btn" data-goto="morphology">Proceed to 03 · Typology Evolution →</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="mini-btn accent" id="btn-layout-eigen">Laplacian Eigenspace (v₂, v₃)</button>
+            <button class="mini-btn" id="btn-layout-program">Program Zoning &amp; Corridors (T1–T6)</button>
+            <button class="mini-btn" id="btn-layout-arb">ARB / OCR Cluster Spring</button>
+            <button class="mini-btn" id="btn-layout-tripartite">Tripartite Hierarchy</button>
+            <button class="mini-btn" id="btn-toggle-unfold" style="border-color:var(--teal); color:var(--teal);">Unfold Selected Cluster</button>
+            <button class="mini-btn" id="btn-pulse-springs" style="border-color:var(--accent); color:var(--accent);">Pluck Springs</button>
+          </div>
+          <div style="font-size:0.78rem; color:var(--muted);">
+            Drag any node to stretch springs · <strong id="kron-summary-label" style="color:var(--teal);">Spectral Spring Equilibrium: 187 Register Nodes → 23 Active Clusters</strong>
+          </div>
+        </div>
+
+        <div class="graph-layout">
+          <div>
+            <canvas id="graphCanvas"></canvas>
+            <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; font-size:0.76rem; color:var(--muted);">
+              <span><strong style="color:#c49a6c;">●</strong> Canal St Vertices (V1–V4)</span>
+              <span><strong style="color:#6366f1;">●</strong> Anchor Standards (14 of 187)</span>
+              <span><strong style="color:#4ecdc4;">●</strong> ARB / OCR Clusters (CAK, D, RE, MPL, PE)</span>
+              <span><strong style="color:#38bdf8;">●</strong> Unfolded Sub-Nodes / Corridors</span>
+              <span><strong style="color:#a78bfa;">●</strong> Quiet Acoustic Springs</span>
+              <span style="margin-left:auto; color:var(--teal);">∿ Helical Spring Stiffness ∝ Edge Weight wᵢⱼ</span>
+            </div>
+          </div>
+
+          <div class="box">
+            <div id="node-inspector-panel">
+              <div style="font-size:0.72rem; font-weight:700; color:var(--teal); text-transform:uppercase;">Node &amp; Spectral Spring Inspector</div>
+              <h3 style="margin:4px 0 6px; font-size:1rem;">Select or drag any node to test spring tension</h3>
+              <p style="font-size:0.8rem; color:var(--muted); margin:0;">Each edge acts as a Hookean spring anchored to the node's normalized Laplacian eigenvector coordinates (v₂, v₃), visually revealing spectral clustering and acoustic decoupling.</p>
+            </div>
+
+            <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+              <div style="font-size:0.74rem; font-weight:700; color:var(--accent); text-transform:uppercase;">Graph Laplacian Eigenvalues (λ₁ … λ₁₀)</div>
+              <div class="eigen-bars" id="eigen-bars"></div>
+              <div style="font-size:0.76rem; color:var(--muted); margin-top:6px;">
+                Fiedler Value <strong id="fiedler-readout" style="color:var(--teal);">λ₂ = 0.294</strong> · Acoustic Coupling <strong id="coupling-readout" style="color:var(--ink);">0.28</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 03: CANAL STREET COURTYARD MASSING EVOLUTION WORKBENCH        -->
+    <!-- =================================================================== -->
+    <section class="stage-view" id="stage-morphology">
+      <div class="stage-banner">
+        <div>
+          <h1>Stage 03 · Canal Street Courtyard Massing Evolution (3D Component Assembly)</h1>
+          <p>Evolves multi-block courtyards with instanced facade bay variants assigned per elevation zone, internal corridors, and click-to-inspect ARB callouts.</p>
+        </div>
+        <button class="next-stage-btn" data-goto="bays">Proceed to 04 · Facade Bays &amp; Components →</button>
+      </div>
+
+      <div class="morph-layout">
+        <!-- LEFT: 4 SPAWNED COURTYARD CHILDREN -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h2 style="margin:0;">1. Spawned Courtyard Children</h2>
+            <button class="mini-btn" id="btn-respawn">Re-Spawn</button>
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin:0 0 10px;">Select a spawned massing child to load into the main site viewport and center adaptation sliders around its DNA.</p>
+
+          <div class="children-grid" id="children-grid">
+            <div class="child-card selected" data-child-idx="0">
+              <canvas class="child-canvas" id="childCanvas0"></canvas>
+              <div style="display:flex; justify-content:space-between; margin-top:5px; font-size:0.74rem;">
+                <strong id="child-title-0">Option A</strong>
+                <span style="color:var(--teal);" id="child-tag-0">Stepped</span>
+              </div>
+            </div>
+            <div class="child-card" data-child-idx="1">
+              <canvas class="child-canvas" id="childCanvas1"></canvas>
+              <div style="display:flex; justify-content:space-between; margin-top:5px; font-size:0.74rem;">
+                <strong id="child-title-1">Option B</strong>
+                <span style="color:var(--teal);" id="child-tag-1">Twin Bars</span>
+              </div>
+            </div>
+            <div class="child-card" data-child-idx="2">
+              <canvas class="child-canvas" id="childCanvas2"></canvas>
+              <div style="display:flex; justify-content:space-between; margin-top:5px; font-size:0.74rem;">
+                <strong id="child-title-2">Option C</strong>
+                <span style="color:var(--teal);" id="child-tag-2">Offset</span>
+              </div>
+            </div>
+            <div class="child-card" data-child-idx="3">
+              <canvas class="child-canvas" id="childCanvas3"></canvas>
+              <div style="display:flex; justify-content:space-between; margin-top:5px; font-size:0.74rem;">
+                <strong id="child-title-3">Option D</strong>
+                <span style="color:var(--teal);" id="child-tag-3">Atrium</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div style="font-size:0.74rem; font-weight:700; color:var(--muted); text-transform:uppercase;">Evolutionary Lineage Trail</div>
+            <div class="lineage-strip" id="lineage-strip">
+              <span class="lineage-node current">GEN-0 (Seed Cube → 2-Block Court)</span>
+            </div>
+          </div>
+
+          <!-- ARB & STATUTORY ELEMENT CRITIQUE INSPECTOR -->
+          <div class="arb-inspector-card" id="arb-3d-inspector">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <span style="font-size:0.7rem; font-weight:800; color:var(--teal); letter-spacing:0.04em;">ARB &amp; STATUTORY ELEMENT CALLOUT</span>
+              <span style="font-size:0.68rem; color:var(--muted);">Click any 3D element</span>
+            </div>
+            <div id="arb-inspector-body">
+              <div style="font-weight:700; font-size:0.86rem; color:var(--ink); margin-bottom:3px;" id="arb-el-title">Facade Bay Component Assembly (Stage 04 Coupled)</div>
+              <div style="margin-bottom:5px;" id="arb-el-badges">
+                <span class="arb-pill">ARB: D-2 / RE-1</span>
+                <span class="arb-pill">Approved Doc O &amp; TM59</span>
+              </div>
+              <p style="font-size:0.75rem; color:var(--muted); margin:0; line-height:1.4;" id="arb-el-desc">
+                Each 3.2 m structural bay renders its assigned Facade Bay Variant from Stage 04—articulating mullions, solid timber/brick spandrels, and solar shading fins per elevation zone.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CENTER: MAIN SITE VIEWPORT -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+            <h2 style="margin:0;">Active Site Massing &amp; Component Viewport</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="mini-btn accent" id="btn-toggle-rotation" title="Start or pause turntable rotation">❚❚ Pause Spin</button>
+              <button class="mini-btn" id="btn-sun-mode" title="Cycle Nottingham 52.95°N solar angle">Sun: Winter (14°)</button>
+              <button class="mini-btn accent" id="btn-toggle-program" title="Toggle V1 Program Zoning (T1-T6) vs Tectonic Material">T1–T6 Zones</button>
+              <button class="mini-btn" id="btn-toggle-corridors" title="Toggle X-Ray Internal Corridors & Threshold Circulation">Corridors X-Ray</button>
+              <button class="mini-btn" id="btn-cam-plan" title="Top-down courtyard site plan view">Plan View</button>
+              <button class="mini-btn" id="btn-reset-cam">Reset Cam</button>
+            </div>
+          </div>
+
+          <div class="main-viewport-wrap">
+            <canvas id="mainMorphCanvas"></canvas>
+            <div class="viewport-overlay">
+              <span class="overlay-badge" id="hud-specimen">GEN-0 · 2 Blocks · 1,480 m² GFA</span>
+              <span class="overlay-badge" id="hud-dims">Court: 412 m² · Winter Sun: 68%</span>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; font-size:0.73rem; color:var(--muted); align-items:center;" id="program-legend-bar">
+            <span><strong style="color:#f97316;">■</strong> T1 Canal Café</span>
+            <span><strong style="color:#38bdf8;">■</strong> T2 Maker Workshop</span>
+            <span><strong style="color:#eab308;">■</strong> T3/T4 Studios</span>
+            <span><strong style="color:#a855f7;">■</strong> T5/T6 Quiet Archive</span>
+            <span><strong style="color:#38bdf8;">━</strong> Internal Corridor</span>
+            <span><strong style="color:#10b981;">■</strong> Acoustic Buffer (λ₂)</span>
+            <span><strong style="color:#f43f5e;">■</strong> Escape Core</span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+            <button class="next-stage-btn" id="btn-conform-next" style="width:100%;">CONFORM &amp; SPAWN NEXT GEN</button>
+            <button class="mini-btn" id="btn-revert-parent" style="width:100%; font-size:0.8rem;">Revert to Parent Seed</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: CENTERED COURTYARD ADAPTATION & EXPORT -->
+        <div class="card">
+          <h2>2. Adapt Blocks &amp; Courtyard</h2>
+          <p style="font-size:0.76rem; color:var(--muted); margin:0 0 10px;">Sliders auto-center around your chosen child and update Edge E0 thermal, carbon, and component counts in real time.</p>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Spawned Volumes (1 Seed → 2–4 Court Wings)</span><span class="val" id="m-val-blocks">2 Blocks</span></div>
+            <input type="range" id="m-blocks" min="1" max="4" step="1" value="2" />
+          </div>
+
+          <!-- BLOCK A (NORTH) INDEPENDENT CONTROLS -->
+          <div class="box" style="margin-bottom:8px; padding:8px 10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="font-size:0.74rem; color:var(--accent);">BLOCK A · NORTH BAR</strong>
+              <span style="font-size:0.7rem; font-family:ui-monospace, monospace; color:var(--rose);" id="m-val-cores-a">1 Core</span>
+            </div>
+            <div class="ctrl-row" style="margin-bottom:6px;">
+              <div class="ctrl-label"><span>Floors (Height)</span><span class="val" id="m-val-floorsA">4 Floors</span></div>
+              <input type="range" id="m-floorsA" min="2" max="6" step="1" value="4" />
+            </div>
+            <div class="ctrl-row" style="margin-bottom:0;">
+              <div class="ctrl-label"><span>Length (E–W Span)</span><span class="val" id="m-val-lengthA">22.0 m</span></div>
+              <input type="range" id="m-lengthA" min="14.0" max="32.0" step="0.5" value="22.0" />
+            </div>
+          </div>
+
+          <!-- BLOCK B (SOUTH CANAL) INDEPENDENT CONTROLS -->
+          <div class="box" id="ctrl-group-blockB" style="margin-bottom:8px; padding:8px 10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="font-size:0.74rem; color:#f97316;">BLOCK B · SOUTH CANAL BAR</strong>
+              <span style="font-size:0.7rem; font-family:ui-monospace, monospace; color:var(--rose);" id="m-val-cores-b">1 Core</span>
+            </div>
+            <div class="ctrl-row" style="margin-bottom:6px;">
+              <div class="ctrl-label"><span>Floors (Height)</span><span class="val" id="m-val-floorsB">3 Floors</span></div>
+              <input type="range" id="m-floorsB" min="1" max="5" step="1" value="3" />
+            </div>
+            <div class="ctrl-row" style="margin-bottom:0;">
+              <div class="ctrl-label"><span>Length (E–W Span)</span><span class="val" id="m-val-lengthB">22.0 m</span></div>
+              <input type="range" id="m-lengthB" min="14.0" max="32.0" step="0.5" value="22.0" />
+            </div>
+          </div>
+
+          <!-- BLOCK C (WEST WING) INDEPENDENT CONTROLS -->
+          <div class="box" id="ctrl-group-blockC" style="display:none; margin-bottom:8px; padding:8px 10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="font-size:0.74rem; color:var(--teal);">BLOCK C · WEST LINKING WING</strong>
+              <span style="font-size:0.7rem; font-family:ui-monospace, monospace; color:var(--muted);">U-Court</span>
+            </div>
+            <div class="ctrl-row" style="margin-bottom:6px;">
+              <div class="ctrl-label"><span>Floors (Height)</span><span class="val" id="m-val-floorsC">3 Floors</span></div>
+              <input type="range" id="m-floorsC" min="1" max="5" step="1" value="3" />
+            </div>
+            <div class="ctrl-row" style="margin-bottom:0;">
+              <div class="ctrl-label"><span>Wing Width (E–W)</span><span class="val" id="m-val-widthC">7.2 m</span></div>
+              <input type="range" id="m-widthC" min="5.0" max="11.0" step="0.2" value="7.2" />
+            </div>
+          </div>
+
+          <!-- BLOCK D (EAST WING) INDEPENDENT CONTROLS -->
+          <div class="box" id="ctrl-group-blockD" style="display:none; margin-bottom:8px; padding:8px 10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="font-size:0.74rem; color:var(--violet);">BLOCK D · EAST LINKING WING</strong>
+              <span style="font-size:0.7rem; font-family:ui-monospace, monospace; color:var(--muted);">Cloister</span>
+            </div>
+            <div class="ctrl-row" style="margin-bottom:6px;">
+              <div class="ctrl-label"><span>Floors (Height)</span><span class="val" id="m-val-floorsD">2 Floors</span></div>
+              <input type="range" id="m-floorsD" min="1" max="5" step="1" value="2" />
+            </div>
+            <div class="ctrl-row" style="margin-bottom:0;">
+              <div class="ctrl-label"><span>Wing Width (E–W)</span><span class="val" id="m-val-widthD">7.2 m</span></div>
+              <input type="range" id="m-widthD" min="5.0" max="11.0" step="0.2" value="7.2" />
+            </div>
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Courtyard Gap (N–S Separation)</span><span class="val" id="m-val-gap">12.5 m</span></div>
+            <input type="range" id="m-gap" min="4.0" max="20.0" step="0.5" value="12.5" />
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Relative Block Shift (Lateral X-Stagger)</span><span class="val" id="m-val-shift">0.0 m</span></div>
+            <input type="range" id="m-shift" min="-8.0" max="8.0" step="0.5" value="0.0" />
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Structural Bay Depth (<span id="corridor-typology-tag" style="color:var(--teal);">Central Spine</span>)</span><span class="val" id="m-val-depth">8.4 m</span></div>
+            <input type="range" id="m-depth" min="6.0" max="11.0" step="0.2" value="8.4" />
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Baseline Glazing Ratio (Coupled to E0)</span><span class="val" id="m-val-glazing">38 %</span></div>
+            <input type="range" id="m-glazing" min="20" max="65" step="1" value="38" />
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Baseline Solar Fin Depth (Coupled to E0)</span><span class="val" id="m-val-fins">450 mm</span></div>
+            <input type="range" id="m-fins" min="0" max="800" step="25" value="450" />
+          </div>
+
+          <div class="box" style="margin-top:8px;">
+            <div style="font-size:0.74rem; font-weight:700; color:var(--accent); margin-bottom:4px;">3D PRINT &amp; MASTER CONTRACT EXPORT</div>
+            <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--muted); margin-bottom:8px;">
+              <span>1:250 Print: <strong style="color:var(--ink);" id="m-print-dims">128 × 116 × 64 mm</strong></span>
+              <span style="color:var(--ok);">Site: 1,237.2 m²</span>
+            </div>
+            <button class="mini-btn accent" id="btn-export-stl" style="width:100%; padding:8px;">Export Massing Model (.STL)</button>
+            <button class="mini-btn" id="btn-export-contract-s3" style="width:100%; margin-top:6px;">Save Master Contract (.JSON)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 04: FACADE BAY SPAWNER, COMPONENT LIBRARY & ZONE ASSIGNMENT   -->
+    <!-- =================================================================== -->
+    <section class="stage-view" id="stage-bays">
+      <div class="stage-banner">
+        <div>
+          <h1>Stage 04 · Parametric Facade Bay Spawner &amp; Component Assembly Studio</h1>
+          <p>Craft a 3.2 m × 3.6 m timber-and-glass facade bay, spawn 4 evolutionary bay children, save your favorites to the Bay Library, and assign variants across specific building zones—updating 3D elevations and Edge E0 live.</p>
+        </div>
+        <button class="next-stage-btn" data-goto="morphology">← View Assigned Bays on 3D Courtyard</button>
+      </div>
+
+      <div class="morph-layout">
+        <!-- LEFT: BAY WORKBENCH & SAVED BAY LIBRARY -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <h2 style="margin:0;">1. Craft &amp; Save Facade Bay</h2>
+            <button class="mini-btn accent" id="btn-save-bay-variant">+ Save to Library</button>
+          </div>
+          <p style="font-size:0.76rem; color:var(--muted); margin:0 0 10px;">Design a parent bay module (3.2 m grid × 3.6 m floor height), spawn mutated children, and save variants to dress different building elevations.</p>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Bay Glazing Ratio</span><span class="val" id="bay-val-glazing">42 %</span></div>
+            <input type="range" id="bay-glazing" min="15" max="80" step="1" value="42" />
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Vertical Timber Mullions (Panes per 3.2 m Bay)</span><span class="val" id="bay-val-mullions">3 Panes</span></div>
+            <input type="range" id="bay-mullions" min="1" max="5" step="1" value="3" />
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Solid Timber/Brick Spandrel Sill Height</span><span class="val" id="bay-val-spandrel">900 mm</span></div>
+            <input type="range" id="bay-spandrel" min="0" max="1800" step="100" value="900" />
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Brise-Soleil Fin Projection Depth</span><span class="val" id="bay-val-fin">450 mm</span></div>
+            <input type="range" id="bay-fin" min="0" max="850" step="25" value="450" />
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label"><span>Horizontal Transom Louvre / Sun-Shelf</span><span class="val" id="bay-val-transom">1 Transom</span></div>
+            <input type="range" id="bay-transom" min="0" max="2" step="1" value="1" />
+          </div>
+
+          <div class="box" style="margin-top:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:0.74rem; color:var(--teal);">SAVED BAY COMPONENT LIBRARY</strong>
+              <span style="font-size:0.7rem; color:var(--muted);" id="bay-lib-count">4 Variants</span>
+            </div>
+            <div class="bay-library-chips" id="bay-library-chips"></div>
+          </div>
+        </div>
+
+        <!-- CENTER: LIVE ELEVATION BAY PREVIEW & 4 SPAWNED BAY CHILDREN -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h2 style="margin:0;">2. Elevation Bay Study &amp; Spawned Bay Children</h2>
+            <div style="display:flex; gap:6px;">
+              <button class="mini-btn" id="btn-spawn-bays">Spawn 4 Bay Variants</button>
+              <button class="mini-btn accent" id="btn-export-bay-svg">Export Bay Elevation (.SVG)</button>
+            </div>
+          </div>
+
+          <canvas id="bayElevationCanvas"></canvas>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; margin-bottom:6px;">
+            <span style="font-size:0.74rem; font-weight:700; color:var(--muted); text-transform:uppercase;">Spawned Bay Children (Click to Load into Workbench)</span>
+            <span style="font-size:0.74rem; color:var(--teal);" id="active-bay-telemetry">Carbon: 185 kgCO₂e/bay · SHGC: 0.34</span>
+          </div>
+
+          <div class="children-grid" id="bay-children-grid"></div>
+        </div>
+
+        <!-- RIGHT: ZONE ASSIGNMENT MATRIX & LIVE COMPONENT SCHEDULE -->
+        <div class="card">
+          <h2>3. Assign Variants to Building Zones</h2>
+          <p style="font-size:0.76rem; color:var(--muted); margin:0 0 8px;">Map any saved Bay Variant onto specific elevations and program tiers. Stage 03 3D facades and Stage 01 thermal/carbon metrics update immediately.</p>
+
+          <div class="box" style="margin-bottom:12px;">
+            <div class="zone-assign-row">
+              <div><strong style="color:#f97316;">Canal Street Ground (T1)</strong><br/><span style="font-size:0.7rem; color:var(--muted);">Block B South Plinth</span></div>
+              <select class="studio-select zone-bay-select" data-zone="canalGround"></select>
+            </div>
+            <div class="zone-assign-row">
+              <div><strong style="color:#eab308;">South Upper Studios (T3/T4)</strong><br/><span style="font-size:0.7rem; color:var(--muted);">Block B Upper Tiers</span></div>
+              <select class="studio-select zone-bay-select" data-zone="southUpper"></select>
+            </div>
+            <div class="zone-assign-row">
+              <div><strong style="color:#38bdf8;">North Ground Workshop (T2)</strong><br/><span style="font-size:0.7rem; color:var(--muted);">Block A Ground Plinth</span></div>
+              <select class="studio-select zone-bay-select" data-zone="northWorkshop"></select>
+            </div>
+            <div class="zone-assign-row">
+              <div><strong style="color:#a855f7;">Quiet Archive Tier (T5/T6)</strong><br/><span style="font-size:0.7rem; color:var(--muted);">Top Sheltered Levels</span></div>
+              <select class="studio-select zone-bay-select" data-zone="quietArchive"></select>
+            </div>
+            <div class="zone-assign-row">
+              <div><strong style="color:var(--teal);">Courtyard Inner Faces</strong><br/><span style="font-size:0.7rem; color:var(--muted);">Inward Court &amp; Wings C/D</span></div>
+              <select class="studio-select zone-bay-select" data-zone="courtyardInner"></select>
+            </div>
+          </div>
+
+          <h2>4. Live Bill of Components (Schedule)</h2>
+          <div class="box" id="component-schedule-box" style="font-size:0.76rem; line-height:1.55;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. UNIFIED MASTER CONTRACT, COMPONENT LIBRARY & WAYFINDING STATE BUS
+    // =========================================================================
+    const masterState = {
+      activeStage: 'constraints',
+      constraints: {
+        escapeTravelM: 16.5,
+        glulamSpanM: 8.4,
+        floodPlinthMm: 650,
+        glazingRatioPct: 38,
+        finDepthMm: 450,
+        quietLambda2: 0.28,
+        autoStairCores: 1
+      },
+      spectral: {
+        layoutMode: 'eigen',
+        selectedNodeId: 'ARB_RE',
+        fiedlerValue: 0.294,
+        eigenvalues: [],
+        unfoldedClusters: new Set(),
+        totalRegisterNodes: 187
+      },
+      generation: 0,
+      selectedChildIndex: 0,
+      lineage: ['GEN-0 (Seed Cube → 2-Block Court)'],
+      parentGenome: {
+        blockCount: 2,
+        floorsA: 4,
+        floorsB: 3,
+        floorsC: 3,
+        floorsD: 2,
+        courtyardGapM: 12.5,
+        shiftXM: 0.0,
+        blockDepthM: 8.4,
+        blockLengthA: 22.0,
+        blockLengthB: 22.0,
+        wingWidthC: 7.2,
+        wingWidthD: 7.2,
+        glazingRatioPct: 38,
+        finDepthMm: 450,
+        label: 'Seed Courtyard'
+      },
+      workingGenome: {
+        blockCount: 2,
+        floorsA: 4,
+        floorsB: 3,
+        floorsC: 3,
+        floorsD: 2,
+        courtyardGapM: 12.5,
+        shiftXM: 0.0,
+        blockDepthM: 8.4,
+        blockLengthA: 22.0,
+        blockLengthB: 22.0,
+        wingWidthC: 7.2,
+        wingWidthD: 7.2,
+        glazingRatioPct: 38,
+        finDepthMm: 450,
+        label: 'Stepped Courtyard'
+      },
+      children: [],
+      bayWorkbench: {
+        id: 'BAY-WORK',
+        name: 'Custom Studio Bay',
+        glazingPct: 42,
+        mullions: 3,
+        spandrelMm: 900,
+        finDepthMm: 450,
+        transoms: 1,
+        accentHex: '#c49a6c'
+      },
+      bayLibrary: [
+        { id: 'BAY-01', name: 'BAY-01 · Solar Brise-Soleil', glazingPct: 38, mullions: 3, spandrelMm: 900, finDepthMm: 550, transoms: 1, accentHex: '#eab308' },
+        { id: 'BAY-02', name: 'BAY-02 · Canal Café Shopfront', glazingPct: 72, mullions: 2, spandrelMm: 200, finDepthMm: 150, transoms: 1, accentHex: '#f97316' },
+        { id: 'BAY-03', name: 'BAY-03 · Workshop Clerestory', glazingPct: 32, mullions: 4, spandrelMm: 1500, finDepthMm: 200, transoms: 1, accentHex: '#38bdf8' },
+        { id: 'BAY-04', name: 'BAY-04 · Quiet Archive Slot', glazingPct: 24, mullions: 2, spandrelMm: 1200, finDepthMm: 650, transoms: 0, accentHex: '#a855f7' }
+      ],
+      baySpawnChildren: [],
+      zoneBayAssignments: {
+        canalGround: 'BAY-02',
+        southUpper: 'BAY-01',
+        northWorkshop: 'BAY-03',
+        quietArchive: 'BAY-04',
+        courtyardInner: 'BAY-01'
+      },
+      autoRotate: true,
+      showProgramZones: true,
+      showCorridors: false,
+      sunMode: 'winter'
+    };
+
+    const ARB_ELEMENT_CATALOG = {
+      plinth: {
+        title: '650 mm Brick & CLT Flood Resilience Plinth',
+        badges: ['ARB: RE-1 / CAK-1', 'EA Flood Standing Advice', 'Approved Doc C'],
+        desc: 'Elevates the ground-floor slab above the 24.0 m ASL Canal Street flood datum (≥ 600 mm statutory threshold) while providing masonry thermal mass.'
+      },
+      t1_cafe: {
+        title: 'T1 · Public Canal Café & Civic Frontage',
+        badges: ['ARB: CAK-1 / D-1', 'Nottingham NMDC', 'Approved Doc M'],
+        desc: 'Activates the Canal Street waterfront edge with level threshold access, transparent ground frontage, and assigned BAY-02 glazed shopfront modules.'
+      },
+      t2_workshop: {
+        title: 'T2 · Double-Height Timber & STL Maker Workshop',
+        badges: ['ARB: D-2 / MPL-3', 'Approved Doc A (≤ 9.0 m Span)', 'CDM 2015'],
+        desc: 'Heavy fabrication hall housed in the North glulam bay with high-spandrel clerestory facade modules.'
+      },
+      t3_studios: {
+        title: 'T3 / T4 · Collaborative Design Studios & Digital Twin Lab',
+        badges: ['ARB: D-2 / RE-1', 'CIBSE TM59 ≤ 26.0 °C', 'LETI ≤ 450 kgCO₂e/m²'],
+        desc: 'Primary cross-laminated timber (CLT) studio decks dressed with assigned Stage 04 facade bay components.'
+      },
+      t5_archive: {
+        title: 'T5 / T6 · Sheltered Quiet Archive & Research Sanctum',
+        badges: ['ARB: D-1 / RE-1', 'Approved Doc E (Sound)', 'Fiedler λ₂ ≤ 0.35'],
+        desc: 'Positioned on the upper quiet tier with deep-reveal acoustic facade bays and decoupled from active workshop noise.'
+      },
+      corridor: {
+        title: 'Internal Circulation Spine & Courtyard Gallery Loop',
+        badges: ['ARB: D-2 / RE-1 / PE-2', 'Approved Doc B & M (1.8 m)', 'BS 9999'],
+        desc: 'Adapts automatically to structural depth: single-loaded sunlit courtyard gallery at ≤ 8.0 m depth, or 1.8 m central spine corridor at > 8.0 m.'
+      },
+      acoustic_buffer: {
+        title: 'Approved Doc E Acoustic Isolation Slab & Airlock',
+        badges: ['ARB: RE-1 / D-2', 'Approved Doc E / BS 8233', 'Laplacian λ₂ Gate'],
+        desc: 'Floating acoustic floor assembly enforcing the spectral Fiedler partition (λ₂ ≤ 0.35) between active studio/workshop floors and the T5/T6 Quiet Archive.'
+      },
+      escape_core: {
+        title: 'Protected CLT / Masonry Fire Escape Stair Tower',
+        badges: ['ARB: RE-1 / PE-2', 'Approved Doc B (≤ 18.0 m)', 'BS 9991 / PAS 9980'],
+        desc: 'Automatically spawns a secondary roof-overrun escape core (ESC-2) whenever block length exceeds 23.0 m, keeping single-direction travel distance strictly under 18.0 m.'
+      },
+      fins: {
+        title: 'Parametric Facade Bay Component (Stage 04)',
+        badges: ['ARB: D-2 / RE-1', 'Approved Doc O / CIBSE TM59', 'RIBA 2030'],
+        desc: 'Instanced 3.2 m elevation bay component driven by your Stage 04 Bay Library assignment—governing mullions, spandrel height, and brise-soleil projection.'
+      },
+      courtyard_void: {
+        title: 'Microclimatic Courtyard Void & Towpath Threshold',
+        badges: ['ARB: CAK-1 / D-1', 'Nottingham NMDC', 'CIBSE TM59'],
+        desc: 'Stepped South block height and N–S courtyard gap maintain > 65% winter solar access across the shared civic garden.'
+      }
+    };
+
+    function getBayById(id) {
+      return masterState.bayLibrary.find((b) => b.id === id) || masterState.bayLibrary[0];
+    }
+
+    function updateArbInspector(elementKey) {
+      const info = ARB_ELEMENT_CATALOG[elementKey] || ARB_ELEMENT_CATALOG.fins;
+      const titleEl = document.getElementById('arb-el-title');
+      const badgesEl = document.getElementById('arb-el-badges');
+      const descEl = document.getElementById('arb-el-desc');
+      if (titleEl) titleEl.textContent = info.title;
+      if (badgesEl) {
+        badgesEl.innerHTML = info.badges.map((b) => `<span class="arb-pill">${b}</span>`).join('');
+      }
+      if (descEl) descEl.textContent = info.desc;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function switchStage(stageId) {
+      masterState.activeStage = stageId;
+      document.querySelectorAll('.stage-view').forEach((el) => el.classList.remove('active'));
+      document.getElementById('stage-' + stageId).classList.add('active');
+
+      document.querySelectorAll('.step-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-stage') === stageId);
+      });
+
+      const titles = {
+        constraints: 'YOU ARE HERE: 01 · NATIONAL CONSTRAINTS (EDGE E0)',
+        spectral: 'YOU ARE HERE: 02 · SPECTRAL SPRING DIAGRAMS & EIGENSPACE (λ₂)',
+        morphology: 'YOU ARE HERE: 03 · COURTYARD MASSING & 3D COMPONENTS',
+        bays: 'YOU ARE HERE: 04 · FACADE BAY SPAWNER & COMPONENT LIBRARY'
+      };
+      document.getElementById('wayfinding-text').textContent = titles[stageId];
+
+      if (stageId === 'spectral') {
+        setTimeout(() => startSpectralSpringLoop(), 20);
+      } else {
+        stopSpectralSpringLoop();
+      }
+
+      if (stageId === 'morphology') {
+        masterState.workingGenome.glazingRatioPct = masterState.constraints.glazingRatioPct;
+        masterState.workingGenome.finDepthMm = masterState.constraints.finDepthMm;
+        masterState.workingGenome.blockDepthM = masterState.constraints.glulamSpanM;
+        syncSlidersFromWorkingGenome();
+        setTimeout(() => {
+          resizeMorphViewports();
+          rebuildMainMorphMesh();
+          rebuildChildMorphMeshes();
+        }, 20);
+      } else if (stageId === 'bays') {
+        setTimeout(() => {
+          renderBayStudio();
+        }, 20);
+      }
+      updateSharedRibbon();
+    }
+
+    // =========================================================================
+    // 2. STAGE 01 & COMPONENT SCHEDULE AGGREGATOR
+    // =========================================================================
+    function computeAutoStairCores(lengthM) {
+      return lengthM > 23.0 ? 2 : 1;
+    }
+
+    function computeBlockEscapeTravel(lengthM, cores) {
+      const effectiveSpan = cores === 1 ? (lengthM - 3.2) : (lengthM * 0.5 - 2.4);
+      return Number(Math.max(9.5, effectiveSpan + 2.8).toFixed(1));
+    }
+
+    function computeComponentSchedule(g) {
+      const lenA = g.blockLengthA || 22.0;
+      const lenB = g.blockLengthB || 22.0;
+      const wC = g.wingWidthC || 7.2;
+      const wD = g.wingWidthD || 7.2;
+
+      const baysPerFloorA = Math.max(3, Math.round(lenA / 3.2));
+      const baysPerFloorB = g.blockCount >= 2 ? Math.max(3, Math.round(lenB / 3.2)) : 0;
+      const baysPerFloorC = g.blockCount >= 3 ? Math.max(2, Math.round(Math.max(4.0, g.courtyardGapM - 0.4) / 3.2)) : 0;
+      const baysPerFloorD = g.blockCount >= 4 ? Math.max(2, Math.round(Math.max(4.0, g.courtyardGapM - 0.4) / 3.2)) : 0;
+
+      const zoneCounts = {
+        canalGround: baysPerFloorB * 2,
+        southUpper: Math.max(0, g.floorsB - 1) * baysPerFloorB * 2,
+        northWorkshop: baysPerFloorA * 2,
+        quietArchive: (g.floorsA >= 3 ? baysPerFloorA * 2 : 0) + (g.blockCount >= 2 && g.floorsB >= 3 ? baysPerFloorB * 2 : 0),
+        courtyardInner: Math.max(0, g.floorsA - 2) * baysPerFloorA * 2 + (baysPerFloorC * g.floorsC + baysPerFloorD * g.floorsD) * 2
+      };
+
+      const countsByBayId = {};
+      let weightedGlazingSum = 0;
+      let weightedFinSum = 0;
+      let totalBays = 0;
+
+      Object.entries(zoneCounts).forEach(([zoneKey, cnt]) => {
+        if (cnt <= 0) return;
+        const bayId = masterState.zoneBayAssignments[zoneKey] || 'BAY-01';
+        const bayObj = getBayById(bayId);
+        countsByBayId[bayId] = (countsByBayId[bayId] || 0) + cnt;
+        weightedGlazingSum += bayObj.glazingPct * cnt;
+        weightedFinSum += bayObj.finDepthMm * cnt;
+        totalBays += cnt;
+      });
+
+      const effectiveGlazingPct = totalBays > 0 ? Math.round(weightedGlazingSum / totalBays) : masterState.constraints.glazingRatioPct;
+      const effectiveFinMm = totalBays > 0 ? Math.round(weightedFinSum / totalBays) : masterState.constraints.finDepthMm;
+
+      return { zoneCounts, countsByBayId, totalBays, effectiveGlazingPct, effectiveFinMm };
+    }
+
+    function computeCourtyardMetrics(g) {
+      const lenA = g.blockLengthA || 22.0;
+      const lenB = g.blockLengthB || 22.0;
+      const wC = g.wingWidthC || 7.2;
+      const wD = g.wingWidthD || 7.2;
+      const areaA = g.blockDepthM * lenA;
+      const areaB = g.blockCount >= 2 ? g.blockDepthM * lenB : 0;
+      const areaC = g.blockCount >= 3 ? wC * Math.max(4.0, g.courtyardGapM - 0.4) : 0;
+      const areaD = g.blockCount >= 4 ? wD * Math.max(4.0, g.courtyardGapM - 0.4) : 0;
+
+      const gfa = Math.round(
+        areaA * g.floorsA +
+        areaB * g.floorsB +
+        areaC * (g.floorsC || 3) +
+        areaD * (g.floorsD || 2)
+      );
+      const footprint = Math.round(areaA + areaB + areaC + areaD);
+
+      const minSpan = g.blockCount >= 2 ? Math.min(lenA, lenB) : lenA;
+      const clearCourtWidth = Math.max(4.0, minSpan - (g.blockCount >= 3 ? wC : 0) - (g.blockCount >= 4 ? wD : 0));
+      const courtArea = g.blockCount >= 2 ? Math.round(clearCourtWidth * g.courtyardGapM) : 0;
+
+      const heightDiffBonus = g.blockCount >= 2 ? (g.floorsA - g.floorsB) * 6.5 : 18;
+      const gapBonus = g.blockCount >= 2 ? (g.courtyardGapM - 8.0) * 2.4 : 10;
+      const enclosurePenalty = g.blockCount === 3 ? 6 : g.blockCount === 4 ? 13 : 0;
+      const winterSunPct = Math.round(Math.max(18, Math.min(92, 54 + heightDiffBonus + gapBonus - enclosurePenalty)));
+
+      const coresA = computeAutoStairCores(lenA);
+      const coresB = g.blockCount >= 2 ? computeAutoStairCores(lenB) : 0;
+      const maxBlockLength = g.blockCount >= 2 ? Math.max(lenA, lenB) : lenA;
+      const totalStairCores = coresA + coresB;
+      const escapeTravelM = Math.max(
+        computeBlockEscapeTravel(lenA, coresA),
+        g.blockCount >= 2 ? computeBlockEscapeTravel(lenB, coresB) : 0
+      );
+      const corridorMode = g.blockDepthM <= 8.0 ? 'Single-Loaded Gallery' : 'Central Spine (1.8 m)';
+      const compSched = computeComponentSchedule(g);
+
+      return { gfa, footprint, courtArea, winterSunPct, coresA, coresB, maxBlockLength, totalStairCores, escapeTravelM, corridorMode, compSched };
+    }
+
+    function evaluateEdgeE0() {
+      const c = masterState.constraints;
+      const g = masterState.workingGenome;
+      const cm = computeCourtyardMetrics(g);
+
+      c.autoStairCores = Math.max(cm.coresA, cm.coresB);
+      c.escapeTravelM = cm.escapeTravelM;
+      const escapeEl = document.getElementById('ctrl-escape');
+      const escapeValEl = document.getElementById('val-escape');
+      if (escapeEl) escapeEl.value = c.escapeTravelM;
+      if (escapeValEl) escapeValEl.textContent = c.escapeTravelM.toFixed(1) + ' m';
+
+      const hardStops = [];
+      const excursions = [];
+      const counterMutations = [];
+
+      if (c.escapeTravelM > 18.0) {
+        hardStops.push(`Approved Doc B: Escape travel ${c.escapeTravelM.toFixed(1)} m exceeds 18.0 m limit`);
+        counterMutations.push({
+          label: 'Extend Block Length to 24.5 m to trigger Dual Escape Stair Cores (12.6 m)',
+          apply: () => {
+            masterState.workingGenome.blockLengthA = 24.5;
+            if (masterState.workingGenome.blockCount >= 2) masterState.workingGenome.blockLengthB = 24.5;
+          }
+        });
+      }
+      if (c.glulamSpanM > 9.0) {
+        hardStops.push(`Approved Doc A: Glulam span ${c.glulamSpanM.toFixed(1)} m exceeds 9.0 m unbraced limit`);
+        counterMutations.push({
+          label: 'Clamp Glulam Span / Block Depth to 8.8 m',
+          apply: () => {
+            c.glulamSpanM = 8.8;
+            masterState.workingGenome.blockDepthM = 8.8;
+          }
+        });
+      }
+      if (c.floodPlinthMm < 600) {
+        hardStops.push(`EA Flood Zone: Plinth ${c.floodPlinthMm} mm is below 600 mm flood defense minimum`);
+        counterMutations.push({
+          label: 'Raise Ground Flood Plinth to 600 mm',
+          apply: () => { c.floodPlinthMm = 600; }
+        });
+      }
+      if (cm.footprint > 860) {
+        hardStops.push(`Parcel Boundary: Building footprint ${cm.footprint} m² exceeds 70% site cover (860 m²)`);
+        counterMutations.push({
+          label: 'Compact Block Lengths to 19.5 m & Depth to 7.8 m',
+          apply: () => {
+            masterState.workingGenome.blockLengthA = 19.5;
+            masterState.workingGenome.blockLengthB = 19.5;
+            masterState.workingGenome.blockDepthM = 7.8;
+            c.glulamSpanM = 7.8;
+          }
+        });
+      }
+
+      const effGlazing = Math.round((c.glazingRatioPct + cm.compSched.effectiveGlazingPct) * 0.5);
+      const effFins = Math.round((c.finDepthMm + cm.compSched.effectiveFinMm) * 0.5);
+
+      const selfShadeBonus = g.blockCount >= 2 ? Math.max(0, (g.floorsA - g.floorsB) * 0.22) : 0;
+      const peakTemp = Number((22.4 + (effGlazing - 25) * 0.11 - (effFins / 100) * 0.34 - selfShadeBonus).toFixed(1));
+      const embodiedCarbon = Math.round(372 + (c.glulamSpanM - 6.0) * 11 + (effFins / 100) * 4.5 + (g.floorsA + (g.blockCount >= 2 ? g.floorsB : 0)) * 3.5);
+      const operationalEui = Math.round(52 + (effGlazing - 30) * 0.45 - (effFins / 100) * 1.1);
+
+      if (peakTemp > 26.0) {
+        excursions.push(`CIBSE TM59: Peak temp ${peakTemp} °C exceeds 26.0 °C threshold`);
+        counterMutations.push({
+          label: 'Deepen Timber Brise-Soleil Fins to 650 mm & Cap Glazing at 36%',
+          apply: () => {
+            c.finDepthMm = 650;
+            c.glazingRatioPct = 36;
+            masterState.workingGenome.finDepthMm = 650;
+            masterState.workingGenome.glazingRatioPct = 36;
+          }
+        });
+      }
+      if (embodiedCarbon > 450) {
+        excursions.push(`LETI Carbon: ${embodiedCarbon} kgCO₂e/m² exceeds 450 kgCO₂e/m² target`);
+        counterMutations.push({
+          label: 'Optimize Glulam Span to 7.8 m to reduce timber section volume',
+          apply: () => {
+            c.glulamSpanM = 7.8;
+            masterState.workingGenome.blockDepthM = 7.8;
+          }
+        });
+      }
+      if (c.quietLambda2 > 0.35) {
+        excursions.push(`Approved Doc E: Quiet zone λ₂ (${c.quietLambda2.toFixed(2)}) exceeds 0.35 acoustic partition`);
+        counterMutations.push({
+          label: 'Decouple Quiet Archive Buffer (Set λ₂ = 0.24)',
+          apply: () => { c.quietLambda2 = 0.24; }
+        });
+      }
+
+      const status = hardStops.length > 0
+        ? 'STATUTORY_HARD_STOP'
+        : excursions.length > 0
+          ? 'BOUNDARY_EXCURSION'
+          : 'PASS';
+
+      return { status, hardStops, excursions, counterMutations, peakTemp, embodiedCarbon, operationalEui, cm };
+    }
+
+    function buildMasterJsonPayload() {
+      const evalRes = evaluateEdgeE0();
+      const c = masterState.constraints;
+      const g = masterState.workingGenome;
+      return {
+        contract_id: 'edge_e0_component_orchestrator_v2_1',
+        project: 'Canal Street Timber Courtyard & Maker Studio, Nottingham',
+        site_anchor: {
+          parcel_area_m2: 1237.2,
+          datum_asl_m: 24.0,
+          street_cant_deg: 169.1,
+          ground_plinth_mm: c.floodPlinthMm
+        },
+        edge_e0_gate: {
+          status: evalRes.status,
+          hard_stops: evalRes.hardStops,
+          boundary_excursions: evalRes.excursions,
+          statutory_limits: {
+            approved_doc_b_max_escape_m: 18.0,
+            current_escape_m: c.escapeTravelM,
+            approved_doc_a_max_glulam_span_m: 9.0,
+            current_glulam_span_m: c.glulamSpanM,
+            flood_min_plinth_mm: 600
+          },
+          environmental_benchmarks: {
+            cibse_tm59_max_c: 26.0,
+            simulated_peak_c: evalRes.peakTemp,
+            leti_upfront_carbon_limit_kg_m2: 450,
+            simulated_carbon_kg_m2: evalRes.embodiedCarbon,
+            riba_2030_eui_limit_kwh_m2: 65,
+            simulated_eui_kwh_m2: evalRes.operationalEui
+          }
+        },
+        spectral_graph: {
+          fiedler_value_lambda2: masterState.spectral.fiedlerValue,
+          quiet_zone_coupling: c.quietLambda2,
+          eigenvalues: masterState.spectral.eigenvalues.slice(0, 8)
+        },
+        courtyard_morphology: {
+          generation: masterState.generation,
+          specimen_label: g.label,
+          block_count: g.blockCount,
+          block_a_floors: g.floorsA,
+          block_b_floors: g.floorsB,
+          block_c_floors: g.floorsC,
+          block_d_floors: g.floorsD,
+          courtyard_gap_m: g.courtyardGapM,
+          lateral_shift_x_m: g.shiftXM,
+          block_depth_m: g.blockDepthM,
+          corridor_typology: evalRes.cm.corridorMode,
+          block_length_a_m: g.blockLengthA,
+          block_length_b_m: g.blockLengthB,
+          wing_width_c_m: g.wingWidthC,
+          wing_width_d_m: g.wingWidthD,
+          auto_stair_cores: evalRes.cm.totalStairCores,
+          gross_floor_area_m2: evalRes.cm.gfa,
+          courtyard_void_m2: evalRes.cm.courtArea,
+          winter_solar_access_pct: evalRes.cm.winterSunPct,
+          glazing_ratio_pct: g.glazingRatioPct,
+          fin_depth_mm: g.finDepthMm
+        },
+        facade_component_library: {
+          saved_bays: masterState.bayLibrary,
+          zone_assignments: masterState.zoneBayAssignments,
+          total_assigned_bays: evalRes.cm.compSched.totalBays,
+          bay_counts: evalRes.cm.compSched.countsByBayId
+        }
+      };
+    }
+
+    function renderStage01GovernanceTables(evalRes) {
+      const c = masterState.constraints;
+      const cm = evalRes.cm;
+      const statBody = document.getElementById('statutory-table-body');
+      if (statBody) {
+        const rows = [
+          {
+            rule: 'Max Escape Travel',
+            code: 'Approved Doc B / BS 9999',
+            limit: '≤ 18.0 m',
+            val: `${c.escapeTravelM.toFixed(1)} m (${cm.totalStairCores} cores)`,
+            ok: c.escapeTravelM <= 18.0
+          },
+          {
+            rule: 'Primary Glulam Clear Span',
+            code: 'Approved Doc A / EC5',
+            limit: '≤ 9.0 m',
+            val: `${c.glulamSpanM.toFixed(1)} m`,
+            ok: c.glulamSpanM <= 9.0
+          },
+          {
+            rule: 'Flood Resilience Plinth',
+            code: 'EA Trent Datum (24.0 m)',
+            limit: '≥ 600 mm',
+            val: `${c.floodPlinthMm} mm`,
+            ok: c.floodPlinthMm >= 600
+          },
+          {
+            rule: 'Parcel Coverage Envelope',
+            code: 'Canal St 1,237.2 m² (≤ 70%)',
+            limit: '≤ 860 m²',
+            val: `${cm.footprint} m² (${Math.round((cm.footprint / 1237.2) * 100)}%)`,
+            ok: cm.footprint <= 860
+          }
+        ];
+        statBody.innerHTML = rows.map((r) => `
+          <tr>
+            <td><strong>${r.rule}</strong></td>
+            <td style="color:var(--muted);">${r.code}</td>
+            <td style="font-family:ui-monospace, monospace;">${r.limit}</td>
+            <td style="font-family:ui-monospace, monospace;"><strong>${r.val}</strong></td>
+            <td><span class="status-pill ${r.ok ? 'pass' : 'stop'}">${r.ok ? 'PASS' : 'HARD STOP'}</span></td>
+          </tr>
+        `).join('');
+      }
+
+      const elastBody = document.getElementById('elastic-table-body');
+      if (elastBody) {
+        const rows = [
+          {
+            lens: 'Summer Peak Overheating',
+            bench: 'CIBSE TM59 / Doc O',
+            limit: '≤ 26.0 °C',
+            val: `${evalRes.peakTemp.toFixed(1)} °C`,
+            ok: evalRes.peakTemp <= 26.0
+          },
+          {
+            lens: 'Upfront Embodied Carbon',
+            bench: 'LETI / RIBA 2030 (A1–A5)',
+            limit: '≤ 450 kg/m²',
+            val: `${evalRes.embodiedCarbon} kg/m²`,
+            ok: evalRes.embodiedCarbon <= 450
+          },
+          {
+            lens: 'Operational Energy (EUI)',
+            bench: 'RIBA 2030 Climate',
+            limit: '≤ 65 kWh/m²',
+            val: `${evalRes.operationalEui} kWh/m²`,
+            ok: evalRes.operationalEui <= 65
+          },
+          {
+            lens: 'Quiet Zone Acoustic Gap',
+            bench: 'Approved Doc E · Fiedler λ₂',
+            limit: '≤ 0.35',
+            val: `λ₂ = ${c.quietLambda2.toFixed(2)}`,
+            ok: c.quietLambda2 <= 0.35
+          }
+        ];
+        elastBody.innerHTML = rows.map((r) => `
+          <tr>
+            <td><strong>${r.lens}</strong></td>
+            <td style="color:var(--muted);">${r.bench}</td>
+            <td style="font-family:ui-monospace, monospace;">${r.limit}</td>
+            <td style="font-family:ui-monospace, monospace;"><strong>${r.val}</strong></td>
+            <td><span class="status-pill ${r.ok ? 'pass' : 'warn'}">${r.ok ? 'PASS' : 'EXCURSION'}</span></td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function updateSharedRibbon() {
+      const payload = buildMasterJsonPayload();
+      const gate = payload.edge_e0_gate;
+      const cm = payload.courtyard_morphology;
+
+      const verdictEl = document.getElementById('ribbon-e0-verdict');
+      verdictEl.className = 't-chip ' + (gate.status === 'PASS' ? 'ok' : gate.status === 'BOUNDARY_EXCURSION' ? 'warn' : 'danger');
+      verdictEl.innerHTML = `E0 GATE: <strong>${gate.status}</strong>`;
+
+      const tmEl = document.getElementById('ribbon-tm59');
+      tmEl.className = 't-chip ' + (gate.environmental_benchmarks.simulated_peak_c <= 26.0 ? 'ok' : 'warn');
+      tmEl.innerHTML = `TM59: <strong>${gate.environmental_benchmarks.simulated_peak_c.toFixed(1)} °C</strong> / 26.0 °C`;
+
+      const coEl = document.getElementById('ribbon-carbon');
+      coEl.className = 't-chip ' + (gate.environmental_benchmarks.simulated_carbon_kg_m2 <= 450 ? 'ok' : 'warn');
+      coEl.innerHTML = `CO₂: <strong>${gate.environmental_benchmarks.simulated_carbon_kg_m2}</strong> / 450 kg/m²`;
+
+      document.getElementById('ribbon-fiedler').innerHTML = `Fiedler λ₂: <strong>${masterState.spectral.fiedlerValue.toFixed(3)}</strong>`;
+      document.getElementById('ribbon-specimen').innerHTML =
+        `Courtyard: <strong>GEN-${masterState.generation} · ${cm.block_count}B (${payload.facade_component_library.total_assigned_bays} Bays)</strong> (${cm.gross_floor_area_m2.toLocaleString()} m² GFA)`;
+
+      const jsonPreview = document.getElementById('e0-json-preview');
+      if (jsonPreview) {
+        jsonPreview.textContent = JSON.stringify(payload, null, 2);
+      }
+
+      const evalRes = evaluateEdgeE0();
+      renderStage01GovernanceTables(evalRes);
+
+      const cmBox = document.getElementById('counter-mutation-list');
+      if (cmBox) {
+        if (evalRes.counterMutations.length === 0) {
+          cmBox.innerHTML = '<span style="color:var(--ok);">✔ All statutory and environmental bounds satisfied across Edge E0.</span>';
+        } else {
+          cmBox.innerHTML = evalRes.counterMutations.map((m, idx) =>
+            `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <span style="color:var(--warn);">⚠ ${m.label}</span>
+              <button class="mini-btn accent" data-cm-idx="${idx}">Apply &amp; Re-Spawn</button>
+            </div>`
+          ).join('');
+          cmBox.querySelectorAll('button[data-cm-idx]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const i = Number(btn.getAttribute('data-cm-idx'));
+              evalRes.counterMutations[i].apply();
+              syncConstraintSliders();
+              syncSlidersFromWorkingGenome();
+              masterState.parentGenome = { ...masterState.workingGenome };
+              spawnCourtyardChildren(masterState.parentGenome);
+              if (masterState.children.length > 0) {
+                masterState.selectedChildIndex = 0;
+                masterState.workingGenome = { ...masterState.children[0] };
+                recenterSlidersAround(masterState.workingGenome);
+                syncSlidersFromWorkingGenome();
+              }
+              rebuildMainMorphMesh();
+              rebuildChildMorphMeshes();
+              updateSharedRibbon();
+              showToast('Counter-mutation applied to active model & 4 children re-spawned.');
+            });
+          });
+        }
+      }
+    }
+
+    function syncConstraintSliders() {
+      const c = masterState.constraints;
+      document.getElementById('ctrl-escape').value = c.escapeTravelM;
+      document.getElementById('val-escape').textContent = c.escapeTravelM.toFixed(1) + ' m';
+      document.getElementById('ctrl-span').value = c.glulamSpanM;
+      document.getElementById('val-span').textContent = c.glulamSpanM.toFixed(1) + ' m';
+      document.getElementById('ctrl-plinth').value = c.floodPlinthMm;
+      document.getElementById('val-plinth').textContent = c.floodPlinthMm + ' mm';
+      document.getElementById('ctrl-glazing').value = c.glazingRatioPct;
+      document.getElementById('val-glazing').textContent = c.glazingRatioPct + ' %';
+      document.getElementById('ctrl-fins').value = c.finDepthMm;
+      document.getElementById('val-fins').textContent = c.finDepthMm + ' mm';
+      document.getElementById('ctrl-lambda').value = c.quietLambda2;
+      document.getElementById('val-lambda').textContent = c.quietLambda2.toFixed(2);
+    }
+
+    // =========================================================================
+    // 3. STAGE 02: SPECTRAL SPRING DIAGRAMS & JACOBI EIGENSOLVER
+    //    (SUPPORTS LAPLACIAN EIGENSPACE, PROGRAM ZONING, AND ARB/OCR CLUSTER)
+    // =========================================================================
+    const BASE_SPECTRAL_NODES = [
+      { id: 'V1', label: 'V1: Typology', group: 'vertex', col: '#c49a6c', desc: 'Program nodes T1–T6, internal corridors, and quiet-zone Laplacian isolation.', foldedCount: 46 },
+      { id: 'V2', label: 'V2: Site Polygon', group: 'vertex', col: '#c49a6c', desc: '1,237.2 m² Canal St polygon, 24.0 m datum, 169.1° cant, heritage context.', foldedCount: 42 },
+      { id: 'V3', label: 'V3: Tectonic Crucible', group: 'vertex', col: '#c49a6c', desc: 'Primary glulam/CLT structural grid (≤ 9.0 m span) & brick thermal mass.', foldedCount: 39 },
+      { id: 'V4', label: 'V4: Benchmark Engine', group: 'vertex', col: '#c49a6c', desc: 'CIBSE TM59, LETI carbon, RIBA 2030 EUI & Edge E0 validation gate.', foldedCount: 46 },
+
+      { id: 'DOC_A', label: 'Approved Doc A', group: 'std', col: '#6366f1', desc: 'Structural safety, timber frame stability, disproportionate collapse.', foldedCount: 16 },
+      { id: 'DOC_B', label: 'Approved Doc B', group: 'std', col: '#6366f1', desc: 'Fire safety, means of escape (≤ 18.0 m), protected corridor routes.', foldedCount: 22 },
+      { id: 'DOC_E', label: 'Approved Doc E', group: 'quiet', col: '#a78bfa', desc: 'Resistance to the passage of sound between active and quiet zones.', foldedCount: 11 },
+      { id: 'DOC_M', label: 'Approved Doc M', group: 'std', col: '#6366f1', desc: 'Inclusive access, 1.8 m accessible corridors, and universal circulation.', foldedCount: 12 },
+      { id: 'DOC_O', label: 'Approved Doc O', group: 'std', col: '#6366f1', desc: 'Overheating mitigation, solar glazing limits, cross-ventilation.', foldedCount: 14 },
+      { id: 'BS9991', label: 'BS 9991 / 9999', group: 'std', col: '#6366f1', desc: 'Fire safety design code for complex timber and public buildings.', foldedCount: 18 },
+      { id: 'NPPF', label: 'NPPF / Planning', group: 'std', col: '#6366f1', desc: 'National Planning Policy Framework & urban design quality.', foldedCount: 19 },
+      { id: 'NMDC', label: 'Nottingham NMDC', group: 'std', col: '#6366f1', desc: 'Nottingham City Design Guide, canal frontage & flood resilience.', foldedCount: 15 },
+      { id: 'GPA3', label: 'Historic Eng GPA3', group: 'std', col: '#6366f1', desc: 'Setting of heritage assets along Canal Street corridor.', foldedCount: 13 },
+      { id: 'CDM', label: 'CDM Regs 2015', group: 'std', col: '#6366f1', desc: 'Construction Design & Management health and safety duties.', foldedCount: 14 },
+      { id: 'LETI', label: 'LETI Climate Guide', group: 'std', col: '#6366f1', desc: 'Upfront embodied carbon target ≤ 450 kgCO₂e/m².', foldedCount: 17 },
+      { id: 'RIBA30', label: 'RIBA 2030 Challenge', group: 'std', col: '#6366f1', desc: 'Operational energy (≤ 65 kWh/m²/yr) and potable water benchmarks.', foldedCount: 16 },
+      { id: 'PAS2080', label: 'PAS 2080 Carbon', group: 'std', col: '#6366f1', desc: 'Whole-life carbon management in buildings and infrastructure.', foldedCount: 12 },
+      { id: 'TM54', label: 'CIBSE TM54 / TM59', group: 'quiet', col: '#a78bfa', desc: 'Dynamic thermal modeling and operational energy forecasting.', foldedCount: 15 },
+
+      { id: 'ARB_CAK', label: 'ARB: CAK (Context)', group: 'arb', col: '#4ecdc4', desc: 'Cultural, Architectural & Knowledge outcomes (CAK-1 to CAK-5).', foldedCount: 38 },
+      { id: 'ARB_D', label: 'ARB: D (Design)', group: 'arb', col: '#4ecdc4', desc: 'Iterative spatial, tectonic, and environmental design (D-1 to D-5).', foldedCount: 44 },
+      { id: 'ARB_RE', label: 'ARB: RE (Reg & Env)', group: 'arb', col: '#4ecdc4', desc: 'Regulatory compliance, life safety, and climate stewardship (RE-1 to RE-5).', foldedCount: 49 },
+      { id: 'ARB_MPL', label: 'ARB: MPL (Manage)', group: 'arb', col: '#4ecdc4', desc: 'Management, Practice & Leadership across RIBA stages (MPL-1 to MPL-5).', foldedCount: 28 },
+      { id: 'ARB_PE', label: 'ARB: PE (Ethics)', group: 'arb', col: '#4ecdc4', desc: 'Professional Ethics, public interest, and duty of care (PE-1 to PE-5).', foldedCount: 28 }
+    ];
+
+    const KRON_ELIMINATED_SUBNODES = [
+      { id: 'SUB_BS7974', parent: 'DOC_B', bridges: ['V1', 'ARB_RE'], label: 'BS 7974 Fire Eng.', desc: 'Performance-based fire safety engineering for engineered timber.', w: 0.85 },
+      { id: 'SUB_PAS9980', parent: 'DOC_B', bridges: ['V3', 'ARB_RE'], label: 'PAS 9980 External Wall', desc: 'Fire risk appraisal of external wall construction and cladding.', w: 0.9 },
+      { id: 'SUB_BSA22', parent: 'DOC_B', bridges: ['V4', 'ARB_PE'], label: 'Building Safety Act 2022', desc: 'Golden thread of digital building information and dutyholder accountability.', w: 0.95 },
+      { id: 'SUB_EC5', parent: 'DOC_A', bridges: ['V3', 'ARB_D'], label: 'Eurocode 5 (EN 1995)', desc: 'Design of glulam and cross-laminated timber structures.', w: 0.92 },
+      { id: 'SUB_BS8233', parent: 'DOC_E', bridges: ['V1', 'ARB_D'], label: 'BS 8233 Sound Insulation', desc: 'Guidance on sound insulation and noise reduction for buildings.', w: 0.88 },
+      { id: 'SUB_TM65', parent: 'LETI', bridges: ['V4', 'ARB_RE'], label: 'CIBSE TM65 MEP Carbon', desc: 'Embodied carbon calculation methodology for building services.', w: 0.82 },
+      { id: 'SUB_BS42020', parent: 'NPPF', bridges: ['V2', 'ARB_CAK'], label: 'BS 42020 Biodiversity', desc: 'Biodiversity net gain and ecological code of practice for planning.', w: 0.78 },
+      { id: 'SUB_EA_FLOOD', parent: 'NMDC', bridges: ['V2', 'ARB_RE'], label: 'EA Flood Standing Advice', desc: 'Trent Valley / Canal Street flood risk & 600 mm plinth compliance.', w: 0.91 },
+      { id: 'SUB_CAK1', parent: 'ARB_CAK', bridges: ['V2', 'GPA3'], label: 'CAK-1 Urban Precedent', desc: 'Critical analysis of historic industrial & canal-side urban fabric.', w: 0.84 },
+      { id: 'SUB_D2', parent: 'ARB_D', bridges: ['V3', 'LETI'], label: 'D-2 Low-Carbon Tectonics', desc: 'Integrating low-embodied-carbon structural assemblies into concept design.', w: 0.89 },
+      { id: 'SUB_RE1', parent: 'ARB_RE', bridges: ['V1', 'DOC_O'], label: 'RE-1 Life Safety & Climate', desc: 'Synthesizing life safety, overheating mitigation, and statutory duties.', w: 0.93 },
+      { id: 'SUB_MPL3', parent: 'ARB_MPL', bridges: ['V4', 'CDM'], label: 'MPL-3 Collaborative BIM', desc: 'Digital information exchange, JSON governance contracts, and QA.', w: 0.80 },
+      { id: 'SUB_PE2', parent: 'ARB_PE', bridges: ['V4', 'PAS2080'], label: 'PE-2 Intergenerational Duty', desc: 'Long-term environmental stewardship and whole-life carbon ethics.', w: 0.86 }
+    ];
+
+    const BASE_SPECTRAL_EDGES = [
+      ['V1', 'DOC_B', 1.0], ['V1', 'DOC_M', 0.9], ['V1', 'DOC_E', 0.5], ['V1', 'ARB_D', 1.0], ['V1', 'ARB_CAK', 0.8],
+      ['V2', 'NPPF', 1.0], ['V2', 'NMDC', 1.0], ['V2', 'GPA3', 0.9], ['V2', 'ARB_CAK', 1.0], ['V2', 'ARB_PE', 0.7],
+      ['V3', 'DOC_A', 1.0], ['V3', 'BS9991', 0.9], ['V3', 'LETI', 0.9], ['V3', 'PAS2080', 0.8], ['V3', 'ARB_D', 1.0], ['V3', 'ARB_RE', 0.9],
+      ['V4', 'DOC_O', 1.0], ['V4', 'TM54', 0.9], ['V4', 'LETI', 1.0], ['V4', 'RIBA30', 1.0], ['V4', 'CDM', 0.8], ['V4', 'ARB_RE', 1.0], ['V4', 'ARB_MPL', 0.9],
+      ['DOC_A', 'ARB_RE', 0.9], ['DOC_B', 'BS9991', 1.0], ['DOC_B', 'ARB_RE', 1.0],
+      ['DOC_E', 'TM54', 0.45], ['DOC_E', 'ARB_D', 0.6],
+      ['DOC_M', 'ARB_PE', 0.8], ['DOC_O', 'TM54', 1.0], ['DOC_O', 'ARB_RE', 0.9],
+      ['NPPF', 'NMDC', 0.9], ['NPPF', 'GPA3', 0.8], ['NPPF', 'ARB_CAK', 0.9],
+      ['CDM', 'ARB_MPL', 1.0], ['CDM', 'ARB_PE', 0.9],
+      ['LETI', 'RIBA30', 1.0], ['LETI', 'PAS2080', 1.0], ['RIBA30', 'ARB_RE', 0.9], ['PAS2080', 'ARB_MPL', 0.8]
+    ];
+
+    function buildProgramZoningGraph() {
+      const c = masterState.constraints;
+      const g = masterState.workingGenome;
+      const cm = computeCourtyardMetrics(g);
+      const acousticW = Math.max(0.08, Math.min(1.0, c.quietLambda2 * 1.45));
+      const courtLinkW = g.blockCount >= 2 ? 0.95 : 0.45;
+
+      const nodes = [
+        { id: 'T1', label: 'T1: Canal Café', group: 'prog_active', col: '#f97316', desc: 'South Canal Street ground plinth: public café, civic threshold & waterfront activation (NMDC).', foldedCount: 16 },
+        { id: 'T2', label: 'T2: Maker Workshop', group: 'prog_active', col: '#38bdf8', desc: 'North ground plinth: double-height timber/STL fabrication hall & heavy assembly.', foldedCount: 22 },
+        { id: 'T3', label: 'T3: Design Studios', group: 'prog_mid', col: '#eab308', desc: 'Mid-level collaborative architectural studios & crit galleries (Block A & B upper decks).', foldedCount: 20 },
+        { id: 'T4', label: 'T4: Seminar & Lab', group: 'prog_mid', col: '#eab308', desc: 'Digital twin simulation lab & environmental test suites.', foldedCount: 17 },
+        { id: 'T5', label: 'T5: Quiet Archive', group: 'quiet', col: '#a855f7', desc: 'Upper sheltered archive & reading room isolated via Approved Doc E acoustic buffer.', foldedCount: 19 },
+        { id: 'T6', label: 'T6: Research Sanctum', group: 'quiet', col: '#a855f7', desc: 'Low-noise research carrels protected by Fiedler spectral gap λ₂.', foldedCount: 16 },
+        { id: 'COR', label: `COR: ${cm.corridorMode}`, group: 'prog_circ', col: '#38bdf8', desc: 'Internal corridor spine & courtyard gallery loop connecting all studios, sky-links, and protected stair cores (Doc B & M).', foldedCount: 24 },
+        { id: 'C0', label: `C0: Courtyard (${cm.courtArea} m²)`, group: 'prog_void', col: '#10b981', desc: `Open microclimatic courtyard void (${cm.winterSunPct}% winter solar access) mediating T1–T4.`, foldedCount: 23 },
+        { id: 'ESC', label: `ESC: Cores (${cm.totalStairCores}x)`, group: 'prog_core', col: '#f43f5e', desc: `Protected CLT/masonry escape stair cores (${cm.escapeTravelM.toFixed(1)} m max travel ≤ 18.0 m Doc B).`, foldedCount: 30 }
+      ];
+
+      const edges = [
+        ['T1', 'C0', courtLinkW, false],
+        ['T2', 'C0', courtLinkW, false],
+        ['COR', 'T1', 0.92, false],
+        ['COR', 'T2', 0.92, false],
+        ['COR', 'T3', 0.98, false],
+        ['COR', 'T4', 0.98, false],
+        ['COR', 'C0', g.blockDepthM <= 8.0 ? 0.95 : 0.65, false],
+        ['COR', 'T5', acousticW, false],
+        ['COR', 'T6', acousticW, false],
+        ['T3', 'T4', 0.90, false],
+        ['T5', 'T6', 0.96, false],
+        ['ESC', 'COR', 1.0, false],
+        ['ESC', 'T1', 0.85, false],
+        ['ESC', 'T2', 0.85, false],
+        ['ESC', 'T5', 0.85, false]
+      ];
+
+      return { nodes, edges };
+    }
+
+    function buildArbClusterGraph() {
+      // Dedicated ARB / OCR Competency Cluster & Governing Standards Spring Network
+      const nodes = [
+        { id: 'ARB_CAK', label: 'ARB: CAK (Context)', group: 'arb', col: '#4ecdc4', desc: 'Cultural, Architectural & Knowledge outcomes (CAK-1 to CAK-5).', foldedCount: 38 },
+        { id: 'ARB_D', label: 'ARB: D (Design)', group: 'arb', col: '#4ecdc4', desc: 'Iterative spatial, tectonic, and environmental design (D-1 to D-5).', foldedCount: 44 },
+        { id: 'ARB_RE', label: 'ARB: RE (Reg & Env)', group: 'arb', col: '#4ecdc4', desc: 'Regulatory compliance, life safety, and climate stewardship (RE-1 to RE-5).', foldedCount: 49 },
+        { id: 'ARB_MPL', label: 'ARB: MPL (Manage)', group: 'arb', col: '#4ecdc4', desc: 'Management, Practice & Leadership across RIBA stages (MPL-1 to MPL-5).', foldedCount: 28 },
+        { id: 'ARB_PE', label: 'ARB: PE (Ethics)', group: 'arb', col: '#4ecdc4', desc: 'Professional Ethics, public interest, and duty of care (PE-1 to PE-5).', foldedCount: 28 },
+
+        { id: 'CAK1', label: 'CAK-1: Canal Heritage', group: 'sub', col: '#38bdf8', desc: 'Nottingham Canal Street industrial context, 169.1° cant & GPA3.', foldedCount: 1 },
+        { id: 'D1', label: 'D-1: Courtyard Sun', group: 'sub', col: '#38bdf8', desc: 'Stepped massing for winter solar access & human threshold.', foldedCount: 1 },
+        { id: 'D2', label: 'D-2: Glulam & Bay Grid', group: 'sub', col: '#38bdf8', desc: 'Low-carbon CLT/glulam structure & parametric facade bay rhythm.', foldedCount: 1 },
+        { id: 'RE1', label: 'RE-1: Doc B Fire Escape', group: 'std', col: '#6366f1', desc: 'Auto-spawning dual escape cores (> 23.0 m) & ≤ 18.0 m travel.', foldedCount: 1 },
+        { id: 'RE2', label: 'RE-2: TM59 & LETI Carbon', group: 'std', col: '#6366f1', desc: 'Summer peak ≤ 26.0 °C & embodied carbon ≤ 450 kgCO₂e/m².', foldedCount: 1 },
+        { id: 'RE3', label: 'RE-3: Doc E Acoustic λ₂', group: 'quiet', col: '#a78bfa', desc: 'Spectral Fiedler decoupling (λ₂ ≤ 0.35) for Quiet Archive.', foldedCount: 1 },
+        { id: 'MPL3', label: 'MPL-3: Master JSON Bus', group: 'sub', col: '#38bdf8', desc: 'Single-source-of-truth contract & component schedule QA.', foldedCount: 1 },
+        { id: 'PE2', label: 'PE-2: Climate Duty', group: 'sub', col: '#38bdf8', desc: 'Intergenerational whole-life carbon stewardship (PAS 2080).', foldedCount: 1 }
+      ];
+
+      const acousticSpring = Math.max(0.15, masterState.constraints.quietLambda2 * 1.6);
+      const edges = [
+        ['ARB_CAK', 'ARB_D', 0.95, false],
+        ['ARB_D', 'ARB_RE', 1.0, false],
+        ['ARB_RE', 'ARB_MPL', 0.9, false],
+        ['ARB_MPL', 'ARB_PE', 0.92, false],
+        ['ARB_PE', 'ARB_CAK', 0.75, false],
+        ['ARB_CAK', 'CAK1', 0.95, false],
+        ['ARB_D', 'D1', 0.95, false],
+        ['ARB_D', 'D2', 0.98, false],
+        ['D1', 'D2', 0.85, false],
+        ['ARB_RE', 'RE1', 1.0, false],
+        ['ARB_RE', 'RE2', 1.0, false],
+        ['ARB_RE', 'RE3', acousticSpring, false],
+        ['D2', 'RE2', 0.8, true],
+        ['ARB_MPL', 'MPL3', 0.95, false],
+        ['RE1', 'MPL3', 0.72, true],
+        ['ARB_PE', 'PE2', 0.95, false],
+        ['RE2', 'PE2', 0.78, true]
+      ];
+
+      return { nodes, edges };
+    }
+
+    function getActiveKronGraph() {
+      if (masterState.spectral.layoutMode === 'program') {
+        return buildProgramZoningGraph();
+      }
+      if (masterState.spectral.layoutMode === 'arb') {
+        return buildArbClusterGraph();
+      }
+      const unfolded = masterState.spectral.unfoldedClusters;
+      const nodes = BASE_SPECTRAL_NODES.map((n) => ({ ...n, isSub: false }));
+      const activeSubIds = new Set();
+
+      KRON_ELIMINATED_SUBNODES.forEach((sub) => {
+        if (unfolded.has(sub.parent) || unfolded.has(sub.bridges[0]) || unfolded.has(sub.bridges[1])) {
+          activeSubIds.add(sub.id);
+          nodes.push({
+            id: sub.id,
+            label: sub.label,
+            group: 'sub',
+            col: '#38bdf8',
+            desc: `${sub.desc} [Unfolded from ${sub.parent}]`,
+            foldedCount: 1,
+            isSub: true
+          });
+        }
+      });
+
+      const edgeMap = new Map();
+      const addEdge = (u, v, w, isSchur = false) => {
+        if (u === v) return;
+        const key = u < v ? `${u}|${v}` : `${v}|${u}`;
+        if (edgeMap.has(key)) {
+          const cur = edgeMap.get(key);
+          cur.w = Math.min(1.6, cur.w + w * 0.45);
+          if (!isSchur) cur.isSchur = false;
+        } else {
+          edgeMap.set(key, { u, v, w, isSchur });
+        }
+      };
+
+      BASE_SPECTRAL_EDGES.forEach(([u, v, rawW]) => {
+        const w = (u === 'DOC_E' || v === 'DOC_E') ? Math.max(0.08, masterState.constraints.quietLambda2 * 1.6) : rawW;
+        addEdge(u, v, w, false);
+      });
+
+      KRON_ELIMINATED_SUBNODES.forEach((sub) => {
+        const neighbors = [sub.parent, ...sub.bridges];
+        if (activeSubIds.has(sub.id)) {
+          neighbors.forEach((nb) => addEdge(sub.id, nb, sub.w, false));
+        } else {
+          const deg = neighbors.length * sub.w;
+          for (let i = 0; i < neighbors.length; i++) {
+            for (let j = i + 1; j < neighbors.length; j++) {
+              const effW = (sub.w * sub.w) / deg;
+              addEdge(neighbors[i], neighbors[j], effW, true);
+            }
+          }
+        }
+      });
+
+      const edges = Array.from(edgeMap.values()).map((e) => [e.u, e.v, e.w, e.isSchur]);
+      return { nodes, edges };
+    }
+
+    function solveNormalizedLaplacian(nodes, edges) {
+      const n = nodes.length;
+      const idxMap = new Map(nodes.map((nd, i) => [nd.id, i]));
+      const W = Array.from({ length: n }, () => new Float64Array(n));
+      const deg = new Float64Array(n);
+
+      edges.forEach(([u, v, rawW]) => {
+        const i = idxMap.get(u);
+        const j = idxMap.get(v);
+        if (i === undefined || j === undefined) return;
+        W[i][j] += rawW;
+        W[j][i] += rawW;
+        deg[i] += rawW;
+        deg[j] += rawW;
+      });
+
+      const A = Array.from({ length: n }, () => new Float64Array(n));
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          if (i === j) {
+            A[i][j] = deg[i] > 0 ? 1.0 : 0.0;
+          } else if (W[i][j] > 0 && deg[i] > 0 && deg[j] > 0) {
+            A[i][j] = -W[i][j] / Math.sqrt(deg[i] * deg[j]);
+          }
+        }
+      }
+
+      const V = Array.from({ length: n }, (_, i) => {
+        const row = new Float64Array(n);
+        row[i] = 1.0;
+        return row;
+      });
+
+      for (let iter = 0; iter < 90; iter++) {
+        let maxVal = 0, p = 0, q = 1;
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const v = Math.abs(A[i][j]);
+            if (v > maxVal) { maxVal = v; p = i; q = j; }
+          }
+        }
+        if (maxVal < 1e-8) break;
+        const app = A[p][p], aqq = A[q][q], apq = A[p][q];
+        const tau = (aqq - app) / (2 * apq);
+        const t = tau >= 0 ? 1 / (tau + Math.sqrt(1 + tau * tau)) : -1 / (-tau + Math.sqrt(1 + tau * tau));
+        const c = 1 / Math.sqrt(1 + t * t);
+        const s = t * c;
+
+        A[p][p] = app - t * apq;
+        A[q][q] = aqq + t * apq;
+        A[p][q] = A[q][p] = 0;
+        for (let k = 0; k < n; k++) {
+          if (k !== p && k !== q) {
+            const akp = A[k][p], akq = A[k][q];
+            A[k][p] = A[p][k] = c * akp - s * akq;
+            A[k][q] = A[q][k] = s * akp + c * akq;
+          }
+          const vkp = V[k][p], vkq = V[k][q];
+          V[k][p] = c * vkp - s * vkq;
+          V[k][q] = s * vkp + c * vkq;
+        }
+      }
+
+      const pairs = [];
+      for (let i = 0; i < n; i++) {
+        const vec = new Float64Array(n);
+        for (let r = 0; r < n; r++) vec[r] = V[r][i];
+        pairs.push({ val: Math.max(0, A[i][i]), vec });
+      }
+      pairs.sort((a, b) => a.val - b.val);
+      return { pairs, deg };
+    }
+
+    // Spring-Physics State for Spectral Spring Diagrams
+    let springBodies = {}; // id -> { x, y, vx, vy, tx, ty }
+    let draggingNodeId = null;
+    let spectralAnimId = null;
+
+    function drawHelicalSpringEdge(ctx, x1, y1, x2, y2, weight, isQuiet, isSchur) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 6) return;
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const nx = -uy;
+      const ny = ux;
+
+      ctx.save();
+      if (isSchur) ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = isQuiet
+        ? `rgba(167, 139, 250, ${0.38 + weight * 0.42})`
+        : isSchur
+          ? `rgba(78, 205, 196, ${0.32 + weight * 0.35})`
+          : `rgba(148, 163, 184, ${0.28 + weight * 0.35})`;
+      ctx.lineWidth = isQuiet ? 1.85 : (1.1 + weight * 0.65);
+
+      const lead = Math.min(18, dist * 0.16);
+      const coilSpan = dist - lead * 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+
+      if (coilSpan > 16) {
+        const coils = Math.max(5, Math.min(14, Math.round(coilSpan / 13)));
+        const amp = Math.max(2.6, Math.min(5.5, 2.2 + weight * 2.4));
+        ctx.lineTo(x1 + ux * lead, y1 + uy * lead);
+        for (let c = 1; c <= coils; c++) {
+          const t = c / (coils + 1);
+          const along = lead + t * coilSpan;
+          const side = (c % 2 === 0 ? 1 : -1) * amp;
+          ctx.lineTo(x1 + ux * along + nx * side, y1 + uy * along + ny * side);
+        }
+        ctx.lineTo(x2 - ux * lead, y2 - uy * lead);
+      }
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function stepSpectralSprings(activeNodes, activeEdges, W, H, v2, v3) {
+      const mode = masterState.spectral.layoutMode;
+      activeNodes.forEach((nd, i) => {
+        let tx, ty;
+        if (mode === 'tripartite') {
+          const colX = nd.group === 'vertex' ? W * 0.16 : nd.group === 'arb' ? W * 0.84 : nd.isSub ? W * 0.62 : W * 0.46;
+          const sameCol = activeNodes.filter((x) =>
+            (nd.group === 'vertex' && x.group === 'vertex') ||
+            (nd.group === 'arb' && x.group === 'arb') ||
+            (nd.isSub && x.isSub) ||
+            (!nd.isSub && nd.group !== 'vertex' && nd.group !== 'arb' && !x.isSub && x.group !== 'vertex' && x.group !== 'arb')
+          );
+          const rowIdx = sameCol.findIndex((x) => x.id === nd.id);
+          tx = colX;
+          ty = 44 + ((rowIdx + 0.5) / Math.max(1, sameCol.length)) * (H - 88);
+        } else {
+          // Spectral Eigenspace anchor (v2, v3)
+          tx = W * 0.5 + v2[i] * (W * 0.78);
+          ty = H * 0.5 + v3[i] * (H * 0.78);
+        }
+
+        if (!springBodies[nd.id]) {
+          springBodies[nd.id] = { x: tx + (Math.random() - 0.5) * 28, y: ty + (Math.random() - 0.5) * 28, vx: 0, vy: 0, tx, ty };
+        } else {
+          springBodies[nd.id].tx = tx;
+          springBodies[nd.id].ty = ty;
+        }
+      });
+
+      // Hookean spectral anchor pull + inter-node spring forces + Coulomb repulsion
+      const ids = activeNodes.map((n) => n.id);
+      for (let i = 0; i < ids.length; i++) {
+        const b = springBodies[ids[i]];
+        if (!b || draggingNodeId === ids[i]) continue;
+        // Spectral anchor spring
+        const kAnchor = 0.045;
+        b.vx += (b.tx - b.x) * kAnchor;
+        b.vy += (b.ty - b.y) * kAnchor;
+
+        // Repulsion between nearby nodes
+        for (let j = i + 1; j < ids.length; j++) {
+          const b2 = springBodies[ids[j]];
+          if (!b2) continue;
+          const dx = b.x - b2.x;
+          const dy = b.y - b2.y;
+          const d2 = Math.max(180, dx * dx + dy * dy);
+          if (d2 < 9500) {
+            const f = 140 / d2;
+            const d = Math.sqrt(d2);
+            const fx = (dx / d) * f;
+            const fy = (dy / d) * f;
+            b.vx += fx;
+            b.vy += fy;
+            if (draggingNodeId !== ids[j]) {
+              b2.vx -= fx;
+              b2.vy -= fy;
+            }
+          }
+        }
+      }
+
+      // Edge spring tension (weighted by Laplacian coupling)
+      activeEdges.forEach(([u, v, rawW]) => {
+        const bu = springBodies[u];
+        const bv = springBodies[v];
+        if (!bu || !bv) return;
+        const dx = bv.x - bu.x;
+        const dy = bv.y - bu.y;
+        const dist = Math.max(1, Math.hypot(dx, dy));
+        const restLen = Math.max(58, 138 - rawW * 48);
+        const f = (dist - restLen) * (0.012 * rawW);
+        const fx = (dx / dist) * f;
+        const fy = (dy / dist) * f;
+        if (draggingNodeId !== u) { bu.vx += fx; bu.vy += fy; }
+        if (draggingNodeId !== v) { bv.vx -= fx; bv.vy -= fy; }
+      });
+
+      ids.forEach((id) => {
+        const b = springBodies[id];
+        if (!b || draggingNodeId === id) return;
+        b.vx *= 0.80;
+        b.vy *= 0.80;
+        b.x = Math.max(46, Math.min(W - 140, b.x + b.vx));
+        b.y = Math.max(32, Math.min(H - 32, b.y + b.vy));
+      });
+    }
+
+    function renderSpectralStage() {
+      const canvas = document.getElementById('graphCanvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const { nodes: activeNodes, edges: activeEdges } = getActiveKronGraph();
+      const { pairs, deg } = solveNormalizedLaplacian(activeNodes, activeEdges);
+      masterState.spectral.eigenvalues = pairs.map((p) => Number(p.val.toFixed(4)));
+      masterState.spectral.fiedlerValue = pairs[1] ? pairs[1].val : 0;
+
+      const kronLabel = document.getElementById('kron-summary-label');
+      if (kronLabel) {
+        const mode = masterState.spectral.layoutMode;
+        if (mode === 'program') {
+          const cm = computeCourtyardMetrics(masterState.workingGenome);
+          kronLabel.textContent = `Program & Corridor Spring Laplacian: 9 Zones · ${cm.corridorMode}`;
+        } else if (mode === 'arb') {
+          kronLabel.textContent = `ARB / OCR Competency Spring Cluster: 5 ARB Outcomes + 8 Statutory Bridges`;
+        } else {
+          const unfoldedCount = masterState.spectral.unfoldedClusters.size;
+          kronLabel.textContent = unfoldedCount === 0
+            ? `Spectral Spring Equilibrium: 187 Register Nodes → ${activeNodes.length} Active Clusters`
+            : `Kron Unfolded (${unfoldedCount} cluster${unfoldedCount > 1 ? 's' : ''}): ${activeNodes.length} Active Nodes`;
+        }
+      }
+
+      const barsEl = document.getElementById('eigen-bars');
+      if (barsEl) {
+        barsEl.innerHTML = pairs.slice(0, 10).map((p, idx) => {
+          const h = Math.max(4, Math.min(44, p.val * 32));
+          const col = idx === 1 ? '#4ecdc4' : '#6366f1';
+          return `<div class="eigen-bar" style="height:${h}px; background:${col};" title="λ_${idx + 1} = ${p.val.toFixed(3)}"></div>`;
+        }).join('');
+        document.getElementById('fiedler-readout').textContent = `λ₂ = ${masterState.spectral.fiedlerValue.toFixed(3)}`;
+        document.getElementById('coupling-readout').textContent = masterState.constraints.quietLambda2.toFixed(2);
+      }
+
+      const v2 = pairs[1] ? pairs[1].vec : new Float64Array(activeNodes.length);
+      const v3 = pairs[2] ? pairs[2].vec : new Float64Array(activeNodes.length);
+
+      const W = rect.width;
+      const H = rect.height;
+      stepSpectralSprings(activeNodes, activeEdges, W, H, v2, v3);
+
+      ctx.save();
+      ctx.clearRect(0, 0, W, H);
+
+      // Eigenspace axes & spectral rings
+      if (masterState.spectral.layoutMode !== 'tripartite') {
+        ctx.strokeStyle = 'rgba(78, 205, 196, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, H * 0.5); ctx.lineTo(W, H * 0.5);
+        ctx.moveTo(W * 0.5, 0); ctx.lineTo(W * 0.5, H);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(W * 0.5, H * 0.5, Math.min(W, H) * 0.34, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(78, 205, 196, 0.08)';
+        ctx.stroke();
+      }
+
+      // Draw Helical Spectral Springs
+      activeEdges.forEach(([u, v, rawW, isSchur]) => {
+        const pu = springBodies[u];
+        const pv = springBodies[v];
+        if (!pu || !pv) return;
+        const isQuiet = u === 'DOC_E' || v === 'DOC_E' || u === 'T5' || v === 'T5' || u === 'T6' || v === 'T6' || u === 'RE3' || v === 'RE3';
+        drawHelicalSpringEdge(ctx, pu.x, pu.y, pv.x, pv.y, rawW, isQuiet, isSchur);
+      });
+
+      // Draw Nodes
+      activeNodes.forEach((nd) => {
+        const p = springBodies[nd.id];
+        if (!p) return;
+        const isSelected = masterState.spectral.selectedNodeId === nd.id;
+        const isUnfolded = masterState.spectral.unfoldedClusters.has(nd.id);
+        const r = nd.group === 'vertex' ? 13 : nd.group === 'arb' ? 11.5 : nd.isSub ? 7.5 : 8.5;
+
+        if (isSelected || isUnfolded) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r + 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = isUnfolded ? 'rgba(56, 189, 248, 0.24)' : 'rgba(78, 205, 196, 0.25)';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = nd.col;
+        ctx.fill();
+        ctx.lineWidth = isSelected ? 2.5 : 1.2;
+        ctx.strokeStyle = isSelected ? '#ffffff' : '#0b0e14';
+        ctx.stroke();
+
+        ctx.fillStyle = isSelected ? '#ffffff' : '#cbd5e1';
+        ctx.font = (isSelected ? '700 ' : '500 ') + '11px system-ui, sans-serif';
+        const foldBadge = (!nd.isSub && nd.foldedCount > 1) ? ` [+${nd.foldedCount}]` : '';
+        ctx.fillText(nd.label + foldBadge, p.x + r + 6, p.y + 4);
+      });
+
+      ctx.restore();
+
+      const selIdx = activeNodes.findIndex((n) => n.id === masterState.spectral.selectedNodeId);
+      const selNode = selIdx >= 0 ? activeNodes[selIdx] : activeNodes[0];
+      const insp = document.getElementById('node-inspector-panel');
+      if (insp && selNode) {
+        const dVal = deg[selIdx >= 0 ? selIdx : 0] || 0;
+        const v2Val = v2[selIdx >= 0 ? selIdx : 0] || 0;
+        const v3Val = v3[selIdx >= 0 ? selIdx : 0] || 0;
+        const isUnfolded = masterState.spectral.unfoldedClusters.has(selNode.id);
+        const unfoldBtn = document.getElementById('btn-toggle-unfold');
+        if (unfoldBtn) {
+          unfoldBtn.textContent = isUnfolded ? `Fold ${selNode.id} Cluster` : `Unfold ${selNode.id} Cluster`;
+        }
+        insp.innerHTML = `
+          <div style="font-size:0.72rem; font-weight:700; color:${selNode.col}; text-transform:uppercase;">${selNode.group} NODE · ${selNode.id} ${isUnfolded ? '(UNFOLDED)' : ''}</div>
+          <h3 style="margin:4px 0 6px; font-size:1rem;">${selNode.label}</h3>
+          <p style="font-size:0.8rem; color:var(--muted); margin:0 0 8px;">${selNode.desc}</p>
+          <div style="font-family:ui-monospace, monospace; font-size:0.75rem; color:var(--ink);">
+            Spring Stiffness Sum: <strong>${dVal.toFixed(2)}</strong> · Folded Docs: <strong>${selNode.foldedCount}</strong><br/>
+            Eigenvector Anchor (v₂, v₃): <strong>(${v2Val.toFixed(3)}, ${v3Val.toFixed(3)})</strong>
+          </div>
+        `;
+      }
+    }
+
+    function startSpectralSpringLoop() {
+      stopSpectralSpringLoop();
+      const tick = () => {
+        if (masterState.activeStage !== 'spectral') return;
+        renderSpectralStage();
+        spectralAnimId = requestAnimationFrame(tick);
+      };
+      spectralAnimId = requestAnimationFrame(tick);
+    }
+
+    function stopSpectralSpringLoop() {
+      if (spectralAnimId) {
+        cancelAnimationFrame(spectralAnimId);
+        spectralAnimId = null;
+      }
+    }
+
+    // =========================================================================
+    // 4. STAGE 03: CANAL STREET COURTYARD MASSING WITH COMPONENT BAYS
+    // =========================================================================
+    let mainRenderer, mainScene, mainCamera, mainMorphGroup, sunRayGroup;
+    const childScenes = [];
+    let camTheta = 0.68, camPhi = 0.92, camRadius = 56;
+    let isOrbiting = false, pointerDownPos = { x: 0, y: 0 }, lastPointer = { x: 0, y: 0 };
+
+    function clampGenome(g) {
+      return {
+        blockCount: Math.max(1, Math.min(4, Math.round(g.blockCount))),
+        floorsA: Math.max(2, Math.min(6, Math.round(g.floorsA))),
+        floorsB: Math.max(1, Math.min(5, Math.round(g.floorsB))),
+        floorsC: Math.max(1, Math.min(5, Math.round(g.floorsC || 3))),
+        floorsD: Math.max(1, Math.min(5, Math.round(g.floorsD || 2))),
+        courtyardGapM: Number(Math.max(4.0, Math.min(20.0, g.courtyardGapM)).toFixed(1)),
+        shiftXM: Number(Math.max(-8.0, Math.min(8.0, g.shiftXM)).toFixed(1)),
+        blockDepthM: Number(Math.max(6.0, Math.min(11.0, g.blockDepthM)).toFixed(1)),
+        blockLengthA: Number(Math.max(14.0, Math.min(32.0, g.blockLengthA || 22.0)).toFixed(1)),
+        blockLengthB: Number(Math.max(14.0, Math.min(32.0, g.blockLengthB || 22.0)).toFixed(1)),
+        wingWidthC: Number(Math.max(5.0, Math.min(11.0, g.wingWidthC || 7.2)).toFixed(1)),
+        wingWidthD: Number(Math.max(5.0, Math.min(11.0, g.wingWidthD || 7.2)).toFixed(1)),
+        glazingRatioPct: Math.max(20, Math.min(65, Math.round(g.glazingRatioPct))),
+        finDepthMm: Math.max(0, Math.min(800, Math.round(g.finDepthMm / 25) * 25)),
+        label: g.label || 'Courtyard Variant'
+      };
+    }
+
+    function spawnCourtyardChildren(parent) {
+      const nextCountA = Math.min(4, Math.max(2, parent.blockCount + (Math.random() > 0.45 ? 1 : 0)));
+      const nextCountC = Math.min(4, Math.max(2, parent.blockCount + 1));
+      const presets = [
+        {
+          ...parent,
+          blockCount: nextCountA,
+          floorsA: Math.min(6, parent.floorsA + 1),
+          floorsB: Math.max(1, parent.floorsB - 1),
+          floorsC: 3,
+          courtyardGapM: Math.min(18.0, parent.courtyardGapM + 2.0),
+          shiftXM: Number((parent.shiftXM - 1.5).toFixed(1)),
+          label: nextCountA >= 3 ? 'U-Court Stepped' : 'Stepped Court'
+        },
+        {
+          ...parent,
+          blockCount: 2,
+          floorsA: parent.floorsA,
+          floorsB: parent.floorsA,
+          courtyardGapM: Math.max(8.0, parent.courtyardGapM - 1.5),
+          shiftXM: 0.0,
+          blockDepthM: Math.max(6.8, parent.blockDepthM - 0.6),
+          label: 'Twin Gallery Bars'
+        },
+        {
+          ...parent,
+          blockCount: nextCountC,
+          floorsA: Math.min(6, parent.floorsA + 1),
+          floorsB: 2,
+          floorsC: 3,
+          floorsD: 2,
+          shiftXM: Number((parent.shiftXM + 3.5).toFixed(1)),
+          blockLengthA: Math.min(28.0, (parent.blockLengthA || 22.0) + 2.5),
+          blockLengthB: Math.max(16.0, (parent.blockLengthB || 22.0) - 2.0),
+          label: nextCountC === 4 ? '4-Wing Cloister' : 'U-Wing Stagger'
+        },
+        {
+          ...parent,
+          blockCount: 4,
+          floorsA: Math.min(6, parent.floorsA + 1),
+          floorsB: Math.min(4, parent.floorsB + 1),
+          floorsC: 3,
+          floorsD: 2,
+          courtyardGapM: 13.5,
+          blockDepthM: 7.4,
+          blockLengthA: 24.5,
+          blockLengthB: 24.5,
+          wingWidthC: 6.8,
+          wingWidthD: 6.8,
+          label: 'Enclosed Cloister'
+        }
+      ];
+      masterState.children = presets.map((p) => clampGenome(p));
+      masterState.children.forEach((c, idx) => {
+        const tagEl = document.getElementById(`child-tag-${idx}`);
+        if (tagEl) {
+          const cA = computeAutoStairCores(c.blockLengthA || 22.0);
+          const cB = c.blockCount >= 2 ? computeAutoStairCores(c.blockLengthB || 22.0) : 0;
+          tagEl.textContent = `${c.blockCount}B·${c.floorsA}/${c.floorsB}F (${cA + cB}C)`;
+        }
+      });
+    }
+
+    function recenterSlidersAround(g) {
+      const bindRange = (id, val, span, minHard, maxHard) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.min = Math.max(minHard, val - span);
+        el.max = Math.min(maxHard, val + span);
+        el.value = val;
+      };
+      bindRange('m-floorsA', g.floorsA, 2, 2, 6);
+      bindRange('m-floorsB', g.floorsB, 2, 1, 5);
+      bindRange('m-floorsC', g.floorsC || 3, 2, 1, 5);
+      bindRange('m-floorsD', g.floorsD || 2, 2, 1, 5);
+      bindRange('m-gap', g.courtyardGapM, 6.0, 4.0, 20.0);
+      bindRange('m-shift', g.shiftXM, 6.0, -8.0, 8.0);
+      bindRange('m-depth', g.blockDepthM, 2.2, 6.0, 11.0);
+      bindRange('m-lengthA', g.blockLengthA || 22.0, 6.0, 14.0, 32.0);
+      bindRange('m-lengthB', g.blockLengthB || 22.0, 6.0, 14.0, 32.0);
+      bindRange('m-widthC', g.wingWidthC || 7.2, 2.5, 5.0, 11.0);
+      bindRange('m-widthD', g.wingWidthD || 7.2, 2.5, 5.0, 11.0);
+      bindRange('m-glazing', g.glazingRatioPct, 18, 20, 65);
+      bindRange('m-fins', g.finDepthMm, 300, 0, 800);
+      const blkEl = document.getElementById('m-blocks');
+      if (blkEl) blkEl.value = g.blockCount;
+    }
+
+    function syncSlidersFromWorkingGenome() {
+      const g = masterState.workingGenome;
+      const cm = computeCourtyardMetrics(g);
+
+      const boxB = document.getElementById('ctrl-group-blockB');
+      const boxC = document.getElementById('ctrl-group-blockC');
+      const boxD = document.getElementById('ctrl-group-blockD');
+      if (boxB) boxB.style.display = g.blockCount >= 2 ? 'block' : 'none';
+      if (boxC) boxC.style.display = g.blockCount >= 3 ? 'block' : 'none';
+      if (boxD) boxD.style.display = g.blockCount >= 4 ? 'block' : 'none';
+
+      document.getElementById('m-blocks').value = g.blockCount;
+      document.getElementById('m-val-blocks').textContent = g.blockCount === 1 ? '1 Seed Block' : `${g.blockCount} Court Blocks`;
+
+      document.getElementById('m-floorsA').value = g.floorsA;
+      document.getElementById('m-val-floorsA').textContent = g.floorsA + ' Floors';
+      document.getElementById('m-lengthA').value = g.blockLengthA || 22.0;
+      document.getElementById('m-val-lengthA').textContent = (g.blockLengthA || 22.0).toFixed(1) + ' m';
+      const coresAEl = document.getElementById('m-val-cores-a');
+      if (coresAEl) coresAEl.textContent = `${cm.coresA} Core${cm.coresA > 1 ? 's' : ''}`;
+
+      document.getElementById('m-floorsB').value = g.floorsB;
+      document.getElementById('m-val-floorsB').textContent = g.floorsB + ' Floors';
+      document.getElementById('m-lengthB').value = g.blockLengthB || 22.0;
+      document.getElementById('m-val-lengthB').textContent = (g.blockLengthB || 22.0).toFixed(1) + ' m';
+      const coresBEl = document.getElementById('m-val-cores-b');
+      if (coresBEl) coresBEl.textContent = `${cm.coresB} Core${cm.coresB > 1 ? 's' : ''}`;
+
+      if (document.getElementById('m-floorsC')) {
+        document.getElementById('m-floorsC').value = g.floorsC || 3;
+        document.getElementById('m-val-floorsC').textContent = (g.floorsC || 3) + ' Floors';
+        document.getElementById('m-widthC').value = g.wingWidthC || 7.2;
+        document.getElementById('m-val-widthC').textContent = (g.wingWidthC || 7.2).toFixed(1) + ' m';
+      }
+      if (document.getElementById('m-floorsD')) {
+        document.getElementById('m-floorsD').value = g.floorsD || 2;
+        document.getElementById('m-val-floorsD').textContent = (g.floorsD || 2) + ' Floors';
+        document.getElementById('m-widthD').value = g.wingWidthD || 7.2;
+        document.getElementById('m-val-widthD').textContent = (g.wingWidthD || 7.2).toFixed(1) + ' m';
+      }
+
+      document.getElementById('m-gap').value = g.courtyardGapM;
+      document.getElementById('m-val-gap').textContent = g.courtyardGapM.toFixed(1) + ' m';
+      document.getElementById('m-shift').value = g.shiftXM;
+      document.getElementById('m-val-shift').textContent = (g.shiftXM >= 0 ? '+' : '') + g.shiftXM.toFixed(1) + ' m';
+      document.getElementById('m-depth').value = g.blockDepthM;
+      document.getElementById('m-val-depth').textContent = g.blockDepthM.toFixed(1) + ' m';
+      const corrTag = document.getElementById('corridor-typology-tag');
+      if (corrTag) corrTag.textContent = cm.corridorMode;
+
+      document.getElementById('m-glazing').value = g.glazingRatioPct;
+      document.getElementById('m-val-glazing').textContent = g.glazingRatioPct + ' %';
+      document.getElementById('m-fins').value = g.finDepthMm;
+      document.getElementById('m-val-fins').textContent = g.finDepthMm + ' mm';
+
+      const totalW = Math.round((Math.max(g.blockLengthA || 22.0, g.blockLengthB || 22.0) + Math.abs(g.shiftXM)) * 4);
+      const totalD = Math.round((g.blockCount >= 2 ? (g.blockDepthM * 2 + g.courtyardGapM) : g.blockDepthM) * 4);
+      const totalH = Math.round((Math.max(g.floorsA, g.floorsB) * 3.6 + 0.65) * 4);
+      document.getElementById('m-print-dims').textContent = `${totalW} × ${totalD} × ${totalH} mm`;
+
+      document.getElementById('hud-specimen').textContent = `GEN-${masterState.generation} · ${g.blockCount}B · ${cm.totalStairCores} Cores · ${cm.gfa.toLocaleString()} m² GFA`;
+      document.getElementById('hud-dims').textContent = g.blockCount >= 2
+        ? `Court: ${cm.courtArea} m² · Winter Sun: ${cm.winterSunPct}% · ${cm.compSched.totalBays} Bays`
+        : `Single Seed Block · ${cm.compSched.totalBays} Bays`;
+
+      if (masterState.selectedChildIndex !== null && masterState.children[masterState.selectedChildIndex]) {
+        masterState.children[masterState.selectedChildIndex] = { ...g };
+      }
+    }
+
+    function getAssignedBayForFloor(blockRole, f, floors) {
+      const z = masterState.zoneBayAssignments;
+      if (blockRole === 'south' && f === 0) return getBayById(z.canalGround);
+      if (blockRole === 'north' && f === 0) return getBayById(z.northWorkshop);
+      if (f === floors - 1 && floors >= 3) return getBayById(z.quietArchive);
+      if (blockRole === 'south') return getBayById(z.southUpper);
+      return getBayById(z.courtyardInner);
+    }
+
+    function buildCourtyardMassingGroup(g, isThumbnail = false) {
+      const group = new THREE.Group();
+      const plinthH = (masterState.constraints.floodPlinthMm || 650) / 1000;
+      const floorH = 3.6;
+      const xrayCorridors = !isThumbnail && masterState.showCorridors;
+
+      const siteShape = new THREE.Shape();
+      siteShape.moveTo(-21, -17.5);
+      siteShape.lineTo(21, -16.2);
+      siteShape.lineTo(19.5, 17.5);
+      siteShape.lineTo(-20.2, 16.8);
+      siteShape.closePath();
+
+      const siteGeo = new THREE.ExtrudeGeometry(siteShape, { depth: 0.35, bevelEnabled: false });
+      siteGeo.rotateX(-Math.PI / 2);
+      const siteMat = new THREE.MeshStandardMaterial({ color: 0x1a2232, roughness: 0.9, metalness: 0.1 });
+      const siteMesh = new THREE.Mesh(siteGeo, siteMat);
+      siteMesh.position.y = -0.35;
+      siteMesh.userData.arbKey = 'courtyard_void';
+      group.add(siteMesh);
+
+      const canalGeo = new THREE.BoxGeometry(46, 0.25, 5.5);
+      const canalMat = new THREE.MeshStandardMaterial({ color: 0x133b4a, roughness: 0.25, metalness: 0.4 });
+      const canalMesh = new THREE.Mesh(canalGeo, canalMat);
+      canalMesh.position.set(0, -0.32, 20.8);
+      canalMesh.userData.arbKey = 't1_cafe';
+      group.add(canalMesh);
+
+      function createMassingBlock(lengthX, depthZ, floors, xPos, zPos, blockRole) {
+        const bGroup = new THREE.Group();
+        const blockH = floors * floorH;
+        const useProgram = masterState.showProgramZones;
+        const quietCoupling = masterState.constraints.quietLambda2;
+
+        // 1. Flood Resilience Plinth
+        const plinthGeo = new THREE.BoxGeometry(lengthX + 0.3, plinthH, depthZ + 0.3);
+        const plinthMat = new THREE.MeshStandardMaterial({ color: 0x5c4338, roughness: 0.85 });
+        const plinth = new THREE.Mesh(plinthGeo, plinthMat);
+        plinth.position.y = plinthH / 2;
+        plinth.userData.arbKey = 'plinth';
+        bGroup.add(plinth);
+
+        // 2. Floor-by-Floor Massing, Internal Corridors & Assigned Facade Bay Components
+        const slabMat = new THREE.MeshStandardMaterial({ color: 0x8f6b47, roughness: 0.65 });
+        const corrMat = new THREE.MeshStandardMaterial({
+          color: 0x38bdf8,
+          emissive: 0x0284c7,
+          emissiveIntensity: 0.55,
+          roughness: 0.25
+        });
+        const glassMat = new THREE.MeshStandardMaterial({
+          color: 0x67b7d1,
+          roughness: 0.15,
+          metalness: 0.65,
+          transparent: true,
+          opacity: xrayCorridors ? 0.28 : 0.74
+        });
+        const finMat = new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.7 });
+
+        const isWing = (blockRole === 'west' || blockRole === 'east');
+        const isSingleLoaded = !isWing && depthZ <= 8.0;
+        const corrWidth = 1.8;
+        const bayCount = Math.max(3, Math.round(lengthX / 3.2));
+        const bayW = lengthX / bayCount;
+
+        for (let f = 0; f < floors; f++) {
+          let zoneHex = 0xc49a6c;
+          let arbKey = 't3_studios';
+          if (useProgram) {
+            if (f === 0) {
+              if (blockRole === 'south' || blockRole === 'east') {
+                zoneHex = 0xf97316;
+                arbKey = 't1_cafe';
+              } else {
+                zoneHex = 0x38bdf8;
+                arbKey = 't2_workshop';
+              }
+            } else if (f === floors - 1 && floors >= 3) {
+              zoneHex = 0xa855f7;
+              arbKey = 't5_archive';
+            } else {
+              zoneHex = 0xeab308;
+              arbKey = 't3_studios';
+            }
+          }
+
+          const tierMat = new THREE.MeshStandardMaterial({
+            color: zoneHex,
+            roughness: 0.55,
+            metalness: 0.08,
+            transparent: xrayCorridors,
+            opacity: xrayCorridors ? 0.36 : 1.0
+          });
+          const tierGeo = new THREE.BoxGeometry(lengthX - 0.14, floorH - 0.32, depthZ - 0.14);
+          const tier = new THREE.Mesh(tierGeo, tierMat);
+          tier.position.y = plinthH + f * floorH + floorH * 0.5;
+          tier.userData.arbKey = arbKey;
+          bGroup.add(tier);
+
+          if (!isThumbnail) {
+            let corrGeo, corrZ = 0;
+            if (isWing) {
+              corrGeo = new THREE.BoxGeometry(corrWidth, 0.36, Math.max(2.0, depthZ - 0.4));
+            } else {
+              const corrSpanX = Math.max(4.0, lengthX - 2.6);
+              corrGeo = new THREE.BoxGeometry(corrSpanX, 0.36, corrWidth);
+              corrZ = isSingleLoaded
+                ? (blockRole === 'north' ? (depthZ / 2 - corrWidth / 2 - 0.3) : (-depthZ / 2 + corrWidth / 2 + 0.3))
+                : 0;
+            }
+            const corrMesh = new THREE.Mesh(corrGeo, corrMat);
+            corrMesh.position.set(0, plinthH + f * floorH + 0.32, corrZ);
+            corrMesh.userData.arbKey = 'corridor';
+            bGroup.add(corrMesh);
+          }
+
+          const baySpec = getAssignedBayForFloor(blockRole, f, floors);
+          const spandrelH = Math.min(floorH - 0.6, (baySpec.spandrelMm || 900) / 1000);
+          const clearOpenH = Math.max(0.5, floorH - 0.32 - spandrelH);
+          const glassH = clearOpenH * Math.min(0.95, Math.max(0.28, baySpec.glazingPct / 80));
+          const yFloorBase = plinthH + f * floorH;
+          const yGlassCenter = yFloorBase + spandrelH + glassH * 0.5;
+          const finDepth = Math.max(0.06, (baySpec.finDepthMm || 0) / 1000);
+
+          const glassN = new THREE.Mesh(new THREE.BoxGeometry(lengthX - 0.3, glassH, 0.08), glassMat);
+          glassN.position.set(0, yGlassCenter, -depthZ / 2 - 0.02);
+          glassN.userData.arbKey = 'fins';
+          bGroup.add(glassN);
+
+          const glassS = new THREE.Mesh(new THREE.BoxGeometry(lengthX - 0.3, glassH, 0.08), glassMat);
+          glassS.position.set(0, yGlassCenter, depthZ / 2 + 0.02);
+          glassS.userData.arbKey = 'fins';
+          bGroup.add(glassS);
+
+          if (!isThumbnail && !isWing) {
+            for (let bi = 0; bi <= bayCount; bi++) {
+              const bx = -lengthX / 2 + bi * bayW;
+              if (baySpec.finDepthMm > 0) {
+                const fin = new THREE.Mesh(new THREE.BoxGeometry(0.14, floorH - 0.1, finDepth), finMat);
+                fin.position.set(bx, yFloorBase + floorH * 0.5, depthZ / 2 + finDepth * 0.5);
+                fin.userData.arbKey = 'fins';
+                bGroup.add(fin);
+              }
+              if (bi < bayCount && baySpec.mullions > 1) {
+                for (let m = 1; m < baySpec.mullions; m++) {
+                  const mx = bx + (m / baySpec.mullions) * bayW;
+                  const mull = new THREE.Mesh(new THREE.BoxGeometry(0.06, glassH, 0.14), finMat);
+                  mull.position.set(mx, yGlassCenter, depthZ / 2 + 0.04);
+                  mull.userData.arbKey = 'fins';
+                  bGroup.add(mull);
+                }
+              }
+            }
+          }
+
+          const slab = new THREE.Mesh(new THREE.BoxGeometry(lengthX + 0.12, 0.28, depthZ + 0.12), slabMat);
+          slab.position.y = plinthH + (f + 1) * floorH;
+          slab.userData.arbKey = arbKey;
+          bGroup.add(slab);
+        }
+
+        if (useProgram && floors >= 3) {
+          const isIsolated = quietCoupling <= 0.35;
+          const bufH = isIsolated ? 0.34 : 0.16;
+          const bufMat = new THREE.MeshStandardMaterial({
+            color: isIsolated ? 0x10b981 : 0xf59e0b,
+            emissive: isIsolated ? 0x059669 : 0xd97706,
+            emissiveIntensity: 0.5,
+            roughness: 0.3
+          });
+          const bufMesh = new THREE.Mesh(new THREE.BoxGeometry(lengthX + 0.28, bufH, depthZ + 0.28), bufMat);
+          bufMesh.position.y = plinthH + (floors - 1) * floorH;
+          bufMesh.userData.arbKey = 'acoustic_buffer';
+          bGroup.add(bufMesh);
+        }
+
+        if (!isWing) {
+          const numCores = computeAutoStairCores(lengthX);
+          const coreMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.45, metalness: 0.15 });
+          const coreH = blockH + 1.35;
+          const coreW = 2.6;
+          const coreD = Math.min(3.4, depthZ * 0.48);
+
+          const stairTowerGeo = new THREE.BoxGeometry(coreW, coreH, coreD);
+          const core1 = new THREE.Mesh(stairTowerGeo, coreMat);
+          core1.position.set(-lengthX / 2 + coreW * 0.7, plinthH + coreH / 2, 0);
+          core1.userData.arbKey = 'escape_core';
+          bGroup.add(core1);
+
+          if (numCores >= 2) {
+            const core2 = new THREE.Mesh(stairTowerGeo, coreMat);
+            core2.position.set(lengthX / 2 - coreW * 0.7, plinthH + coreH / 2, 0);
+            core2.userData.arbKey = 'escape_core';
+            bGroup.add(core2);
+          }
+        }
+
+        bGroup.position.set(xPos, 0, zPos);
+        return bGroup;
+      }
+
+      const lenA = g.blockLengthA || 22.0;
+      const lenB = g.blockLengthB || 22.0;
+      const wC = g.wingWidthC || 7.2;
+      const wD = g.wingWidthD || 7.2;
+
+      if (g.blockCount === 1) {
+        group.add(createMassingBlock(lenA, g.blockDepthM, g.floorsA, g.shiftXM * 0.4, 0, 'north'));
+      } else {
+        const zOffset = (g.courtyardGapM + g.blockDepthM) / 2;
+        const xA = -g.shiftXM * 0.5;
+        const xB = g.shiftXM * 0.5;
+        group.add(createMassingBlock(lenA, g.blockDepthM, g.floorsA, xA, -zOffset, 'north'));
+        group.add(createMassingBlock(lenB, g.blockDepthM, g.floorsB, xB, zOffset, 'south'));
+
+        const wingSpanZ = Math.max(4.0, g.courtyardGapM - 0.3);
+        const minLen = Math.min(lenA, lenB);
+        if (g.blockCount >= 3) {
+          const westX = -minLen / 2 + wC / 2;
+          group.add(createMassingBlock(wC, wingSpanZ, g.floorsC || 3, westX, 0, 'west'));
+        }
+        if (g.blockCount >= 4) {
+          const eastX = minLen / 2 - wD / 2;
+          group.add(createMassingBlock(wD, wingSpanZ, g.floorsD || 2, eastX, 0, 'east'));
+        }
+
+        if (g.blockCount === 2 && !isThumbnail) {
+          const bridgeMat = new THREE.MeshStandardMaterial({
+            color: 0x38bdf8,
+            emissive: 0x0284c7,
+            emissiveIntensity: 0.45,
+            transparent: true,
+            opacity: 0.85
+          });
+          const bridgeGeo = new THREE.BoxGeometry(2.2, 0.42, g.courtyardGapM + 0.4);
+          const bridge = new THREE.Mesh(bridgeGeo, bridgeMat);
+          bridge.position.set(0, plinthH + floorH + 0.32, 0);
+          bridge.userData.arbKey = 'corridor';
+          group.add(bridge);
+        }
+      }
+
+      return group;
+    }
+
+    function initThreeViewports() {
+      const mainCanvas = document.getElementById('mainMorphCanvas');
+      mainRenderer = new THREE.WebGLRenderer({ canvas: mainCanvas, antialias: true });
+      mainRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      mainScene = new THREE.Scene();
+      mainScene.background = new THREE.Color(0x080b10);
+
+      mainCamera = new THREE.PerspectiveCamera(40, 1.4, 0.5, 300);
+      mainScene.add(new THREE.AmbientLight(0xdbeafe, 0.72));
+      const sun = new THREE.DirectionalLight(0xfff3d6, 1.05);
+      sun.position.set(22, 38, 28);
+      mainScene.add(sun);
+
+      const grid = new THREE.GridHelper(64, 32, 0x2a364a, 0x161e2b);
+      grid.position.y = -0.36;
+      mainScene.add(grid);
+
+      sunRayGroup = new THREE.Group();
+      const rayMat = new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.72 });
+      [-10, 0, 10].forEach((rx) => {
+        const pts = [new THREE.Vector3(rx, 0.5, 4), new THREE.Vector3(rx, 14, 32)];
+        const geo = new THREE.BufferGeometry().setFromPoints(pts);
+        sunRayGroup.add(new THREE.Line(geo, rayMat));
+      });
+      mainScene.add(sunRayGroup);
+
+      for (let i = 0; i < 4; i++) {
+        const cCanvas = document.getElementById(`childCanvas${i}`);
+        const cRenderer = new THREE.WebGLRenderer({ canvas: cCanvas, antialias: true });
+        cRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        const cScene = new THREE.Scene();
+        cScene.background = new THREE.Color(0x080b10);
+        const cCam = new THREE.PerspectiveCamera(42, 1.4, 0.5, 250);
+        cCam.position.set(34, 28, 36);
+        cCam.lookAt(0, 4, 0);
+        cScene.add(new THREE.AmbientLight(0xdbeafe, 0.8));
+        const cDir = new THREE.DirectionalLight(0xfff3d6, 0.95);
+        cDir.position.set(18, 30, 22);
+        cScene.add(cDir);
+        childScenes.push({ renderer: cRenderer, scene: cScene, camera: cCam, group: null });
+      }
+
+      spawnCourtyardChildren(masterState.parentGenome);
+      masterState.workingGenome = { ...masterState.children[0] };
+      recenterSlidersAround(masterState.workingGenome);
+      syncSlidersFromWorkingGenome();
+      rebuildMainMorphMesh();
+      rebuildChildMorphMeshes();
+      resizeMorphViewports();
+
+      const raycaster = new THREE.Raycaster();
+      const mouseNDC = new THREE.Vector2();
+
+      mainCanvas.addEventListener('pointerdown', (e) => {
+        isOrbiting = true;
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+        lastPointer = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('pointerup', (e) => {
+        if (isOrbiting && Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) < 5 && mainMorphGroup) {
+          const rect = mainCanvas.getBoundingClientRect();
+          mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(mouseNDC, mainCamera);
+          const hits = raycaster.intersectObjects(mainMorphGroup.children, true);
+          if (hits.length > 0) {
+            const hitObj = hits.find((h) => h.object && h.object.userData && h.object.userData.arbKey) || hits[0];
+            const key = hitObj.object.userData.arbKey;
+            if (key) {
+              updateArbInspector(key);
+              showToast(`Inspected: ${ARB_ELEMENT_CATALOG[key].title}`);
+            }
+          }
+        }
+        isOrbiting = false;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!isOrbiting) return;
+        const dx = e.clientX - lastPointer.x;
+        const dy = e.clientY - lastPointer.y;
+        lastPointer = { x: e.clientX, y: e.clientY };
+        camTheta -= dx * 0.008;
+        camPhi = Math.max(0.25, Math.min(1.42, camPhi - dy * 0.008));
+      });
+      mainCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camRadius = Math.max(26, Math.min(95, camRadius + e.deltaY * 0.03));
+      }, { passive: false });
+
+      animateMorph();
+    }
+
+    function resizeMorphViewports() {
+      const mainCanvas = document.getElementById('mainMorphCanvas');
+      if (!mainCanvas || !mainRenderer) return;
+      const r = mainCanvas.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        mainRenderer.setSize(r.width, r.height, false);
+        mainCamera.aspect = r.width / r.height;
+        mainCamera.updateProjectionMatrix();
+      }
+      childScenes.forEach((cs, idx) => {
+        const el = document.getElementById(`childCanvas${idx}`);
+        const cr = el.getBoundingClientRect();
+        if (cr.width > 0 && cr.height > 0) {
+          cs.renderer.setSize(cr.width, cr.height, false);
+          cs.camera.aspect = cr.width / cr.height;
+          cs.camera.updateProjectionMatrix();
+        }
+      });
+    }
+
+    function rebuildMainMorphMesh() {
+      if (!mainScene) return;
+      if (mainMorphGroup) mainScene.remove(mainMorphGroup);
+      mainMorphGroup = buildCourtyardMassingGroup(masterState.workingGenome, false);
+      mainScene.add(mainMorphGroup);
+    }
+
+    function rebuildChildMorphMeshes() {
+      childScenes.forEach((cs, idx) => {
+        if (cs.group) cs.scene.remove(cs.group);
+        if (masterState.children[idx]) {
+          cs.group = buildCourtyardMassingGroup(masterState.children[idx], true);
+          cs.scene.add(cs.group);
+        }
+      });
+    }
+
+    function animateMorph() {
+      requestAnimationFrame(animateMorph);
+      if (masterState.activeStage !== 'morphology' || !mainRenderer) return;
+      if (!isOrbiting && masterState.autoRotate) camTheta += 0.0025;
+      mainCamera.position.set(
+        camRadius * Math.sin(camPhi) * Math.sin(camTheta),
+        camRadius * Math.cos(camPhi),
+        camRadius * Math.sin(camPhi) * Math.cos(camTheta)
+      );
+      mainCamera.lookAt(0, 4.5, 0);
+      mainRenderer.render(mainScene, mainCamera);
+
+      childScenes.forEach((cs) => {
+        if (cs.group && masterState.autoRotate) cs.group.rotation.y += 0.006;
+        cs.renderer.render(cs.scene, cs.camera);
+      });
+    }
+
+    // =========================================================================
+    // 5. STAGE 04: PARAMETRIC FACADE BAY SPAWNER & ZONE ASSIGNMENT STUDIO
+    // =========================================================================
+    function spawnFacadeBayChildren() {
+      const base = masterState.bayWorkbench;
+      const clampBay = (b) => ({
+        ...b,
+        glazingPct: Math.max(15, Math.min(80, Math.round(b.glazingPct))),
+        mullions: Math.max(1, Math.min(5, Math.round(b.mullions))),
+        spandrelMm: Math.max(0, Math.min(1800, Math.round(b.spandrelMm / 100) * 100)),
+        finDepthMm: Math.max(0, Math.min(850, Math.round(b.finDepthMm / 25) * 25)),
+        transoms: Math.max(0, Math.min(2, Math.round(b.transoms)))
+      });
+
+      masterState.baySpawnChildren = [
+        clampBay({
+          id: 'SPAWN-A',
+          name: 'Deep-Fin Solar Bay',
+          glazingPct: base.glazingPct - 6,
+          mullions: Math.min(5, base.mullions + 1),
+          spandrelMm: base.spandrelMm + 200,
+          finDepthMm: base.finDepthMm + 225,
+          transoms: 1,
+          accentHex: '#eab308'
+        }),
+        clampBay({
+          id: 'SPAWN-B',
+          name: 'Canal Civic Shopfront',
+          glazingPct: Math.min(78, base.glazingPct + 24),
+          mullions: Math.max(1, base.mullions - 1),
+          spandrelMm: 200,
+          finDepthMm: 150,
+          transoms: 1,
+          accentHex: '#f97316'
+        }),
+        clampBay({
+          id: 'SPAWN-C',
+          name: 'Maker Clerestory Bay',
+          glazingPct: Math.max(24, base.glazingPct - 12),
+          mullions: 4,
+          spandrelMm: 1500,
+          finDepthMm: 200,
+          transoms: 1,
+          accentHex: '#38bdf8'
+        }),
+        clampBay({
+          id: 'SPAWN-D',
+          name: 'Acoustic Archive Reveal',
+          glazingPct: Math.max(18, base.glazingPct - 18),
+          mullions: 2,
+          spandrelMm: 1300,
+          finDepthMm: 675,
+          transoms: 0,
+          accentHex: '#a855f7'
+        })
+      ];
+    }
+
+    function drawSingleFacadeBaySVG(bay, x0, y0, wPx, hPx, label) {
+      const spandrelFrac = Math.min(0.65, (bay.spandrelMm || 900) / 3600);
+      const spandrelH = hPx * spandrelFrac;
+      const openH = hPx - spandrelH - 14;
+      const glassFrac = Math.min(0.95, Math.max(0.25, bay.glazingPct / 80));
+      const glassW = (wPx - 18) * glassFrac;
+      const glassX = x0 + (wPx - glassW) * 0.5;
+      const glassY = y0 + 10;
+      const finShadow = Math.min(28, (bay.finDepthMm / 850) * 28);
+
+      let out = `<g>`;
+      out += `<rect x="${x0}" y="${y0}" width="${wPx}" height="${hPx}" fill="#1b2333" stroke="#c49a6c" stroke-width="3"/>`;
+      if (spandrelH > 2) {
+        out += `<rect x="${x0 + 4}" y="${y0 + hPx - spandrelH - 4}" width="${wPx - 8}" height="${spandrelH}" fill="#5c4338" stroke="#8f6b47" stroke-width="1.5"/>`;
+      }
+      out += `<rect x="${glassX}" y="${glassY}" width="${glassW}" height="${openH}" fill="#1e4e68" stroke="#67b7d1" stroke-width="1.5"/>`;
+      if (finShadow > 2) {
+        out += `<rect x="${glassX}" y="${glassY}" width="${finShadow}" height="${openH}" fill="rgba(11,14,20,0.48)"/>`;
+      }
+      for (let m = 1; m < bay.mullions; m++) {
+        const mx = glassX + (m / bay.mullions) * glassW;
+        out += `<line x1="${mx}" y1="${glassY}" x2="${mx}" y2="${glassY + openH}" stroke="#c49a6c" stroke-width="2.5"/>`;
+      }
+      for (let t = 1; t <= bay.transoms; t++) {
+        const ty = glassY + (t / (bay.transoms + 1)) * openH;
+        out += `<line x1="${glassX}" y1="${ty}" x2="${glassX + glassW}" y2="${ty}" stroke="#c49a6c" stroke-width="2"/>`;
+      }
+      if (bay.finDepthMm > 0) {
+        const finW = Math.max(4, Math.min(12, bay.finDepthMm / 70));
+        out += `<rect x="${x0 - finW * 0.4}" y="${y0}" width="${finW}" height="${hPx}" fill="#9c7248"/>`;
+        out += `<rect x="${x0 + wPx - finW * 0.6}" y="${y0}" width="${finW}" height="${hPx}" fill="#9c7248"/>`;
+      }
+      if (label) {
+        out += `<text x="${x0 + wPx * 0.5}" y="${y0 + hPx + 18}" fill="#eef2f7" font-family="monospace" font-size="11" text-anchor="middle">${label}</text>`;
+      }
+      out += `</g>`;
+      return out;
+    }
+
+    function renderBayElevationCanvas() {
+      const canvas = document.getElementById('bayElevationCanvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const bay = masterState.bayWorkbench;
+      const bayW = Math.min(155, (W - 90) / 3);
+      const bayH = bayW * (3.6 / 3.2);
+      const startX = (W - bayW * 3) * 0.5;
+      const startY = 34;
+
+      ctx.fillStyle = '#8f9eb3';
+      ctx.font = '600 11px ui-monospace, monospace';
+      ctx.fillText(`3-BAY ELEVATION RHYTHM (9.6 m × 3.6 m) · ${bay.name.toUpperCase()}`, startX, 20);
+
+      for (let i = 0; i < 3; i++) {
+        const x0 = startX + i * bayW;
+        const y0 = startY;
+        const spandrelH = bayH * Math.min(0.65, (bay.spandrelMm || 900) / 3600);
+        const openH = bayH - spandrelH - 12;
+        const glassW = (bayW - 16) * Math.min(0.95, Math.max(0.25, bay.glazingPct / 80));
+        const glassX = x0 + (bayW - glassW) * 0.5;
+        const glassY = y0 + 8;
+
+        ctx.fillStyle = '#18202e';
+        ctx.fillRect(x0, y0, bayW, bayH);
+        ctx.strokeStyle = '#c49a6c';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x0, y0, bayW, bayH);
+
+        if (spandrelH > 2) {
+          ctx.fillStyle = '#5c4338';
+          ctx.fillRect(x0 + 3, y0 + bayH - spandrelH - 3, bayW - 6, spandrelH);
+        }
+
+        ctx.fillStyle = '#1b4965';
+        ctx.fillRect(glassX, glassY, glassW, openH);
+        ctx.strokeStyle = '#67b7d1';
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(glassX, glassY, glassW, openH);
+
+        const shadeW = Math.min(glassW * 0.65, (bay.finDepthMm / 850) * 34);
+        if (shadeW > 2) {
+          ctx.fillStyle = 'rgba(8, 11, 16, 0.52)';
+          ctx.fillRect(glassX, glassY, shadeW, openH);
+        }
+
+        ctx.strokeStyle = '#c49a6c';
+        ctx.lineWidth = 2.4;
+        for (let m = 1; m < bay.mullions; m++) {
+          const mx = glassX + (m / bay.mullions) * glassW;
+          ctx.beginPath();
+          ctx.moveTo(mx, glassY);
+          ctx.lineTo(mx, glassY + openH);
+          ctx.stroke();
+        }
+
+        ctx.lineWidth = 1.8;
+        for (let t = 1; t <= bay.transoms; t++) {
+          const ty = glassY + (t / (bay.transoms + 1)) * openH;
+          ctx.beginPath();
+          ctx.moveTo(glassX, ty);
+          ctx.lineTo(glassX + glassW, ty);
+          ctx.stroke();
+        }
+
+        if (bay.finDepthMm > 0) {
+          const finW = Math.max(4, Math.min(11, bay.finDepthMm / 75));
+          ctx.fillStyle = '#9c7248';
+          ctx.fillRect(x0 - finW * 0.4, y0, finW, bayH);
+          ctx.fillRect(x0 + bayW - finW * 0.6, y0, finW, bayH);
+        }
+      }
+
+      const dimY = startY + bayH + 18;
+      ctx.strokeStyle = '#4ecdc4';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(startX, dimY);
+      ctx.lineTo(startX + bayW * 3, dimY);
+      ctx.stroke();
+      ctx.fillStyle = '#4ecdc4';
+      ctx.fillText(`3 × 3.20 m Grid = 9.60 m | Sill: ${bay.spandrelMm} mm | Fins: ${bay.finDepthMm} mm`, startX, dimY + 15);
+
+      const bayCarbon = Math.round(145 + bay.glazingPct * 0.85 + (bay.finDepthMm / 100) * 6);
+      const bayShgc = Number(Math.max(0.16, 0.58 - (bay.finDepthMm / 850) * 0.34).toFixed(2));
+      const telEl = document.getElementById('active-bay-telemetry');
+      if (telEl) telEl.textContent = `Bay Carbon: ${bayCarbon} kgCO₂e/bay · Effective SHGC: ${bayShgc}`;
+    }
+
+    function renderBayStudio() {
+      const bay = masterState.bayWorkbench;
+      document.getElementById('bay-glazing').value = bay.glazingPct;
+      document.getElementById('bay-val-glazing').textContent = bay.glazingPct + ' %';
+      document.getElementById('bay-mullions').value = bay.mullions;
+      document.getElementById('bay-val-mullions').textContent = bay.mullions + (bay.mullions === 1 ? ' Pane' : ' Panes');
+      document.getElementById('bay-spandrel').value = bay.spandrelMm;
+      document.getElementById('bay-val-spandrel').textContent = bay.spandrelMm + ' mm';
+      document.getElementById('bay-fin').value = bay.finDepthMm;
+      document.getElementById('bay-val-fin').textContent = bay.finDepthMm + ' mm';
+      document.getElementById('bay-transom').value = bay.transoms;
+      document.getElementById('bay-val-transom').textContent = bay.transoms + (bay.transoms === 1 ? ' Transom' : ' Transoms');
+
+      renderBayElevationCanvas();
+
+      const libBox = document.getElementById('bay-library-chips');
+      document.getElementById('bay-lib-count').textContent = `${masterState.bayLibrary.length} Variants`;
+      libBox.innerHTML = masterState.bayLibrary.map((item) => `
+        <div class="bay-lib-chip ${item.id === bay.id ? 'active' : ''}" data-lib-id="${item.id}">
+          <span style="color:${item.accentHex};">■</span>
+          <span>${item.name}</span>
+        </div>
+      `).join('');
+      libBox.querySelectorAll('.bay-lib-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const found = getBayById(chip.getAttribute('data-lib-id'));
+          masterState.bayWorkbench = { ...found };
+          renderBayStudio();
+        });
+      });
+
+      if (masterState.baySpawnChildren.length === 0) spawnFacadeBayChildren();
+      const childGrid = document.getElementById('bay-children-grid');
+      childGrid.innerHTML = masterState.baySpawnChildren.map((ch, idx) => `
+        <div class="child-card" data-bay-child="${idx}">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="font-size:0.76rem; color:${ch.accentHex};">${ch.name}</strong>
+            <span style="font-size:0.68rem; font-family:ui-monospace, monospace; color:var(--teal);">${ch.glazingPct}%</span>
+          </div>
+          <div style="font-size:0.71rem; color:var(--muted); font-family:ui-monospace, monospace;">
+            ${ch.mullions} Panes · Sill ${ch.spandrelMm}mm · Fin ${ch.finDepthMm}mm
+          </div>
+        </div>
+      `).join('');
+      childGrid.querySelectorAll('[data-bay-child]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const i = Number(card.getAttribute('data-bay-child'));
+          masterState.bayWorkbench = { ...masterState.baySpawnChildren[i] };
+          renderBayStudio();
+          showToast(`Loaded ${masterState.bayWorkbench.name} into Bay Workbench.`);
+        });
+      });
+
+      document.querySelectorAll('.zone-bay-select').forEach((sel) => {
+        const zone = sel.getAttribute('data-zone');
+        const currentAssigned = masterState.zoneBayAssignments[zone];
+        sel.innerHTML = masterState.bayLibrary.map((b) =>
+          `<option value="${b.id}" ${b.id === currentAssigned ? 'selected' : ''}>${b.name} (${b.glazingPct}% / ${b.finDepthMm}mm)</option>`
+        ).join('');
+      });
+
+      const cm = computeCourtyardMetrics(masterState.workingGenome);
+      const sched = cm.compSched;
+      const schedBox = document.getElementById('component-schedule-box');
+      const bayRows = Object.entries(sched.countsByBayId).map(([bId, count]) => {
+        const b = getBayById(bId);
+        return `<div style="display:flex; justify-content:space-between;">
+          <span><strong style="color:${b.accentHex};">■</strong> ${b.name}</span>
+          <strong style="font-family:ui-monospace, monospace;">${count} bays</strong>
+        </div>`;
+      }).join('');
+
+      schedBox.innerHTML = `
+        <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:4px; margin-bottom:6px;">
+          <span style="color:var(--muted);">Total 3.2 m Facade Bay Modules</span>
+          <strong style="color:var(--teal); font-family:ui-monospace, monospace;">${sched.totalBays} Modules</strong>
+        </div>
+        ${bayRows}
+        <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:6px; margin-top:6px;">
+          <span style="color:var(--muted);">Protected Escape Stair Towers</span>
+          <strong style="color:var(--rose); font-family:ui-monospace, monospace;">${cm.totalStairCores} Cores (Doc B)</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span style="color:var(--muted);">Weighted Envelope Glazing / Fins</span>
+          <strong style="font-family:ui-monospace, monospace;">${sched.effectiveGlazingPct}% / ${sched.effectiveFinMm} mm</strong>
+        </div>
+      `;
+    }
+
+    function exportFacadeBaySheetSVG() {
+      const bay = masterState.bayWorkbench;
+      let svgBody = `<svg xmlns="http://www.w3.org/2000/svg" width="980" height="440" viewBox="0 0 980 440" style="background:#0b0e14;">`;
+      svgBody += `<text x="30" y="34" fill="#c49a6c" font-family="monospace" font-size="15" font-weight="bold">CANAL STREET STUDIO — PARAMETRIC FACADE BAY SCHEDULE (1:25)</text>`;
+      svgBody += `<text x="30" y="54" fill="#8f9eb3" font-family="monospace" font-size="11">Active Bay: ${bay.name} | Glazing: ${bay.glazingPct}% | Sill: ${bay.spandrelMm} mm | Fins: ${bay.finDepthMm} mm</text>`;
+
+      const list = [bay, ...masterState.bayLibrary.slice(0, 3)];
+      list.forEach((b, idx) => {
+        svgBody += drawSingleFacadeBaySVG(b, 40 + idx * 230, 85, 190, 214, `${b.name} (${b.glazingPct}%)`);
+      });
+      svgBody += `</svg>`;
+
+      downloadBlob(new Blob([svgBody], { type: 'image/svg+xml;charset=utf-8' }), 'canal_st_facade_bays_sheet.svg');
+      showToast('Exported canal_st_facade_bays_sheet.svg!');
+    }
+
+    function exportCourtyardBinarySTL() {
+      const g = masterState.workingGenome;
+      const exportGroup = buildCourtyardMassingGroup(g, true);
+      exportGroup.updateMatrixWorld(true);
+
+      const triangles = [];
+      const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3();
+      const cb = new THREE.Vector3(), ab = new THREE.Vector3();
+      const scaleMm = 4.0;
+
+      exportGroup.traverse((obj) => {
+        if (!obj.isMesh || !obj.geometry) return;
+        const pos = obj.geometry.attributes.position;
+        const idx = obj.geometry.index;
+        const triCount = idx ? idx.count / 3 : pos.count / 3;
+        for (let t = 0; t < triCount; t++) {
+          const i0 = idx ? idx.getX(t * 3) : t * 3;
+          const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+          const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+          vA.fromBufferAttribute(pos, i0).applyMatrix4(obj.matrixWorld).multiplyScalar(scaleMm);
+          vB.fromBufferAttribute(pos, i1).applyMatrix4(obj.matrixWorld).multiplyScalar(scaleMm);
+          vC.fromBufferAttribute(pos, i2).applyMatrix4(obj.matrixWorld).multiplyScalar(scaleMm);
+          const p0 = new THREE.Vector3(vA.x, vA.z, vA.y);
+          const p1 = new THREE.Vector3(vB.x, vB.z, vB.y);
+          const p2 = new THREE.Vector3(vC.x, vC.z, vC.y);
+          cb.subVectors(p2, p1);
+          ab.subVectors(p0, p1);
+          cb.cross(ab).normalize();
+          triangles.push({ n: cb.clone(), p0, p1, p2 });
+        }
+      });
+
+      const buffer = new ArrayBuffer(84 + triangles.length * 50);
+      const view = new DataView(buffer);
+      let offset = 80;
+      view.setUint32(offset, triangles.length, true);
+      offset += 4;
+      triangles.forEach((tr) => {
+        view.setFloat32(offset, tr.n.x, true); offset += 4;
+        view.setFloat32(offset, tr.n.y, true); offset += 4;
+        view.setFloat32(offset, tr.n.z, true); offset += 4;
+        [tr.p0, tr.p1, tr.p2].forEach((p) => {
+          view.setFloat32(offset, p.x, true); offset += 4;
+          view.setFloat32(offset, p.y, true); offset += 4;
+          view.setFloat32(offset, p.z, true); offset += 4;
+        });
+        view.setUint16(offset, 0, true); offset += 2;
+      });
+
+      downloadBlob(new Blob([buffer], { type: 'application/octet-stream' }), `canal_st_courtyard_gen${masterState.generation}.stl`);
+      showToast(`Exported canal_st_courtyard_gen${masterState.generation}.stl (${triangles.length} triangles)`);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 6. EVENT WIRING
+    // =========================================================================
+    function bindAllEvents() {
+      document.querySelectorAll('.step-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchStage(btn.getAttribute('data-stage')));
+      });
+      document.querySelectorAll('.next-stage-btn[data-goto]').forEach((btn) => {
+        btn.addEventListener('click', () => switchStage(btn.getAttribute('data-goto')));
+      });
+
+      const exportMaster = () => {
+        const payload = buildMasterJsonPayload();
+        downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), 'canal_st_master_contract_v2_1.json');
+        showToast('Saved canal_st_master_contract_v2_1.json');
+      };
+      document.getElementById('btn-export-master-json').addEventListener('click', exportMaster);
+      document.getElementById('btn-export-contract-s3').addEventListener('click', exportMaster);
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (data.edge_e0_gate) {
+              const lim = data.edge_e0_gate.statutory_limits;
+              if (lim.current_escape_m) masterState.constraints.escapeTravelM = lim.current_escape_m;
+              if (lim.current_glulam_span_m) masterState.constraints.glulamSpanM = lim.current_glulam_span_m;
+            }
+            if (data.site_anchor && data.site_anchor.ground_plinth_mm) {
+              masterState.constraints.floodPlinthMm = data.site_anchor.ground_plinth_mm;
+            }
+            if (data.facade_component_library) {
+              if (Array.isArray(data.facade_component_library.saved_bays)) {
+                masterState.bayLibrary = data.facade_component_library.saved_bays;
+              }
+              if (data.facade_component_library.zone_assignments) {
+                masterState.zoneBayAssignments = { ...masterState.zoneBayAssignments, ...data.facade_component_library.zone_assignments };
+              }
+            }
+            if (data.courtyard_morphology) {
+              const cm = data.courtyard_morphology;
+              masterState.generation = cm.generation || 0;
+              masterState.workingGenome = clampGenome({
+                blockCount: cm.block_count || 2,
+                floorsA: cm.block_a_floors || 4,
+                floorsB: cm.block_b_floors || 3,
+                floorsC: cm.block_c_floors || 3,
+                floorsD: cm.block_d_floors || 2,
+                courtyardGapM: cm.courtyard_gap_m || 12.5,
+                shiftXM: cm.lateral_shift_x_m || 0.0,
+                blockDepthM: cm.block_depth_m || 8.4,
+                blockLengthA: cm.block_length_a_m || cm.block_length_m || 22.0,
+                blockLengthB: cm.block_length_b_m || cm.block_length_m || 22.0,
+                wingWidthC: cm.wing_width_c_m || 7.2,
+                wingWidthD: cm.wing_width_d_m || 7.2,
+                glazingRatioPct: cm.glazing_ratio_pct || 38,
+                finDepthMm: cm.fin_depth_mm || 450,
+                label: cm.specimen_label || 'Imported Courtyard'
+              });
+              masterState.constraints.glazingRatioPct = masterState.workingGenome.glazingRatioPct;
+              masterState.constraints.finDepthMm = masterState.workingGenome.finDepthMm;
+              masterState.constraints.glulamSpanM = masterState.workingGenome.blockDepthM;
+              recenterSlidersAround(masterState.workingGenome);
+              syncSlidersFromWorkingGenome();
+              rebuildMainMorphMesh();
+            }
+            syncConstraintSliders();
+            updateSharedRibbon();
+            if (masterState.activeStage === 'spectral') renderSpectralStage();
+            if (masterState.activeStage === 'bays') renderBayStudio();
+            showToast('Loaded Master JSON Contract into Orchestrator v2.1.');
+          } catch (err) {
+            showToast('Invalid JSON contract file.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      const bindConstraintSlider = (id, key, valId, fmt, syncMorphKey) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          masterState.constraints[key] = v;
+          document.getElementById(valId).textContent = fmt(v);
+          if (syncMorphKey) {
+            masterState.workingGenome[syncMorphKey] = v;
+            rebuildMainMorphMesh();
+          }
+          updateSharedRibbon();
+        });
+      };
+      bindConstraintSlider('ctrl-escape', 'escapeTravelM', 'val-escape', (v) => v.toFixed(1) + ' m');
+      bindConstraintSlider('ctrl-span', 'glulamSpanM', 'val-span', (v) => v.toFixed(1) + ' m', 'blockDepthM');
+      bindConstraintSlider('ctrl-plinth', 'floodPlinthMm', 'val-plinth', (v) => v + ' mm');
+      bindConstraintSlider('ctrl-glazing', 'glazingRatioPct', 'val-glazing', (v) => v + ' %', 'glazingRatioPct');
+      bindConstraintSlider('ctrl-fins', 'finDepthMm', 'val-fins', (v) => v + ' mm', 'finDepthMm');
+      bindConstraintSlider('ctrl-lambda', 'quietLambda2', 'val-lambda', (v) => v.toFixed(2));
+
+      // Stage 02 Spectral Spring Graph Controls
+      const setSpectralLayoutBtn = (activeId) => {
+        ['btn-layout-eigen', 'btn-layout-program', 'btn-layout-arb', 'btn-layout-tripartite'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('accent', id === activeId);
+        });
+      };
+
+      document.getElementById('btn-layout-eigen').addEventListener('click', () => {
+        masterState.spectral.layoutMode = 'eigen';
+        springBodies = {};
+        setSpectralLayoutBtn('btn-layout-eigen');
+      });
+      document.getElementById('btn-layout-program').addEventListener('click', () => {
+        masterState.spectral.layoutMode = 'program';
+        masterState.spectral.selectedNodeId = 'COR';
+        springBodies = {};
+        setSpectralLayoutBtn('btn-layout-program');
+      });
+      document.getElementById('btn-layout-arb').addEventListener('click', () => {
+        masterState.spectral.layoutMode = 'arb';
+        masterState.spectral.selectedNodeId = 'ARB_RE';
+        springBodies = {};
+        setSpectralLayoutBtn('btn-layout-arb');
+      });
+      document.getElementById('btn-layout-tripartite').addEventListener('click', () => {
+        masterState.spectral.layoutMode = 'tripartite';
+        springBodies = {};
+        setSpectralLayoutBtn('btn-layout-tripartite');
+      });
+      document.getElementById('btn-toggle-unfold').addEventListener('click', () => {
+        const selId = masterState.spectral.selectedNodeId;
+        if (!selId) return;
+        if (masterState.spectral.unfoldedClusters.has(selId)) {
+          masterState.spectral.unfoldedClusters.delete(selId);
+          showToast(`Folded ${selId} back into Schur-complement boundary.`);
+        } else {
+          masterState.spectral.unfoldedClusters.add(selId);
+          showToast(`Unfolded ${selId} sub-standards onto spectral springs.`);
+        }
+        springBodies = {};
+      });
+      document.getElementById('btn-pulse-springs').addEventListener('click', () => {
+        Object.values(springBodies).forEach((b) => {
+          b.vx += (Math.random() - 0.5) * 26;
+          b.vy += (Math.random() - 0.5) * 26;
+        });
+        showToast('Plucked spectral springs!');
+      });
+
+      const gCanvas = document.getElementById('graphCanvas');
+      gCanvas.addEventListener('pointerdown', (e) => {
+        const rect = gCanvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const { nodes: activeNodes } = getActiveKronGraph();
+        let hit = null;
+        activeNodes.forEach((nd) => {
+          const p = springBodies[nd.id];
+          if (p && Math.hypot(mx - p.x, my - p.y) < 18) hit = nd.id;
+        });
+        if (hit) {
+          masterState.spectral.selectedNodeId = hit;
+          draggingNodeId = hit;
+        }
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!draggingNodeId || !springBodies[draggingNodeId]) return;
+        const rect = gCanvas.getBoundingClientRect();
+        springBodies[draggingNodeId].x = e.clientX - rect.left;
+        springBodies[draggingNodeId].y = e.clientY - rect.top;
+        springBodies[draggingNodeId].vx = 0;
+        springBodies[draggingNodeId].vy = 0;
+      });
+      window.addEventListener('pointerup', () => { draggingNodeId = null; });
+
+      // Stage 03 Controls
+      document.querySelectorAll('.child-card[data-child-idx]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.getAttribute('data-child-idx'));
+          masterState.selectedChildIndex = idx;
+          masterState.workingGenome = { ...masterState.children[idx] };
+          recenterSlidersAround(masterState.workingGenome);
+          syncSlidersFromWorkingGenome();
+          document.querySelectorAll('.child-card[data-child-idx]').forEach((c) => c.classList.remove('selected'));
+          card.classList.add('selected');
+          rebuildMainMorphMesh();
+          updateSharedRibbon();
+        });
+      });
+
+      const bindMorphSlider = (id, key, syncE0Key) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          masterState.workingGenome[key] = v;
+          if (syncE0Key) {
+            masterState.constraints[syncE0Key] = v;
+            syncConstraintSliders();
+          }
+          syncSlidersFromWorkingGenome();
+          rebuildMainMorphMesh();
+          rebuildChildMorphMeshes();
+          updateSharedRibbon();
+        });
+      };
+      bindMorphSlider('m-blocks', 'blockCount');
+      bindMorphSlider('m-floorsA', 'floorsA');
+      bindMorphSlider('m-floorsB', 'floorsB');
+      bindMorphSlider('m-floorsC', 'floorsC');
+      bindMorphSlider('m-floorsD', 'floorsD');
+      bindMorphSlider('m-gap', 'courtyardGapM');
+      bindMorphSlider('m-shift', 'shiftXM');
+      bindMorphSlider('m-depth', 'blockDepthM', 'glulamSpanM');
+      bindMorphSlider('m-lengthA', 'blockLengthA');
+      bindMorphSlider('m-lengthB', 'blockLengthB');
+      bindMorphSlider('m-widthC', 'wingWidthC');
+      bindMorphSlider('m-widthD', 'wingWidthD');
+      bindMorphSlider('m-glazing', 'glazingRatioPct', 'glazingRatioPct');
+      bindMorphSlider('m-fins', 'finDepthMm', 'finDepthMm');
+
+      document.getElementById('btn-respawn').addEventListener('click', () => {
+        spawnCourtyardChildren(masterState.parentGenome);
+        rebuildChildMorphMeshes();
+        showToast('Re-spawned 4 new courtyard massing variations.');
+      });
+
+      document.getElementById('btn-conform-next').addEventListener('click', () => {
+        masterState.generation += 1;
+        masterState.parentGenome = { ...masterState.workingGenome };
+        const cm = computeCourtyardMetrics(masterState.parentGenome);
+        masterState.lineage.push(`GEN-${masterState.generation} (${masterState.parentGenome.blockCount}B·${cm.totalStairCores}C·${cm.gfa}m²)`);
+        document.getElementById('lineage-strip').innerHTML = masterState.lineage
+          .map((lbl, idx) => `<span class="lineage-node ${idx === masterState.lineage.length - 1 ? 'current' : ''}">${lbl}</span>`)
+          .join('');
+        spawnCourtyardChildren(masterState.parentGenome);
+        masterState.selectedChildIndex = 0;
+        masterState.workingGenome = { ...masterState.children[0] };
+        recenterSlidersAround(masterState.workingGenome);
+        syncSlidersFromWorkingGenome();
+        rebuildMainMorphMesh();
+        rebuildChildMorphMeshes();
+        updateSharedRibbon();
+        showToast(`Conformed GEN-${masterState.generation} & spawned next courtyard generation.`);
+      });
+
+      document.getElementById('btn-revert-parent').addEventListener('click', () => {
+        masterState.workingGenome = { ...masterState.parentGenome };
+        recenterSlidersAround(masterState.workingGenome);
+        syncSlidersFromWorkingGenome();
+        rebuildMainMorphMesh();
+        updateSharedRibbon();
+        showToast('Reverted to active parent seed.');
+      });
+
+      const rotBtn = document.getElementById('btn-toggle-rotation');
+      rotBtn.addEventListener('click', () => {
+        masterState.autoRotate = !masterState.autoRotate;
+        rotBtn.textContent = masterState.autoRotate ? '❚❚ Pause Spin' : '▶ Start Spin';
+        rotBtn.classList.toggle('accent', masterState.autoRotate);
+      });
+
+      const sunBtn = document.getElementById('btn-sun-mode');
+      sunBtn.addEventListener('click', () => {
+        masterState.sunMode = masterState.sunMode === 'winter' ? 'summer' : 'winter';
+        sunBtn.textContent = masterState.sunMode === 'winter' ? 'Sun: Winter (14°)' : 'Sun: Summer (60°)';
+        if (sunRayGroup) {
+          sunRayGroup.children.forEach((line, i) => {
+            const rx = (i - 1) * 10;
+            const pts = masterState.sunMode === 'winter'
+              ? [new THREE.Vector3(rx, 0.5, 4), new THREE.Vector3(rx, 14, 32)]
+              : [new THREE.Vector3(rx, 0.5, -2), new THREE.Vector3(rx, 30, 14)];
+            line.geometry.setFromPoints(pts);
+          });
+        }
+      });
+
+      const progBtn = document.getElementById('btn-toggle-program');
+      progBtn.addEventListener('click', () => {
+        masterState.showProgramZones = !masterState.showProgramZones;
+        progBtn.classList.toggle('accent', masterState.showProgramZones);
+        const legendBar = document.getElementById('program-legend-bar');
+        if (legendBar) legendBar.style.opacity = masterState.showProgramZones ? '1' : '0.45';
+        rebuildMainMorphMesh();
+        rebuildChildMorphMeshes();
+        showToast(masterState.showProgramZones ? 'Showing V1 Program Zoning (T1–T6) & Acoustic Buffer.' : 'Showing Tectonic CLT/Glulam Material Massing.');
+      });
+
+      const corrBtn = document.getElementById('btn-toggle-corridors');
+      corrBtn.addEventListener('click', () => {
+        masterState.showCorridors = !masterState.showCorridors;
+        corrBtn.classList.toggle('accent', masterState.showCorridors);
+        rebuildMainMorphMesh();
+        updateArbInspector('corridor');
+        showToast(masterState.showCorridors ? 'Corridors X-Ray ON: Showing internal corridor spines & galleries.' : 'Corridors X-Ray OFF: Solid massing envelope.');
+      });
+
+      document.getElementById('btn-cam-plan').addEventListener('click', () => {
+        masterState.autoRotate = false;
+        rotBtn.textContent = '▶ Start Spin';
+        rotBtn.classList.remove('accent');
+        camTheta = 0.0;
+        camPhi = 0.14;
+        camRadius = 58;
+      });
+
+      document.getElementById('btn-reset-cam').addEventListener('click', () => {
+        camTheta = 0.68; camPhi = 0.92; camRadius = 56;
+      });
+
+      document.getElementById('btn-export-stl').addEventListener('click', exportCourtyardBinarySTL);
+
+      // Stage 04 Facade Bay Studio Controls
+      const bindBaySlider = (id, key) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          masterState.bayWorkbench[key] = Number(e.target.value);
+          const existing = masterState.bayLibrary.find((b) => b.id === masterState.bayWorkbench.id);
+          if (existing) Object.assign(existing, masterState.bayWorkbench);
+          renderBayStudio();
+          rebuildMainMorphMesh();
+          updateSharedRibbon();
+        });
+      };
+      bindBaySlider('bay-glazing', 'glazingPct');
+      bindBaySlider('bay-mullions', 'mullions');
+      bindBaySlider('bay-spandrel', 'spandrelMm');
+      bindBaySlider('bay-fin', 'finDepthMm');
+      bindBaySlider('bay-transom', 'transoms');
+
+      document.getElementById('btn-spawn-bays').addEventListener('click', () => {
+        spawnFacadeBayChildren();
+        renderBayStudio();
+        showToast('Spawned 4 mutated facade bay variants.');
+      });
+
+      document.getElementById('btn-save-bay-variant').addEventListener('click', () => {
+        const nextNum = masterState.bayLibrary.length + 1;
+        const newId = `BAY-0${nextNum}`;
+        const wb = masterState.bayWorkbench;
+        const saved = {
+          ...wb,
+          id: newId,
+          name: `${newId} · Custom (${wb.glazingPct}% / ${wb.finDepthMm}mm)`,
+          accentHex: '#4ecdc4'
+        };
+        masterState.bayLibrary.push(saved);
+        masterState.bayWorkbench = { ...saved };
+        renderBayStudio();
+        updateSharedRibbon();
+        showToast(`Saved ${saved.name} to Bay Component Library.`);
+      });
+
+      document.querySelectorAll('.zone-bay-select').forEach((sel) => {
+        sel.addEventListener('change', (e) => {
+          const zone = sel.getAttribute('data-zone');
+          masterState.zoneBayAssignments[zone] = e.target.value;
+          renderBayStudio();
+          rebuildMainMorphMesh();
+          updateSharedRibbon();
+          showToast(`Assigned ${e.target.value} to ${zone} elevation zone.`);
+        });
+      });
+
+      document.getElementById('btn-export-bay-svg').addEventListener('click', exportFacadeBaySheetSVG);
+
+      window.addEventListener('resize', () => {
+        if (masterState.activeStage === 'morphology') resizeMorphViewports();
+        if (masterState.activeStage === 'bays') renderBayElevationCanvas();
+      });
+    }
+
+    // Bootstrap
+    window.addEventListener('DOMContentLoaded', () => {
+      bindAllEvents();
+      updateSharedRibbon();
+      initThreeViewports();
+    });
+  </script>
+</body>
+</html>

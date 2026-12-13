@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fourier Cycle-Rings &amp; Eigenmode Orchestrator — Prime Harmonic &amp; Midpoint Manifold Studio</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-obsidian: #0d0e14;
+      --bg-panel: #13151f;
+      --bg-card: #191c29;
+      --bg-input: #212536;
+      --border-subtle: #2b3045;
+      --border-gold: rgba(212, 175, 55, 0.36);
+      --gold: #d4af37;
+      --gold-bright: #f3d46b;
+      --gold-dim: rgba(212, 175, 55, 0.16);
+      --teal: #2dd4bf;
+      --teal-dim: rgba(45, 212, 191, 0.15);
+      --indigo: #818cf8;
+      --rose: #f43f5e;
+      --parchment: #ede8dc;
+      --parchment-muted: #9b97a8;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--parchment);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.4;
+    }
+
+    header {
+      background: linear-gradient(180deg, #151824 0%, #0f1119 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ring-emblem {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 35% 35%, #23283d, #11131d);
+      border: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.15);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--parchment);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+      border: 1px solid var(--border-gold);
+    }
+
+    .brand-subtitle {
+      font-size: 0.74rem;
+      color: var(--parchment-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: #0a0b10;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--parchment-muted);
+      font-size: 0.73rem;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--parchment);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .seg-btn.active {
+      background: var(--gold-dim);
+      border-color: var(--border-gold);
+      color: var(--gold-bright);
+      box-shadow: inset 0 0 8px rgba(212, 175, 55, 0.14);
+    }
+
+    .seg-btn.active-teal {
+      background: var(--teal-dim);
+      border-color: rgba(45, 212, 191, 0.4);
+      color: #99f6e4;
+    }
+
+    .action-btn {
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--parchment);
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover {
+      background: rgba(212, 175, 55, 0.25);
+      border-color: var(--gold);
+    }
+
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 395px;
+      min-height: calc(100vh - 59px);
+    }
+
+    @media (max-width: 1060px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-obsidian);
+      position: relative;
+      min-height: 490px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(19, 21, 31, 0.94);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 15;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-label {
+      font-size: 0.72rem;
+      color: var(--parchment-muted);
+      font-family: var(--font-mono);
+    }
+
+    .canvas-container {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .canvas-container:active {
+      cursor: grabbing;
+    }
+
+    canvas#orchestrator-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    canvas#three-canvas {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage-hud {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-card {
+      background: rgba(15, 17, 26, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 9px 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      max-width: 100%;
+    }
+
+    .hud-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+    }
+
+    .hud-tag-gold {
+      color: var(--gold-bright);
+    }
+
+    .hud-tag-teal {
+      color: var(--teal);
+    }
+
+    .hud-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--parchment-muted);
+      margin-top: 3px;
+    }
+
+    .inspector-column {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-subtle);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 59px);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 1060px) {
+      .inspector-column {
+        border-left: none;
+        border-top: 1px solid var(--border-subtle);
+        max-height: none;
+      }
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+
+    .card-kicker.teal {
+      color: var(--teal);
+    }
+
+    .card-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--parchment);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      background: #12141e;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 7px 9px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: rgba(212, 175, 55, 0.45);
+      background: #191c2b;
+    }
+
+    .preset-btn.active {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.13);
+    }
+
+    .preset-name {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--parchment);
+    }
+
+    .preset-meta {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--parchment-muted);
+      margin-top: 2px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-label-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+    }
+
+    .control-name {
+      color: var(--parchment);
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--gold-bright);
+    }
+
+    .control-val.teal {
+      color: var(--teal);
+    }
+
+    .micro-hint {
+      font-size: 0.69rem;
+      color: var(--parchment-muted);
+      line-height: 1.38;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #272b3e;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--bg-obsidian);
+      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.5);
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"].teal-slider::-webkit-slider-thumb {
+      background: var(--teal);
+      box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.5);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--bg-obsidian);
+      cursor: pointer;
+    }
+
+    input[type="range"].teal-slider::-moz-range-thumb {
+      background: var(--teal);
+    }
+
+    .channel-item {
+      background: #12141e;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .channel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.73rem;
+    }
+
+    .chirality-btn {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: #1a1d2c;
+      color: var(--gold-bright);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .chirality-btn.retro {
+      border-color: rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+    }
+
+    .dual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sub-slider span {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: var(--parchment-muted);
+      font-family: var(--font-mono);
+      margin-bottom: 3px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--parchment);
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      accent-color: var(--gold);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .stat-box {
+      background: #12141e;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 8px;
+    }
+
+    .stat-kicker {
+      font-size: 0.63rem;
+      color: var(--parchment-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--parchment);
+      margin-top: 2px;
+    }
+
+    .eigen-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .eigen-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--parchment-muted);
+    }
+
+    .eigen-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #23273a;
+      overflow: hidden;
+    }
+
+    .eigen-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.15s ease;
+    }
+
+    .nodal-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .nodal-chip {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--teal-dim);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      color: #99f6e4;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f1119;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b3045;
+      border-radius: 999px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #1b1e2e;
+      border: 1px solid var(--gold);
+      color: var(--parchment);
+      font-size: 0.76rem;
+      padding: 8px 14px;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand-group">
+      <div class="ring-emblem" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.6">
+          <circle cx="12" cy="12" r="9.5" stroke-opacity="0.45" />
+          <circle cx="12" cy="12" r="6.2" stroke="#2dd4bf" stroke-opacity="0.7" />
+          <circle cx="12" cy="12" r="3.0" stroke="#f3d46b" stroke-opacity="0.85" />
+          <line x1="12" y1="12" x2="19.5" y2="6.5" stroke="#f3d46b" stroke-width="1.6" />
+          <circle cx="19.5" cy="6.5" r="1.7" fill="#f3d46b" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">
+          <span>Fourier Cycle-Rings &amp; Eigenmode Orchestrator</span>
+          <span class="badge-pill">Whole 1 → Primes {2, 3, 5}</span>
+        </div>
+        <div class="brand-subtitle">Concentric Prime Phase Rings, Chained Radii, Golden Dust Midpoint Manifold &amp; Curvature Combs</div>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="segmented-bar" role="group" aria-label="View Mode">
+        <button class="seg-btn active" id="view-unified" onclick="setViewMode('unified')">Unified Cycle-Rings + Epicycle</button>
+        <button class="seg-btn" id="view-3d" onclick="setViewMode('3d')">3D Orbital Manifold</button>
+        <button class="seg-btn" id="view-rings" onclick="setViewMode('rings')">Concentric Phase Rings Only</button>
+        <button class="seg-btn" id="view-epicycle" onclick="setViewMode('epicycle')">Chained Spinning Radii &amp; Comb</button>
+      </div>
+
+      <button class="action-btn" onclick="exportSVG()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>Export SVG</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+
+    <!-- Left/Center Interactive Drafting Stage -->
+    <section class="stage-column">
+      <div class="stage-toolbar">
+        <div class="toolbar-group">
+          <button class="seg-btn active" id="btn-play" onclick="togglePlay()">Pause Spin</button>
+          <button class="seg-btn" onclick="resetTheta()">θ = 0</button>
+          <button class="seg-btn" onclick="resetCamera()">Recentre</button>
+        </div>
+
+        <div class="toolbar-group" style="flex: 1; min-width: 190px; max-width: 310px;">
+          <span class="mini-label">Phase θ:</span>
+          <input type="range" id="slider-theta" min="0" max="6283" step="1" value="0" oninput="onScrubTheta(this.value)" />
+          <span class="mini-label" id="val-theta" style="color: var(--gold-bright); min-width: 44px;">0°</span>
+        </div>
+
+        <div class="toolbar-group" style="min-width: 155px;">
+          <span class="mini-label">Speed ω:</span>
+          <input type="range" id="slider-speed" min="0.10" max="2.40" step="0.05" value="0.75" style="width: 82px;" oninput="onSpeedChange(this.value)" />
+          <span class="mini-label" id="val-speed" style="color: var(--gold-bright);">0.75×</span>
+        </div>
+      </div>
+
+      <div class="canvas-container" id="canvas-container">
+        <canvas id="orchestrator-canvas"></canvas>
+        <canvas id="three-canvas"></canvas>
+
+        <!-- Floating Telemetry HUD -->
+        <div class="stage-hud">
+          <div class="hud-card">
+            <div class="hud-row">
+              <span class="hud-tag-gold" id="hud-z-readout">z(θ) = +1.83 + 0.00i</span>
+              <span style="color: var(--border-subtle);">|</span>
+              <span class="hud-tag-teal" id="hud-topology-readout">Jordan Curve · 0 Cusps · 0 Self-Crossings</span>
+            </div>
+            <div class="hud-sub" id="hud-formula-readout">
+              1·e^(iθ) + 0.50·e^(i2θ) + 0.33·e^(i3θ) + 0.20·e^(i5θ) · Scroll to Zoom · Drag to Pan
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Inspector Column -->
+    <aside class="inspector-column">
+
+      <!-- 1. Harmonic Presets -->
+      <div class="panel-card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Harmonic &amp; Midpoint Presets</div>
+            <div class="card-title">Prime Subdivision Regimes</div>
+          </div>
+          <span class="badge-pill" id="preset-badge">1 : ½ : ⅓ : ⅕</span>
+        </div>
+
+        <div class="preset-grid">
+          <button class="preset-btn active" id="preset-triad" onclick="applyPreset('triad')">
+            <span class="preset-name">Classic Prime Triad</span>
+            <span class="preset-meta">1 : ½ : ⅓ : ⅕ Prograde</span>
+          </button>
+          <button class="preset-btn" id="preset-beat" onclick="applyPreset('beat')">
+            <span class="preset-name">Trefoil–Quatrefoil Beat</span>
+            <span class="preset-meta">ν = 3.0 ↔ 4.0 Slip</span>
+          </button>
+          <button class="preset-btn" id="preset-retrograde" onclick="applyPreset('retrograde')">
+            <span class="preset-name">Retrograde Cusp Rose</span>
+            <span class="preset-meta">+1, -3, +5 Hypotrochoid</span>
+          </button>
+          <button class="preset-btn" id="preset-lattice" onclick="applyPreset('lattice')">
+            <span class="preset-name">Dyadic–Triadic Lattice</span>
+            <span class="preset-meta">2× Octave (2, 4, 6, 10)</span>
+          </button>
+          <button class="preset-btn" id="preset-pentagonal" onclick="applyPreset('pentagonal')">
+            <span class="preset-name">Pentagonal Star Lattice</span>
+            <span class="preset-meta">1, 5, 10 Decagonal Symmetry</span>
+          </button>
+          <button class="preset-btn" id="preset-collapse" onclick="applyPreset('collapse')">
+            <span class="preset-name">Even-Prime Collapse</span>
+            <span class="preset-meta">w₁,w₃,w₅=0 · Origin Collapse</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Golden Dust Midpoint Manifold Controls -->
+      <div class="panel-card" style="border-color: rgba(212, 175, 55, 0.34);">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Relational Equilibrium · Wigner Caustic</div>
+            <div class="card-title">Golden Dust Midpoint Manifold</div>
+          </div>
+          <label class="checkbox-row" style="gap: 6px; font-size: 0.71rem;">
+            <span>Active</span>
+            <input type="checkbox" id="check-midpoint-dust" checked onchange="toggleMidpointDust(this.checked)" />
+          </label>
+        </div>
+
+        <div class="micro-hint">
+          Samples pairwise midpoints <strong style="color: var(--gold-bright);">M = ½(z(θ₁) + z(θ₂))</strong>. Even-only harmonics collapse opposite midpoints to <span style="font-family: var(--font-mono);">(0,0)</span>; odd-even prime interaction unfolds the caustic manifold.
+        </div>
+
+        <!-- Chord Family Selector -->
+        <div class="control-row">
+          <div class="control-label-line">
+            <span class="control-name">Chord Sampling Family</span>
+            <span class="control-val" id="val-chord-family">All-Pairs Cloud</span>
+          </div>
+          <div class="segmented-bar" style="width: 100%; display: grid; grid-template-columns: repeat(5, 1fr);">
+            <button class="seg-btn active" id="chord-all" onclick="setChordFamily('all')" style="padding: 4px 2px; font-size: 0.67rem;">All-Pairs</button>
+            <button class="seg-btn" id="chord-opp" onclick="setChordFamily('opp')" style="padding: 4px 2px; font-size: 0.67rem;">Δθ = π</button>
+            <button class="seg-btn" id="chord-p2" onclick="setChordFamily('p2')" style="padding: 4px 2px; font-size: 0.67rem;">2π/2</button>
+            <button class="seg-btn" id="chord-p3" onclick="setChordFamily('p3')" style="padding: 4px 2px; font-size: 0.67rem;">2π/3</button>
+            <button class="seg-btn" id="chord-p5" onclick="setChordFamily('p5')" style="padding: 4px 2px; font-size: 0.67rem;">2π/5</button>
+          </div>
+        </div>
+
+        <!-- Dust Drift / Buoyancy & Dust Density / Glow Sliders -->
+        <div class="dual-grid">
+          <div class="control-row">
+            <div class="control-label-line">
+              <span class="control-name">Dust Drift / Buoyancy</span>
+              <span class="control-val" id="val-dust-drift">0.55</span>
+            </div>
+            <input type="range" id="slider-dust-drift" min="0.00" max="1.20" step="0.01" value="0.55" oninput="onDustDriftChange(this.value)" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <span class="control-name">Dust Density / Glow</span>
+              <span class="control-val" id="val-dust-glow">0.72</span>
+            </div>
+            <input type="range" id="slider-dust-glow" min="0.10" max="1.20" step="0.01" value="0.72" oninput="onDustGlowChange(this.value)" />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <span>Show Sample Chords to Parent Boundary</span>
+          <input type="checkbox" id="check-sample-chords" onchange="toggleSampleChords(this.checked)" />
+        </label>
+
+        <!-- 3D Manifold Relief & Auto-Orbit Controls -->
+        <div style="border-top: 1px solid var(--border-subtle); padding-top: 8px; display: flex; flex-direction: column; gap: 7px;">
+          <div class="control-row">
+            <div class="control-label-line">
+              <span class="control-name">3D Manifold Elevation Relief</span>
+              <span class="control-val teal" id="val-3d-relief">0.85</span>
+            </div>
+            <input type="range" class="teal-slider" id="slider-3d-relief" min="0.10" max="2.00" step="0.05" value="0.85" oninput="on3DReliefChange(this.value)" />
+          </div>
+          <label class="checkbox-row">
+            <span>3D Slow Turntable Orbit</span>
+            <input type="checkbox" id="check-3d-orbit" onchange="toggle3DOrbit(this.checked)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 3. Subdivision Multiplier & Overlays -->
+      <div class="panel-card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Hierarchy &amp; Geometry Layers</div>
+            <div class="card-title">Subdivision Ladder &amp; Guides</div>
+          </div>
+          <div class="segmented-bar">
+            <button class="seg-btn active" id="sub-1x" onclick="setSubdivisionMult(1)">1× Base</button>
+            <button class="seg-btn" id="sub-2x" onclick="setSubdivisionMult(2)">2× Bisect</button>
+            <button class="seg-btn" id="sub-3x" onclick="setSubdivisionMult(3)">3× Trisect</button>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <span>Curvature Comb (Normal Porcupine)</span>
+          <input type="checkbox" id="check-comb" checked onchange="toggleComb(this.checked)" />
+        </label>
+
+        <label class="checkbox-row">
+          <span>LCM Lattice Crossings (6, 10, 15)</span>
+          <input type="checkbox" id="check-lattice" checked onchange="toggleLattice(this.checked)" />
+        </label>
+
+        <label class="checkbox-row">
+          <span>Polar Wave Interference Ribbon</span>
+          <input type="checkbox" id="check-ribbon" checked onchange="togglePolarRibbon(this.checked)" />
+        </label>
+      </div>
+
+      <!-- 4. Prime Harmonic Channels (1 -> 2, 3, 5) -->
+      <div class="panel-card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Concentric Cycle-Ring Channels</div>
+            <div class="card-title">Prime Subdivision Weights &amp; Chirality</div>
+          </div>
+        </div>
+
+        <div id="channels-container" style="display: flex; flex-direction: column; gap: 7px;">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- 5. Continuous Symmetry-Slip / Beat Explorer -->
+      <div class="panel-card" style="border-color: rgba(45, 212, 191, 0.3);">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker teal">Harmonic Beating on the Circle</div>
+            <div class="card-title">Symmetry-Slip Explorer (3 ↔ 4 ↔ 5)</div>
+          </div>
+          <label class="checkbox-row" style="gap: 6px;">
+            <input type="checkbox" id="check-beat" onchange="toggleBeatMode(this.checked)" />
+          </label>
+        </div>
+
+        <div class="control-row">
+          <div class="control-label-line">
+            <span class="control-name">Fractional Winding ν</span>
+            <span class="control-val teal" id="val-nu">3.50</span>
+          </div>
+          <input type="range" class="teal-slider" id="slider-nu" min="2.00" max="5.00" step="0.01" value="3.50" oninput="onNuChange(this.value)" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-label-line">
+            <span class="control-name">Slip Channel Weight w_ν</span>
+            <span class="control-val teal" id="val-nu-amp">0.28</span>
+          </div>
+          <input type="range" class="teal-slider" id="slider-nu-amp" min="0.00" max="0.80" step="0.01" value="0.28" oninput="onNuAmpChange(this.value)" />
+        </div>
+      </div>
+
+      <!-- 6. Spectral Eigenmode & Midpoint Telemetry -->
+      <div class="panel-card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Invariant Ledger</div>
+            <div class="card-title">Normalized Eigen-Spectrum &amp; Topology</div>
+          </div>
+        </div>
+
+        <div id="eigen-bars" style="display: flex; flex-direction: column; gap: 6px;">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="stat-box">
+            <div class="stat-kicker">Cusps (|z′(θ)| → 0)</div>
+            <div class="stat-value" id="stat-cusps">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-kicker">Self-Intersections</div>
+            <div class="stat-value" id="stat-crossings">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-kicker">Min Speed |z′(θ)|</div>
+            <div class="stat-value" id="stat-min-speed">0.14</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-kicker">Outer Envelope Max |z|</div>
+            <div class="stat-value" id="stat-max-rad">2.03</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="stat-kicker" style="margin-bottom: 5px;">Midpoint Manifold Telemetry</div>
+          <div class="telemetry-grid">
+            <div class="stat-box">
+              <div class="stat-kicker">Centroid Drift |M_avg|</div>
+              <div class="stat-value" style="color: var(--gold-bright);" id="stat-m-centroid">0.000</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-kicker">Caustic Spread Radius</div>
+              <div class="stat-value" id="stat-m-spread">0.482</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-kicker">Chord Tension Index</div>
+              <div class="stat-value" id="stat-m-tension">1.34</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-kicker">Symmetry Collapse</div>
+              <div class="stat-value" style="color: var(--teal);" id="stat-m-collapse">Unfolded Manifold</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="stat-kicker" style="margin-bottom: 5px;">Angular Node Alignments (Shared Prime Phases)</div>
+          <div class="nodal-chips" id="nodal-chips"></div>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <div id="toast">Exported vector SVG.</div>
+
+  <script>
+    /**
+     * Fourier Cycle-Rings & Eigenmode Orchestrator
+     * Standalone mathematical instrument uniting concentric prime cycle-rings
+     * (1 -> 2, 3, 5 & subdivisions), chained spinning radii, curvature combs,
+     * continuous symmetry-slip beats, Golden Dust Midpoint Manifold, and SVG export.
+     */
+
+    // =========================================================================
+    // 1. STATE DEFINITION
+    // =========================================================================
+    const state = {
+      viewMode: 'unified', // 'unified' | '3d' | 'rings' | 'epicycle'
+      playing: true,
+      theta: 0,
+      speed: 0.75,
+      subdivisionMult: 1, // 1 | 2 | 3
+      showCurvatureComb: true,
+      showLatticeCrossings: true,
+      showPolarRibbon: true,
+      midpointDust: {
+        enabled: true,
+        family: 'all',      // 'all' | 'opp' | 'p2' | 'p3' | 'p5'
+        drift: 0.55,
+        glow: 0.72,
+        showChords: false,
+        clock: 0,
+        relief3D: 0.85,
+        autoOrbit3D: false
+      },
+      beatMode: {
+        enabled: false,
+        nu: 3.50,
+        amp: 0.28
+      },
+      view: {
+        zoom: 1.0,
+        panX: 0,
+        panY: 0
+      },
+      channels: [
+        { id: 1, prime: 1, name: 'Whole Fundamental (1)', amp: 1.00, phaseDeg: 0,   sign:  1, color: '#f3d46b' },
+        { id: 2, prime: 2, name: 'Prime 2 · Dyadic (2)',  amp: 0.50, phaseDeg: 0,   sign:  1, color: '#d4af37' },
+        { id: 3, prime: 3, name: 'Prime 3 · Triadic (3)', amp: 0.33, phaseDeg: 0,   sign:  1, color: '#2dd4bf' },
+        { id: 5, prime: 5, name: 'Prime 5 · Quintic (5)', amp: 0.20, phaseDeg: 0,   sign:  1, color: '#818cf8' }
+      ],
+      activePreset: 'triad',
+      // Cached sampled curve & topological metrics
+      curveCache: {
+        points: [],
+        cuspPoints: [],
+        selfIntersections: 0,
+        minSpeed: 0,
+        maxRadius: 1,
+        isSimpleJordan: true
+      },
+      // Cached midpoint cloud manifold particles & telemetry
+      midpointCache: {
+        motes: [],
+        sampleChords: [],
+        centroidMag: 0,
+        causticSpread: 0,
+        tensionIndex: 0,
+        isOriginCollapsed: false
+      }
+    };
+
+    const PRESETS = {
+      triad: {
+        tag: 'Triad',
+        subMult: 1,
+        beatEnabled: false,
+        nu: 3.50,
+        nuAmp: 0.25,
+        chordFamily: 'all',
+        channels: [
+          { amp: 1.00, phaseDeg: 0, sign:  1 },
+          { amp: 0.50, phaseDeg: 0, sign:  1 },
+          { amp: 0.33, phaseDeg: 0, sign:  1 },
+          { amp: 0.20, phaseDeg: 0, sign:  1 }
+        ]
+      },
+      beat: {
+        tag: '3↔4 Beat',
+        subMult: 1,
+        beatEnabled: true,
+        nu: 4.00,
+        nuAmp: 0.42,
+        chordFamily: 'all',
+        channels: [
+          { amp: 0.90, phaseDeg: 0,  sign:  1 },
+          { amp: 0.00, phaseDeg: 0,  sign:  1 },
+          { amp: 0.42, phaseDeg: 0,  sign:  1 },
+          { amp: 0.00, phaseDeg: 60, sign:  1 }
+        ]
+      },
+      retrograde: {
+        tag: 'Cusp Rose',
+        subMult: 1,
+        beatEnabled: false,
+        nu: 3.50,
+        nuAmp: 0.20,
+        chordFamily: 'all',
+        channels: [
+          { amp: 1.00, phaseDeg: 0,   sign:  1 },
+          { amp: 0.00, phaseDeg: 0,   sign:  1 },
+          { amp: 0.46, phaseDeg: 0,   sign: -1 },
+          { amp: 0.24, phaseDeg: 180, sign:  1 }
+        ]
+      },
+      lattice: {
+        tag: '2·3 Lattice',
+        subMult: 2,
+        beatEnabled: false,
+        nu: 3.00,
+        nuAmp: 0.20,
+        chordFamily: 'p3',
+        channels: [
+          { amp: 0.85, phaseDeg: 0,  sign:  1 },
+          { amp: 0.48, phaseDeg: 90, sign:  1 },
+          { amp: 0.36, phaseDeg: 60, sign: -1 },
+          { amp: 0.00, phaseDeg: 0,  sign:  1 }
+        ]
+      },
+      pentagonal: {
+        tag: '5·10 Star',
+        subMult: 2,
+        beatEnabled: false,
+        nu: 5.00,
+        nuAmp: 0.20,
+        chordFamily: 'p5',
+        channels: [
+          { amp: 0.95, phaseDeg: 0,   sign:  1 },
+          { amp: 0.00, phaseDeg: 0,   sign:  1 },
+          { amp: 0.00, phaseDeg: 0,   sign:  1 },
+          { amp: 0.38, phaseDeg: 180, sign: -1 }
+        ]
+      },
+      collapse: {
+        tag: 'Even Collapse',
+        subMult: 1,
+        beatEnabled: false,
+        nu: 4.00,
+        nuAmp: 0.00,
+        chordFamily: 'opp',
+        channels: [
+          { amp: 0.00, phaseDeg: 0,  sign:  1 },
+          { amp: 0.92, phaseDeg: 0,  sign:  1 },
+          { amp: 0.00, phaseDeg: 0,  sign:  1 },
+          { amp: 0.00, phaseDeg: 0,  sign:  1 }
+        ]
+      }
+    };
+
+    const canvas = document.getElementById('orchestrator-canvas');
+    const ctx = canvas.getContext('2d');
+    const threeCanvas = document.getElementById('three-canvas');
+    const container = document.getElementById('canvas-container');
+
+    // Offscreen high-DPI additive particle buffer for smooth golden dust glow
+    const dustCanvas = document.createElement('canvas');
+    const dustCtx = dustCanvas.getContext('2d');
+
+    // Deterministic stratified golden-ratio sequence so motes never flicker
+    // randomly when sliders are dragged, yet form an organic caustic manifold
+    const DUST_COUNT = 2800;
+    const dustSeeds = new Float32Array(DUST_COUNT * 4);
+    (function initDustSeeds() {
+      const phi1 = 0.6180339887498949;
+      const phi2 = 0.7548776662466927;
+      for (let i = 0; i < DUST_COUNT; i++) {
+        dustSeeds[i * 4 + 0] = (i * phi1) % 1;
+        dustSeeds[i * 4 + 1] = ((i + 0.5) * phi2) % 1;
+        dustSeeds[i * 4 + 2] = ((i * 1.3247179572) % 1) * Math.PI * 2; // Buoyancy phase
+        dustSeeds[i * 4 + 3] = 0.55 + ((i * 2.2469796037) % 1) * 0.45;  // Size/luminance weight
+      }
+    })();
+
+    // =========================================================================
+    // 2. FOURIER & CYCLE-RING MATHEMATICAL ENGINE
+    // =========================================================================
+    function getActiveTerms() {
+      const terms = state.channels.map(ch => ({
+        prime: ch.prime,
+        k: ch.sign * ch.prime * state.subdivisionMult,
+        amp: ch.amp,
+        phase: (ch.phaseDeg * Math.PI) / 180,
+        color: ch.color,
+        sign: ch.sign
+      }));
+
+      if (state.beatMode.enabled && state.beatMode.amp > 0.001) {
+        terms.push({
+          prime: state.beatMode.nu,
+          k: state.beatMode.nu,
+          amp: state.beatMode.amp,
+          phase: 0,
+          color: '#f43f5e',
+          sign: 1,
+          isBeat: true
+        });
+      }
+      return terms;
+    }
+
+    function evaluateFourierAt(theta, terms) {
+      let x = 0;
+      let y = 0;
+      let dx = 0;
+      let dy = 0;
+      let ddx = 0;
+      let ddy = 0;
+      const chain = [];
+
+      for (const t of terms) {
+        if (t.amp <= 0.0001) continue;
+        const angle = t.k * theta + t.phase;
+        const c = Math.cos(angle);
+        const s = Math.sin(angle);
+
+        const vx = t.amp * c;
+        const vy = t.amp * s;
+        chain.push({
+          x0: x,
+          y0: y,
+          x1: x + vx,
+          y1: y + vy,
+          amp: t.amp,
+          color: t.color,
+          k: t.k,
+          angle
+        });
+
+        x += vx;
+        y += vy;
+
+        dx += -t.amp * t.k * s;
+        dy +=  t.amp * t.k * c;
+
+        ddx += -t.amp * t.k * t.k * c;
+        ddy += -t.amp * t.k * t.k * s;
+      }
+
+      const speed = Math.hypot(dx, dy);
+      const denom = Math.pow(speed, 3);
+      const signedCurvature = denom > 1e-6 ? (dx * ddy - dy * ddx) / denom : 0;
+
+      const normal = speed > 1e-6
+        ? { nx: -dy / speed, ny: dx / speed }
+        : { nx: 0, ny: 0 };
+
+      return { x, y, dx, dy, speed, signedCurvature, normal, chain };
+    }
+
+    function rebuildCurveAndTopology() {
+      const terms = getActiveTerms();
+      const span = state.beatMode.enabled ? Math.PI * 4 : Math.PI * 2;
+      const steps = 420;
+      const pts = [];
+      const cuspPoints = [];
+
+      let minSpeed = Infinity;
+      let maxRadius = 0.25;
+
+      for (let i = 0; i <= steps; i++) {
+        const th = (i / steps) * span;
+        const ev = evaluateFourierAt(th, terms);
+        const r = Math.hypot(ev.x, ev.y);
+        if (r > maxRadius) maxRadius = r;
+        if (ev.speed < minSpeed) minSpeed = ev.speed;
+
+        pts.push({
+          theta: th,
+          x: ev.x,
+          y: ev.y,
+          speed: ev.speed,
+          curvature: ev.signedCurvature,
+          nx: ev.normal.nx,
+          ny: ev.normal.ny
+        });
+      }
+
+      for (let i = 1; i < pts.length - 1; i++) {
+        const prev = pts[i - 1];
+        const curr = pts[i];
+        const next = pts[i + 1];
+        if (curr.speed < 0.08 && curr.speed <= prev.speed && curr.speed <= next.speed) {
+          cuspPoints.push({ x: curr.x, y: curr.y, theta: curr.theta });
+        }
+      }
+
+      let intersections = 0;
+      const stride = 2;
+      const segCount = Math.floor((pts.length - 1) / stride);
+      for (let i = 0; i < segCount; i++) {
+        const a1 = pts[i * stride];
+        const a2 = pts[(i + 1) * stride];
+        for (let j = i + 2; j < segCount - 1; j++) {
+          if (i === 0 && j >= segCount - 2) continue;
+          const b1 = pts[j * stride];
+          const b2 = pts[(j + 1) * stride];
+          if (segmentsIntersect(a1, a2, b1, b2)) {
+            intersections++;
+          }
+        }
+      }
+
+      state.curveCache = {
+        points: pts,
+        cuspPoints,
+        selfIntersections: intersections,
+        minSpeed: minSpeed === Infinity ? 0 : minSpeed,
+        maxRadius,
+        isSimpleJordan: intersections === 0 && cuspPoints.length === 0
+      };
+
+      rebuildMidpointManifold();
+      updateTelemetryUI(terms);
+    }
+
+    /**
+     * Computes the pairwise chord midpoint cloud M(theta_i, theta_j) = 0.5 * (z(theta_i) + z(theta_j)),
+     * evaluates local caustic crowding density via a fast 2D spatial histogram grid,
+     * and extracts midpoint manifold telemetry.
+     */
+    function rebuildMidpointManifold() {
+      const pts = state.curveCache.points;
+      const nPts = pts.length - 1;
+      if (nPts < 16) return;
+
+      const family = state.midpointDust.family;
+      const motes = [];
+      const sampleChords = [];
+
+      let sumMx = 0;
+      let sumMy = 0;
+      let sumSpan = 0;
+
+      function sampleBoundaryAt(u) {
+        const wrapped = ((u % 1) + 1) % 1;
+        const fIdx = wrapped * nPts;
+        const i0 = Math.floor(fIdx) % nPts;
+        const i1 = (i0 + 1) % nPts;
+        const frac = fIdx - Math.floor(fIdx);
+        const p0 = pts[i0];
+        const p1 = pts[i1];
+        return {
+          x: p0.x + (p1.x - p0.x) * frac,
+          y: p0.y + (p1.y - p0.y) * frac
+        };
+      }
+
+      const gridSize = 48;
+      const bound = Math.max(0.5, state.curveCache.maxRadius);
+      const densityGrid = new Uint16Array(gridSize * gridSize);
+
+      for (let i = 0; i < DUST_COUNT; i++) {
+        const u1 = dustSeeds[i * 4 + 0];
+        const u2Raw = dustSeeds[i * 4 + 1];
+
+        let u2;
+        if (family === 'all') {
+          u2 = u2Raw;
+        } else if (family === 'opp' || family === 'p2') {
+          u2 = (u1 + 0.5) % 1;
+        } else if (family === 'p3') {
+          u2 = (u1 + 1 / 3) % 1;
+        } else if (family === 'p5') {
+          u2 = (u1 + 1 / 5) % 1;
+        } else {
+          u2 = u2Raw;
+        }
+
+        const z1 = sampleBoundaryAt(u1);
+        const z2 = sampleBoundaryAt(u2);
+
+        const mx = 0.5 * (z1.x + z2.x);
+        const my = 0.5 * (z1.y + z2.y);
+        const span = Math.hypot(z1.x - z2.x, z1.y - z2.y);
+
+        sumMx += mx;
+        sumMy += my;
+        sumSpan += span;
+
+        const gx = Math.min(gridSize - 1, Math.max(0, Math.floor(((mx + bound) / (2 * bound)) * gridSize)));
+        const gy = Math.min(gridSize - 1, Math.max(0, Math.floor(((my + bound) / (2 * bound)) * gridSize)));
+        const cellIdx = gy * gridSize + gx;
+        densityGrid[cellIdx]++;
+
+        motes.push({
+          mx,
+          my,
+          span,
+          cellIdx,
+          buoyPhase: dustSeeds[i * 4 + 2],
+          baseLum: dustSeeds[i * 4 + 3]
+        });
+
+        if (i % Math.floor(DUST_COUNT / 24) === 0 && sampleChords.length < 24) {
+          sampleChords.push({ z1, z2, mx, my });
+        }
+      }
+
+      let maxCell = 1;
+      for (let c = 0; c < densityGrid.length; c++) {
+        if (densityGrid[c] > maxCell) maxCell = densityGrid[c];
+      }
+
+      const centroidX = sumMx / DUST_COUNT;
+      const centroidY = sumMy / DUST_COUNT;
+      const centroidMag = Math.hypot(centroidX, centroidY);
+      const meanSpan = sumSpan / DUST_COUNT;
+
+      let sumSqDist = 0;
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        m.causticDensity = Math.min(1.0, Math.pow(densityGrid[m.cellIdx] / maxCell, 0.55));
+        const dx = m.mx - centroidX;
+        const dy = m.my - centroidY;
+        sumSqDist += dx * dx + dy * dy;
+      }
+      const causticSpread = Math.sqrt(sumSqDist / DUST_COUNT);
+      const isOriginCollapsed = (family === 'opp' || family === 'p2') && causticSpread < 0.015 && centroidMag < 0.015;
+
+      state.midpointCache = {
+        motes,
+        sampleChords,
+        centroidMag,
+        causticSpread,
+        tensionIndex: meanSpan,
+        isOriginCollapsed
+      };
+
+      if (typeof syncThreeManifoldGeometry === 'function') {
+        syncThreeManifoldGeometry();
+      }
+    }
+
+    function segmentsIntersect(p1, p2, p3, p4) {
+      const ccw = (a, b, c) => (c.y - a.y) * (b.x - a.x) > (b.y - a.y) * (c.x - a.x);
+      return (ccw(p1, p3, p4) !== ccw(p2, p3, p4)) && (ccw(p1, p2, p3) !== ccw(p1, p2, p4));
+    }
+
+    // =========================================================================
+    // 3. CANVAS RENDERING ENGINE
+    // =========================================================================
+    function renderFrame(dt) {
+      if (state.viewMode === '3d') {
+        if (state.playing) {
+          const span = state.beatMode.enabled ? Math.PI * 4 : Math.PI * 2;
+          state.theta = (state.theta + dt * state.speed) % span;
+          state.midpointDust.clock += dt * (0.65 + state.speed * 0.45);
+          syncThetaSliderUI();
+        } else {
+          state.midpointDust.clock += dt * 0.35;
+        }
+        renderThreeFrame(dt);
+        const terms3D = getActiveTerms();
+        updateLiveHUD(evaluateFourierAt(state.theta, terms3D), terms3D);
+        return;
+      }
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(300, Math.round(rect.width));
+      const height = Math.max(300, Math.round(rect.height));
+
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+
+      if (state.playing) {
+        const span = state.beatMode.enabled ? Math.PI * 4 : Math.PI * 2;
+        state.theta = (state.theta + dt * state.speed) % span;
+        state.midpointDust.clock += dt * (0.65 + state.speed * 0.45);
+        syncThetaSliderUI();
+      } else {
+        state.midpointDust.clock += dt * 0.35;
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = '#0d0e14';
+      ctx.fillRect(0, 0, width, height);
+
+      const bgGrad = ctx.createRadialGradient(
+        width * 0.5, height * 0.48, 20,
+        width * 0.5, height * 0.5, Math.max(width, height) * 0.68
+      );
+      bgGrad.addColorStop(0, '#161926');
+      bgGrad.addColorStop(0.65, '#10121b');
+      bgGrad.addColorStop(1, '#090a0f');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      drawDraftingGrid(width, height);
+
+      const cx = width * 0.5 + state.view.panX;
+      const cy = height * 0.47 + state.view.panY;
+      const masterR = Math.min(width, height) * 0.41 * state.view.zoom;
+
+      ctx.translate(cx, cy);
+
+      const terms = getActiveTerms();
+      const currentEval = evaluateFourierAt(state.theta, terms);
+      const envMax = Math.max(0.6, state.curveCache.maxRadius);
+
+      const innerZoneR = masterR * 0.52;
+      const curveScale = (state.viewMode === 'epicycle' ? masterR * 0.85 : innerZoneR * 0.92) / envMax;
+
+      if (state.viewMode === 'unified') {
+        drawConcentricPrimeRings(masterR, innerZoneR, terms, state.theta);
+        if (state.showPolarRibbon) {
+          drawPolarInterferenceRibbon(innerZoneR * 1.04, innerZoneR * 1.19);
+        }
+        if (state.midpointDust.enabled) {
+          drawGoldenDustMidpointLayer(curveScale, width, height, cx, cy, dpr);
+        }
+        drawSynthesizedCurveAndChain(curveScale, currentEval, true);
+      } else if (state.viewMode === 'rings') {
+        drawConcentricPrimeRings(masterR * 0.96, masterR * 0.18, terms, state.theta);
+        if (state.showPolarRibbon) {
+          drawPolarInterferenceRibbon(masterR * 0.22, masterR * 0.34);
+        }
+      } else if (state.viewMode === 'epicycle') {
+        drawCartesianReticle(masterR);
+        if (state.midpointDust.enabled) {
+          drawGoldenDustMidpointLayer(curveScale, width, height, cx, cy, dpr);
+        }
+        drawSynthesizedCurveAndChain(curveScale, currentEval, true);
+      }
+
+      ctx.restore();
+      updateLiveHUD(currentEval, terms);
+    }
+
+    /**
+     * Renders the Golden Dust Midpoint Manifold using an additive offscreen pass:
+     * thousands of warm gold/amber motes rise and fall gently in proportion to
+     * chord tension and caustic crowding density.
+     */
+    function drawGoldenDustMidpointLayer(scale, width, height, cx, cy, dpr) {
+      const cache = state.midpointCache;
+      if (!cache.motes || cache.motes.length === 0) return;
+
+      const driftAmt = state.midpointDust.drift;
+      const glowAmt = state.midpointDust.glow;
+      const clock = state.midpointDust.clock;
+      const maxSpan = Math.max(0.5, state.curveCache.maxRadius * 2);
+
+      // 1. Optional faint sample chords linking parent boundary pairs through their midpoints
+      if (state.midpointDust.showChords && cache.sampleChords.length > 0) {
+        ctx.save();
+        for (const ch of cache.sampleChords) {
+          const x1 = ch.z1.x * scale;
+          const y1 = -ch.z1.y * scale;
+          const x2 = ch.z2.x * scale;
+          const y2 = -ch.z2.y * scale;
+          const mx = ch.mx * scale;
+          const my = -ch.my * scale;
+
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = 'rgba(212, 175, 55, 0.14)';
+          ctx.lineWidth = 0.85;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(mx, my, 2.1, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(243, 212, 107, 0.75)';
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 2. Render additive golden dust particles onto offscreen buffer
+      const bufW = Math.round(width * dpr);
+      const bufH = Math.round(height * dpr);
+      if (dustCanvas.width !== bufW || dustCanvas.height !== bufH) {
+        dustCanvas.width = bufW;
+        dustCanvas.height = bufH;
+      }
+
+      dustCtx.save();
+      dustCtx.setTransform(1, 0, 0, 1, 0, 0);
+      dustCtx.clearRect(0, 0, bufW, bufH);
+      dustCtx.scale(dpr, dpr);
+      dustCtx.translate(cx, cy);
+      dustCtx.globalCompositeOperation = 'lighter';
+
+      const motes = cache.motes;
+      const driftPxScale = scale * 0.085 * driftAmt;
+
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        const normSpan = Math.min(1.2, m.span / maxSpan);
+        const caustic = m.causticDensity;
+
+        // Rising and falling harmonic buoyancy wave
+        const wave = Math.sin(clock * (1.1 + normSpan * 0.8) + m.buoyPhase);
+        const sway = Math.cos(clock * 0.75 + m.buoyPhase * 1.7) * 0.32;
+
+        const riseOffset = wave * driftPxScale * (0.35 + normSpan * 0.85);
+        const swayOffset = sway * driftPxScale * 0.45;
+
+        const px = m.mx * scale + swayOffset;
+        const py = -m.my * scale - riseOffset;
+
+        const riseBoost = Math.max(0, wave) * 0.25;
+        const alpha = Math.min(0.85, (0.06 + caustic * 0.34 + riseBoost * 0.16) * glowAmt * m.baseLum);
+        const radius = (0.85 + caustic * 1.35) * (0.8 + glowAmt * 0.35);
+
+        if (caustic > 0.62) {
+          dustCtx.fillStyle = `rgba(255, 236, 168, ${alpha.toFixed(3)})`;
+        } else if (normSpan > 0.55) {
+          dustCtx.fillStyle = `rgba(243, 200, 92, ${alpha.toFixed(3)})`;
+        } else {
+          dustCtx.fillStyle = `rgba(212, 155, 58, ${(alpha * 0.88).toFixed(3)})`;
+        }
+
+        dustCtx.beginPath();
+        dustCtx.arc(px, py, radius, 0, Math.PI * 2);
+        dustCtx.fill();
+      }
+
+      // If origin-collapsed (even symmetry only), draw a crisp luminous focal star at (0,0)
+      if (cache.isOriginCollapsed) {
+        const pulse = 1.0 + 0.18 * Math.sin(clock * 2.4);
+        const starGrad = dustCtx.createRadialGradient(0, 0, 0.5, 0, 0, 18 * pulse);
+        starGrad.addColorStop(0, 'rgba(255, 248, 210, 0.95)');
+        starGrad.addColorStop(0.4, 'rgba(212, 175, 55, 0.48)');
+        starGrad.addColorStop(1, 'rgba(212, 175, 55, 0)');
+        dustCtx.fillStyle = starGrad;
+        dustCtx.beginPath();
+        dustCtx.arc(0, 0, 18 * pulse, 0, Math.PI * 2);
+        dustCtx.fill();
+      }
+
+      dustCtx.restore();
+
+      // Composite offscreen golden dust onto main drafting canvas
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(dustCanvas, 0, 0);
+      ctx.restore();
+    }
+
+    function drawDraftingGrid(width, height) {
+      const step = 38;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(237, 232, 220, 0.025)';
+      ctx.lineWidth = 1;
+      for (let x = (width * 0.5) % step; x < width; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+      for (let y = (height * 0.47) % step; y < height; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawCartesianReticle(radius) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.18)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-radius, 0);
+      ctx.lineTo(radius, 0);
+      ctx.moveTo(0, -radius);
+      ctx.lineTo(0, radius);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawConcentricPrimeRings(outerR, innerR, terms, theta) {
+      const ringSpecs = [
+        { chIdx: 3, r: outerR * 0.96, label: 'p=5' },
+        { chIdx: 2, r: innerR + (outerR - innerR) * 0.72, label: 'p=3' },
+        { chIdx: 1, r: innerR + (outerR - innerR) * 0.48, label: 'p=2' },
+        { chIdx: 0, r: innerR + (outerR - innerR) * 0.24, label: '1' }
+      ];
+
+      ctx.save();
+
+      // Radial phase sweep ray from center to outer ring
+      const rayX = Math.cos(theta) * outerR;
+      const rayY = -Math.sin(theta) * outerR;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(rayX, rayY);
+      ctx.strokeStyle = 'rgba(243, 212, 107, 0.25)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw each concentric prime cycle-ring & its k subdivision nodes
+      ringSpecs.forEach(spec => {
+        const ch = state.channels[spec.chIdx];
+        const effK = Math.abs(ch.prime * state.subdivisionMult);
+        const alpha = ch.amp > 0.01 ? 0.45 : 0.14;
+
+        ctx.beginPath();
+        ctx.arc(0, 0, spec.r, 0, Math.PI * 2);
+        ctx.strokeStyle = hexToRgba(ch.color, alpha);
+        ctx.lineWidth = ch.amp > 0.01 ? 1.35 : 0.9;
+        ctx.stroke();
+
+        const phaseRad = (ch.phaseDeg * Math.PI) / 180;
+        for (let m = 0; m < effK; m++) {
+          const nodeAngle = (m / effK) * Math.PI * 2 - phaseRad / effK;
+          const nx = Math.cos(nodeAngle) * spec.r;
+          const ny = -Math.sin(nodeAngle) * spec.r;
+
+          ctx.beginPath();
+          ctx.arc(nx, ny, ch.amp > 0.01 ? 3.2 : 2.0, 0, Math.PI * 2);
+          ctx.fillStyle = '#0d0e14';
+          ctx.fill();
+          ctx.strokeStyle = hexToRgba(ch.color, ch.amp > 0.01 ? 0.9 : 0.3);
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+        }
+
+        const activeAngle = ch.sign * effK * theta + phaseRad;
+        const beadX = Math.cos(activeAngle) * spec.r;
+        const beadY = -Math.sin(activeAngle) * spec.r;
+
+        if (ch.amp > 0.01) {
+          ctx.beginPath();
+          ctx.arc(beadX, beadY, 4.6, 0, Math.PI * 2);
+          ctx.fillStyle = ch.color;
+          ctx.fill();
+        }
+
+        ctx.fillStyle = hexToRgba(ch.color, 0.72);
+        ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText(`${spec.label} (k=${ch.sign * effK})`, 6, -spec.r - 4);
+      });
+
+      // LCM Lattice Crossings (6, 10, 15) connecting shared angular divisions
+      if (state.showLatticeCrossings) {
+        const lcmOrders = [
+          { order: 6 * state.subdivisionMult,  color: 'rgba(45, 212, 191, 0.14)' },
+          { order: 10 * state.subdivisionMult, color: 'rgba(129, 140, 248, 0.12)' },
+          { order: 15 * state.subdivisionMult, color: 'rgba(212, 175, 55, 0.10)' }
+        ];
+
+        lcmOrders.forEach(lat => {
+          const cap = Math.min(30, lat.order);
+          for (let i = 0; i < cap; i++) {
+            const a = (i / cap) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * innerR, -Math.sin(a) * innerR);
+            ctx.lineTo(Math.cos(a) * outerR * 0.96, -Math.sin(a) * outerR * 0.96);
+            ctx.strokeStyle = lat.color;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        });
+      }
+
+      ctx.restore();
+    }
+
+    function drawPolarInterferenceRibbon(baseR, bandAmp) {
+      const pts = state.curveCache.points;
+      if (pts.length < 2) return;
+
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const rNorm = Math.hypot(p.x, p.y) / Math.max(0.5, state.curveCache.maxRadius);
+        const r = baseR + (rNorm - 0.5) * bandAmp;
+        const px = Math.cos(p.theta) * r;
+        const py = -Math.sin(p.theta) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(45, 212, 191, 0.35)';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSynthesizedCurveAndChain(scale, currentEval, showChain) {
+      const pts = state.curveCache.points;
+      if (pts.length < 2) return;
+
+      ctx.save();
+
+      // 1. Curvature Comb (Normal Porcupine)
+      if (state.showCurvatureComb) {
+        const combStride = 4;
+        const maxCombPx = 28 * state.view.zoom;
+        for (let i = 0; i < pts.length - 1; i += combStride) {
+          const p = pts[i];
+          const px = p.x * scale;
+          const py = -p.y * scale;
+          const clampedK = Math.max(-4.5, Math.min(4.5, p.curvature));
+          const toothLen = (clampedK / 4.5) * maxCombPx;
+          const tx = px + p.nx * toothLen;
+          const ty = py - p.ny * toothLen;
+
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(tx, ty);
+          ctx.strokeStyle = clampedK >= 0
+            ? 'rgba(45, 212, 191, 0.32)'
+            : 'rgba(244, 63, 94, 0.36)';
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+        }
+      }
+
+      // 2. Synthesized Closed Fourier Curve
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const px = pts[i].x * scale;
+        const py = -pts[i].y * scale;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#f3d46b';
+      ctx.lineWidth = 2.1;
+      ctx.stroke();
+
+      // 3. Highlight Cusps (|z'(theta)| -> 0)
+      for (const c of state.curveCache.cuspPoints) {
+        ctx.beginPath();
+        ctx.arc(c.x * scale, -c.y * scale, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+        ctx.fill();
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+
+      // 4. Chained Spinning Radii (Epicycle Phasor Arms)
+      if (showChain) {
+        for (const arm of currentEval.chain) {
+          const x0 = arm.x0 * scale;
+          const y0 = -arm.y0 * scale;
+          const x1 = arm.x1 * scale;
+          const y1 = -arm.y1 * scale;
+          const rPx = arm.amp * scale;
+
+          ctx.beginPath();
+          ctx.arc(x0, y0, rPx, 0, Math.PI * 2);
+          ctx.strokeStyle = hexToRgba(arm.color, 0.24);
+          ctx.lineWidth = 1.0;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.strokeStyle = arm.color;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(x0, y0, 2.8, 0, Math.PI * 2);
+          ctx.fillStyle = '#0d0e14';
+          ctx.fill();
+          ctx.strokeStyle = arm.color;
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+        }
+
+        const tipX = currentEval.x * scale;
+        const tipY = -currentEval.y * scale;
+        const glow = ctx.createRadialGradient(tipX, tipY, 1, tipX, tipY, 14);
+        glow.addColorStop(0, 'rgba(255, 248, 200, 0.95)');
+        glow.addColorStop(0.5, 'rgba(212, 175, 55, 0.45)');
+        glow.addColorStop(1, 'rgba(212, 175, 55, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = '#fffbeb';
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+    }
+
+    // =========================================================================
+    // 4. TELEMETRY & UI SYNCHRONIZATION
+    // =========================================================================
+    function updateLiveHUD(ev, terms) {
+      const sign = ev.y >= 0 ? '+' : '-';
+      document.getElementById('hud-z-readout').textContent =
+        `z(θ) = ${ev.x >= 0 ? '+' : ''}${ev.x.toFixed(2)} ${sign} ${Math.abs(ev.y).toFixed(2)}i`;
+
+      const cache = state.curveCache;
+      const kind = cache.isSimpleJordan
+        ? 'Simple Jordan Curve'
+        : cache.cuspPoints.length > 0
+          ? 'Cusped Hypotrochoid'
+          : 'Self-Intersecting Rose';
+
+      document.getElementById('hud-topology-readout').textContent =
+        `${kind} · ${cache.cuspPoints.length} Cusps · ${cache.selfIntersections} Crossings`;
+
+      const activeFormula = terms
+        .filter(t => t.amp > 0.01)
+        .map(t => `${t.amp.toFixed(2)}·e^(i${Number.isInteger(t.k) ? t.k : t.k.toFixed(2)}θ)`)
+        .join(' + ');
+
+      document.getElementById('hud-formula-readout').textContent =
+        `${activeFormula || '0'} · Scroll to Zoom · Drag to Pan`;
+    }
+
+    function updateTelemetryUI(terms) {
+      const cache = state.curveCache;
+      document.getElementById('stat-cusps').textContent = cache.cuspPoints.length;
+      document.getElementById('stat-crossings').textContent = cache.selfIntersections;
+      document.getElementById('stat-min-speed').textContent = cache.minSpeed.toFixed(3);
+      document.getElementById('stat-max-rad').textContent = cache.maxRadius.toFixed(2);
+
+      // Normalized Eigen-Spectrum Energy Distribution
+      const totalEnergy = terms.reduce((s, t) => s + t.amp * t.amp, 0) || 1e-6;
+      const eigenEl = document.getElementById('eigen-bars');
+      eigenEl.innerHTML = terms.map(t => {
+        const pct = Math.round(((t.amp * t.amp) / totalEnergy) * 100);
+        const kLabel = Number.isInteger(t.k) ? `k = ${t.k}` : `ν = ${t.k.toFixed(2)}`;
+        return `
+          <div class="eigen-row">
+            <div class="eigen-meta">
+              <span>Mode ${kLabel}</span>
+              <span>λ_norm · ${pct}%</span>
+            </div>
+            <div class="eigen-track">
+              <div class="eigen-fill" style="width: ${pct}%; background: ${t.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Shared Angular Node Alignments
+      const alignedDegs = [];
+      for (let deg = 0; deg < 360; deg += 15) {
+        const rad = (deg * Math.PI) / 180;
+        let allAligned = true;
+        let activeCount = 0;
+        for (const ch of state.channels) {
+          if (ch.amp <= 0.01) continue;
+          activeCount++;
+          const k = ch.sign * ch.prime * state.subdivisionMult;
+          const phi = (ch.phaseDeg * Math.PI) / 180;
+          const val = Math.cos(k * rad + phi);
+          if (val < 0.96) {
+            allAligned = false;
+            break;
+          }
+        }
+        if (activeCount > 1 && allAligned) {
+          alignedDegs.push(deg);
+        }
+      }
+
+      const chipsEl = document.getElementById('nodal-chips');
+      chipsEl.innerHTML = alignedDegs.length > 0
+        ? alignedDegs.map(d => `<span class="nodal-chip">${d}° Node</span>`).join('')
+        : `<span class="mini-label">Phase-shifted (no simultaneous zero-phase node)</span>`;
+
+      // Update Midpoint Manifold Telemetry Readouts
+      const mc = state.midpointCache;
+      if (mc) {
+        document.getElementById('stat-m-centroid').textContent = mc.centroidMag.toFixed(3);
+        document.getElementById('stat-m-spread').textContent = mc.causticSpread.toFixed(3);
+        document.getElementById('stat-m-tension').textContent = mc.tensionIndex.toFixed(2);
+        const collapseEl = document.getElementById('stat-m-collapse');
+        if (mc.isOriginCollapsed) {
+          collapseEl.textContent = 'Origin-Collapsed (0,0)';
+          collapseEl.style.color = 'var(--gold-bright)';
+        } else {
+          collapseEl.textContent = 'Unfolded Prime Manifold';
+          collapseEl.style.color = 'var(--teal)';
+        }
+      }
+    }
+
+    function renderChannelControls() {
+      const containerEl = document.getElementById('channels-container');
+      containerEl.innerHTML = state.channels.map((ch, idx) => {
+        const effK = ch.sign * ch.prime * state.subdivisionMult;
+        const isRetro = ch.sign < 0;
+        return `
+          <div class="channel-item">
+            <div class="channel-header">
+              <span style="font-weight: 500; color: var(--parchment);">${ch.name}</span>
+              <button class="chirality-btn ${isRetro ? 'retro' : ''}" onclick="toggleChirality(${idx})">
+                ${isRetro ? `Retrograde (${effK})` : `Prograde (+${effK})`}
+              </button>
+            </div>
+            <div class="dual-grid">
+              <div class="sub-slider">
+                <span><em>Weight w_${ch.prime}</em><strong id="ch-amp-${idx}" style="color:${ch.color};">${ch.amp.toFixed(2)}</strong></span>
+                <input type="range" min="0.00" max="1.00" step="0.01" value="${ch.amp}"
+                  oninput="onChannelAmpChange(${idx}, this.value)" />
+              </div>
+              <div class="sub-slider">
+                <span><em>Phase φ_${ch.prime}</em><strong id="ch-phi-${idx}" style="color:var(--parchment);">${ch.phaseDeg}°</strong></span>
+                <input type="range" min="-180" max="180" step="5" value="${ch.phaseDeg}"
+                  oninput="onChannelPhaseChange(${idx}, this.value)" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function syncThetaSliderUI() {
+      const span = state.beatMode.enabled ? Math.PI * 4 : Math.PI * 2;
+      const norm = (state.theta % span) / span;
+      document.getElementById('slider-theta').value = Math.round(norm * 6283);
+      const deg = Math.round((state.theta * 180) / Math.PI);
+      document.getElementById('val-theta').textContent = `${deg}°`;
+    }
+
+    // =========================================================================
+    // 5. USER INTERACTION HANDLERS
+    // =========================================================================
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      ['unified', '3d', 'rings', 'epicycle'].forEach(m => {
+        const el = document.getElementById(`view-${m}`);
+        if (el) el.classList.toggle('active', m === mode);
+      });
+
+      if (mode === '3d') {
+        canvas.style.display = 'none';
+        threeCanvas.style.display = 'block';
+        initThreeScene();
+        syncThreeManifoldGeometry();
+      } else {
+        threeCanvas.style.display = 'none';
+        canvas.style.display = 'block';
+      }
+    }
+
+    function togglePlay() {
+      state.playing = !state.playing;
+      const btn = document.getElementById('btn-play');
+      btn.textContent = state.playing ? 'Pause Spin' : 'Resume Spin';
+      btn.classList.toggle('active', state.playing);
+    }
+
+    function resetTheta() {
+      state.theta = 0;
+      syncThetaSliderUI();
+    }
+
+    function resetCamera() {
+      state.view.zoom = 1.0;
+      state.view.panX = 0;
+      state.view.panY = 0;
+      if (threeState.initialized) {
+        threeState.yaw = 0.62;
+        threeState.pitch = 0.56;
+        threeState.distance = 4.6;
+      }
+    }
+
+    function onScrubTheta(raw) {
+      state.playing = false;
+      const btn = document.getElementById('btn-play');
+      btn.textContent = 'Resume Spin';
+      btn.classList.remove('active');
+
+      const span = state.beatMode.enabled ? Math.PI * 4 : Math.PI * 2;
+      state.theta = (parseInt(raw, 10) / 6283) * span;
+      const deg = Math.round((state.theta * 180) / Math.PI);
+      document.getElementById('val-theta').textContent = `${deg}°`;
+    }
+
+    function onSpeedChange(val) {
+      state.speed = parseFloat(val);
+      document.getElementById('val-speed').textContent = `${state.speed.toFixed(2)}×`;
+    }
+
+    function setSubdivisionMult(mult) {
+      state.subdivisionMult = mult;
+      [1, 2, 3].forEach(m => {
+        document.getElementById(`sub-${m}x`).classList.toggle('active', m === mult);
+      });
+      renderChannelControls();
+      rebuildCurveAndTopology();
+    }
+
+    function toggleComb(checked) {
+      state.showCurvatureComb = checked;
+    }
+
+    function toggleLattice(checked) {
+      state.showLatticeCrossings = checked;
+    }
+
+    function togglePolarRibbon(checked) {
+      state.showPolarRibbon = checked;
+    }
+
+    function toggleMidpointDust(checked) {
+      state.midpointDust.enabled = checked;
+      document.getElementById('check-midpoint-dust').checked = checked;
+    }
+
+    function setChordFamily(family) {
+      state.midpointDust.family = family;
+      ['all', 'opp', 'p2', 'p3', 'p5'].forEach(f => {
+        document.getElementById(`chord-${f}`).classList.toggle('active', f === family);
+      });
+      const labels = {
+        all: 'All-Pairs Cloud',
+        opp: 'Opposite (Δθ = π)',
+        p2: 'Prime 2 (2π/2)',
+        p3: 'Prime 3 (2π/3)',
+        p5: 'Prime 5 (2π/5)'
+      };
+      document.getElementById('val-chord-family').textContent = labels[family] || family;
+      rebuildMidpointManifold();
+      updateTelemetryUI(getActiveTerms());
+    }
+
+    function onDustDriftChange(val) {
+      state.midpointDust.drift = parseFloat(val);
+      document.getElementById('val-dust-drift').textContent = state.midpointDust.drift.toFixed(2);
+    }
+
+    function onDustGlowChange(val) {
+      state.midpointDust.glow = parseFloat(val);
+      document.getElementById('val-dust-glow').textContent = state.midpointDust.glow.toFixed(2);
+    }
+
+    function toggleSampleChords(checked) {
+      state.midpointDust.showChords = checked;
+      if (threeState.chordLines) {
+        threeState.chordLines.visible = checked;
+      }
+    }
+
+    function on3DReliefChange(val) {
+      state.midpointDust.relief3D = parseFloat(val);
+      document.getElementById('val-3d-relief').textContent = state.midpointDust.relief3D.toFixed(2);
+      if (threeState.initialized) {
+        syncThreeManifoldGeometry();
+      }
+    }
+
+    function toggle3DOrbit(checked) {
+      state.midpointDust.autoOrbit3D = checked;
+    }
+
+    function toggleBeatMode(checked) {
+      state.beatMode.enabled = checked;
+      document.getElementById('check-beat').checked = checked;
+      rebuildCurveAndTopology();
+    }
+
+    function onNuChange(val) {
+      state.beatMode.nu = parseFloat(val);
+      document.getElementById('val-nu').textContent = state.beatMode.nu.toFixed(2);
+      if (!state.beatMode.enabled) {
+        toggleBeatMode(true);
+      } else {
+        rebuildCurveAndTopology();
+      }
+    }
+
+    function onNuAmpChange(val) {
+      state.beatMode.amp = parseFloat(val);
+      document.getElementById('val-nu-amp').textContent = state.beatMode.amp.toFixed(2);
+      if (!state.beatMode.enabled && state.beatMode.amp > 0) {
+        toggleBeatMode(true);
+      } else {
+        rebuildCurveAndTopology();
+      }
+    }
+
+    function toggleChirality(idx) {
+      state.channels[idx].sign *= -1;
+      renderChannelControls();
+      rebuildCurveAndTopology();
+    }
+
+    function onChannelAmpChange(idx, val) {
+      state.channels[idx].amp = parseFloat(val);
+      document.getElementById(`ch-amp-${idx}`).textContent = state.channels[idx].amp.toFixed(2);
+      rebuildCurveAndTopology();
+    }
+
+    function onChannelPhaseChange(idx, val) {
+      state.channels[idx].phaseDeg = parseInt(val, 10);
+      document.getElementById(`ch-phi-${idx}`).textContent = `${state.channels[idx].phaseDeg}°`;
+      rebuildCurveAndTopology();
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+
+      state.activePreset = key;
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`preset-${key}`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      document.getElementById('preset-badge').textContent = p.tag;
+
+      state.subdivisionMult = p.subMult;
+      [1, 2, 3].forEach(m => {
+        document.getElementById(`sub-${m}x`).classList.toggle('active', m === p.subMult);
+      });
+
+      state.beatMode.enabled = p.beatEnabled;
+      state.beatMode.nu = p.nu;
+      state.beatMode.amp = p.nuAmp;
+      document.getElementById('check-beat').checked = p.beatEnabled;
+      document.getElementById('slider-nu').value = p.nu;
+      document.getElementById('val-nu').textContent = p.nu.toFixed(2);
+      document.getElementById('slider-nu-amp').value = p.nuAmp;
+      document.getElementById('val-nu-amp').textContent = p.nuAmp.toFixed(2);
+
+      p.channels.forEach((cfg, idx) => {
+        state.channels[idx].amp = cfg.amp;
+        state.channels[idx].phaseDeg = cfg.phaseDeg;
+        state.channels[idx].sign = cfg.sign;
+      });
+
+      if (p.chordFamily) {
+        setChordFamily(p.chordFamily);
+      }
+
+      renderChannelControls();
+      rebuildCurveAndTopology();
+      showToast(`Loaded preset: ${p.tag}`);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function exportSVG() {
+      const size = 900;
+      const cx = size / 2;
+      const cy = size / 2;
+      const envMax = Math.max(0.6, state.curveCache.maxRadius);
+      const scale = 320 / envMax;
+      const f = (n) => n.toFixed(2);
+      const paths = [];
+
+      paths.push(`<rect width="${size}" height="${size}" fill="#0d0e14"/>`);
+
+      if (state.midpointDust.enabled && state.midpointCache.motes.length > 0) {
+        const motes = state.midpointCache.motes;
+        for (let i = 0; i < motes.length; i += 2) {
+          const m = motes[i];
+          const opacity = Math.min(0.85, (0.12 + m.causticDensity * 0.55) * state.midpointDust.glow).toFixed(2);
+          const r = (0.9 + m.causticDensity * 1.4).toFixed(2);
+          paths.push(`<circle cx="${f(cx + m.mx * scale)}" cy="${f(cy - m.my * scale)}" r="${r}" fill="#f3d46b" fill-opacity="${opacity}"/>`);
+        }
+      }
+
+      const pts = state.curveCache.points;
+      if (pts.length > 1) {
+        const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${f(cx + p.x * scale)} ${f(cy - p.y * scale)}`).join(' ');
+        paths.push(`<path d="${d}" fill="none" stroke="#f3d46b" stroke-width="2.1"/>`);
+      }
+
+      const svgContent = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
+  <title>Fourier Cycle-Rings &amp; Midpoint Manifold</title>
+  ${paths.join('\n  ')}
+</svg>`;
+
+      const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fourier_cycle_rings_${state.activePreset}.svg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported fourier_cycle_rings_${state.activePreset}.svg`);
+    }
+
+    // =========================================================================
+    // 7. THREE.JS 3D ORBITAL MANIFOLD VIEWER
+    // =========================================================================
+    const threeState = {
+      initialized: false,
+      renderer: null,
+      scene: null,
+      camera: null,
+      dustPoints: null,
+      dustGeo: null,
+      boundaryLine: null,
+      primeRingsGroup: null,
+      phasorGroup: null,
+      tipMarker: null,
+      chordLines: null,
+      yaw: 0.62,
+      pitch: 0.56,
+      distance: 4.6
+    };
+
+    function createSoftDustSprite() {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(32, 32, 1, 32, 32, 30);
+      grad.addColorStop(0.0, 'rgba(255, 250, 225, 1.0)');
+      grad.addColorStop(0.35, 'rgba(243, 212, 107, 0.72)');
+      grad.addColorStop(0.75, 'rgba(212, 165, 55, 0.18)');
+      grad.addColorStop(1.0, 'rgba(212, 165, 55, 0.0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 64, 64);
+      const tex = new THREE.CanvasTexture(c);
+      return tex;
+    }
+
+    function initThreeScene() {
+      if (threeState.initialized || typeof THREE === 'undefined') return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas: threeCanvas, antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setClearColor(0x0d0e14, 1);
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x0d0e14, 0.065);
+
+      const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 60);
+
+      // Subtle architectural base grid & concentric prime reference rings on XZ plane
+      const gridHelper = new THREE.GridHelper(4.4, 22, 0x2b3045, 0x171a26);
+      gridHelper.position.y = -0.02;
+      scene.add(gridHelper);
+
+      const primeRingsGroup = new THREE.Group();
+      scene.add(primeRingsGroup);
+
+      // Golden Dust Midpoint Manifold Particle System
+      const dustGeo = new THREE.BufferGeometry();
+      const positions = new Float32Array(DUST_COUNT * 3);
+      const colors = new Float32Array(DUST_COUNT * 3);
+      dustGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      dustGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const dustMat = new THREE.PointsMaterial({
+        size: 0.055,
+        map: createSoftDustSprite(),
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+
+      const dustPoints = new THREE.Points(dustGeo, dustMat);
+      scene.add(dustPoints);
+
+      // Outer Synthesized Fourier Boundary Ribbon in 3D
+      const boundaryGeo = new THREE.BufferGeometry();
+      const boundaryMat = new THREE.LineBasicMaterial({
+        color: 0xf3d46b,
+        transparent: true,
+        opacity: 0.85
+      });
+      const boundaryLine = new THREE.LineLoop(boundaryGeo, boundaryMat);
+      scene.add(boundaryLine);
+
+      // Sample Chords Group
+      const chordGeo = new THREE.BufferGeometry();
+      const chordMat = new THREE.LineBasicMaterial({
+        color: 0xd4af37,
+        transparent: true,
+        opacity: 0.24
+      });
+      const chordLines = new THREE.LineSegments(chordGeo, chordMat);
+      chordLines.visible = state.midpointDust.showChords;
+      scene.add(chordLines);
+
+      // Live Spinning Phasor Chain & Tip Beacon
+      const phasorGroup = new THREE.Group();
+      scene.add(phasorGroup);
+
+      const tipGeo = new THREE.SphereGeometry(0.036, 14, 14);
+      const tipMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
+      const tipMarker = new THREE.Mesh(tipGeo, tipMat);
+      scene.add(tipMarker);
+
+      threeState.renderer = renderer;
+      threeState.scene = scene;
+      threeState.camera = camera;
+      threeState.dustPoints = dustPoints;
+      threeState.dustGeo = dustGeo;
+      threeState.boundaryLine = boundaryLine;
+      threeState.primeRingsGroup = primeRingsGroup;
+      threeState.phasorGroup = phasorGroup;
+      threeState.tipMarker = tipMarker;
+      threeState.chordLines = chordLines;
+      threeState.initialized = true;
+    }
+
+    function syncThreeManifoldGeometry() {
+      if (!threeState.initialized) return;
+
+      const envMax = Math.max(0.6, state.curveCache.maxRadius);
+      const normScale = 1.45 / envMax;
+      const relief = state.midpointDust.relief3D;
+      const maxSpan = Math.max(0.5, envMax * 2);
+
+      // 1. Update Golden Dust Base Positions & Vertex Colors
+      const posAttr = threeState.dustGeo.attributes.position;
+      const colAttr = threeState.dustGeo.attributes.color;
+      const motes = state.midpointCache.motes;
+
+      for (let i = 0; i < DUST_COUNT; i++) {
+        if (i < motes.length) {
+          const m = motes[i];
+          const normSpan = Math.min(1.2, m.span / maxSpan);
+          // Dome-like elevation: combines chord tension span & caustic ridge density
+          const baseY = (normSpan * 0.72 + m.causticDensity * 0.55) * relief;
+
+          posAttr.array[i * 3 + 0] = m.mx * normScale;
+          posAttr.array[i * 3 + 1] = baseY;
+          posAttr.array[i * 3 + 2] = -m.my * normScale;
+
+          // Warm gold to bright champagne-white on dense caustic crests
+          const c = m.causticDensity;
+          colAttr.array[i * 3 + 0] = Math.min(1.0, 0.84 + c * 0.16);
+          colAttr.array[i * 3 + 1] = Math.min(1.0, 0.62 + c * 0.32);
+          colAttr.array[i * 3 + 2] = Math.min(1.0, 0.22 + c * 0.52);
+        }
+      }
+      posAttr.needsUpdate = true;
+      colAttr.needsUpdate = true;
+
+      // 2. Update Outer Synthesized Fourier Curve Loop
+      const pts = state.curveCache.points;
+      if (pts.length > 2) {
+        const bPos = new Float32Array((pts.length - 1) * 3);
+        for (let i = 0; i < pts.length - 1; i++) {
+          bPos[i * 3 + 0] = pts[i].x * normScale;
+          bPos[i * 3 + 1] = 0.01;
+          bPos[i * 3 + 2] = -pts[i].y * normScale;
+        }
+        threeState.boundaryLine.geometry.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
+      }
+
+      // 3. Update Sample Chords in 3D
+      const chords = state.midpointCache.sampleChords;
+      if (chords && chords.length > 0) {
+        const cPos = new Float32Array(chords.length * 6);
+        chords.forEach((ch, idx) => {
+          cPos[idx * 6 + 0] = ch.z1.x * normScale;
+          cPos[idx * 6 + 1] = 0.01;
+          cPos[idx * 6 + 2] = -ch.z1.y * normScale;
+          cPos[idx * 6 + 3] = ch.z2.x * normScale;
+          cPos[idx * 6 + 4] = 0.01;
+          cPos[idx * 6 + 5] = -ch.z2.y * normScale;
+        });
+        threeState.chordLines.geometry.setAttribute('position', new THREE.BufferAttribute(cPos, 3));
+      }
+
+      // 4. Rebuild Concentric Prime Cycle-Rings on Base Plane
+      while (threeState.primeRingsGroup.children.length > 0) {
+        threeState.primeRingsGroup.remove(threeState.primeRingsGroup.children[0]);
+      }
+      const ringRadii = [1.85, 1.65, 1.48, 1.32];
+      state.channels.forEach((ch, idx) => {
+        const r = ringRadii[3 - idx] || 1.5;
+        const segs = 96;
+        const rPts = [];
+        for (let s = 0; s <= segs; s++) {
+          const a = (s / segs) * Math.PI * 2;
+          rPts.push(new THREE.Vector3(Math.cos(a) * r, -0.01, -Math.sin(a) * r));
+        }
+        const rGeo = new THREE.BufferGeometry().setFromPoints(rPts);
+        const rMat = new THREE.LineBasicMaterial({
+          color: new THREE.Color(ch.color),
+          transparent: true,
+          opacity: ch.amp > 0.01 ? 0.36 : 0.12
+        });
+        threeState.primeRingsGroup.add(new THREE.Line(rGeo, rMat));
+      });
+    }
+
+    function renderThreeFrame(dt) {
+      if (!threeState.initialized) initThreeScene();
+      if (!threeState.initialized) return;
+
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(300, Math.round(rect.width));
+      const height = Math.max(300, Math.round(rect.height));
+
+      threeState.renderer.setSize(width, height, false);
+      threeState.camera.aspect = width / height;
+      threeState.camera.updateProjectionMatrix();
+
+      if (state.midpointDust.autoOrbit3D) {
+        threeState.yaw += dt * 0.24;
+      }
+
+      // Orbit Camera Positioning (spherical coordinates around dome center)
+      const targetY = 0.35 * state.midpointDust.relief3D;
+      const dist = threeState.distance / state.view.zoom;
+      const camX = dist * Math.cos(threeState.pitch) * Math.sin(threeState.yaw);
+      const camY = targetY + dist * Math.sin(threeState.pitch);
+      const camZ = dist * Math.cos(threeState.pitch) * Math.cos(threeState.yaw);
+      threeState.camera.position.set(camX, camY, camZ);
+      threeState.camera.lookAt(0, targetY, 0);
+
+      // Animate Golden Dust Rising & Falling Buoyancy in 3D Y-Axis
+      const posAttr = threeState.dustGeo.attributes.position;
+      const motes = state.midpointCache.motes;
+      const envMax = Math.max(0.6, state.curveCache.maxRadius);
+      const normScale = 1.45 / envMax;
+      const maxSpan = Math.max(0.5, envMax * 2);
+      const relief = state.midpointDust.relief3D;
+      const driftAmt = state.midpointDust.drift;
+      const clock = state.midpointDust.clock;
+
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        const normSpan = Math.min(1.2, m.span / maxSpan);
+        const baseY = (normSpan * 0.72 + m.causticDensity * 0.55) * relief;
+        const wave = Math.sin(clock * (1.1 + normSpan * 0.8) + m.buoyPhase);
+        const buoyY = wave * 0.09 * driftAmt * (0.35 + normSpan * 0.85);
+
+        posAttr.array[i * 3 + 0] = m.mx * normScale;
+        posAttr.array[i * 3 + 1] = Math.max(0.0, baseY + buoyY);
+        posAttr.array[i * 3 + 2] = -m.my * normScale;
+      }
+      posAttr.needsUpdate = true;
+
+      threeState.dustPoints.visible = state.midpointDust.enabled;
+      threeState.dustPoints.material.opacity = Math.min(1.0, 0.35 + state.midpointDust.glow * 0.65);
+
+      // Update Live Spinning Phasor Arms on the Base Plane
+      while (threeState.phasorGroup.children.length > 0) {
+        threeState.phasorGroup.remove(threeState.phasorGroup.children[0]);
+      }
+      const terms = getActiveTerms();
+      const ev = evaluateFourierAt(state.theta, terms);
+      for (const arm of ev.chain) {
+        const pts = [
+          new THREE.Vector3(arm.x0 * normScale, 0.015, -arm.y0 * normScale),
+          new THREE.Vector3(arm.x1 * normScale, 0.015, -arm.y1 * normScale)
+        ];
+        const geo = new THREE.BufferGeometry().setFromPoints(pts);
+        const mat = new THREE.LineBasicMaterial({ color: new THREE.Color(arm.color) });
+        threeState.phasorGroup.add(new THREE.Line(geo, mat));
+      }
+      threeState.tipMarker.position.set(ev.x * normScale, 0.02, -ev.y * normScale);
+
+      threeState.renderer.render(threeState.scene, threeState.camera);
+    }
+
+    // =========================================================================
+    // 8. POINTER PAN / ZOOM / 3D ORBIT & ANIMATION LOOP
+    // =========================================================================
+    let dragging = false;
+    let dragPrev = { x: 0, y: 0 };
+
+    container.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      dragPrev = { x: e.clientX, y: e.clientY };
+      container.setPointerCapture(e.pointerId);
+    });
+
+    container.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - dragPrev.x;
+      const dy = e.clientY - dragPrev.y;
+      dragPrev = { x: e.clientX, y: e.clientY };
+
+      if (state.viewMode === '3d') {
+        threeState.yaw -= dx * 0.0075;
+        threeState.pitch = Math.max(-0.35, Math.min(1.48, threeState.pitch + dy * 0.0065));
+      } else {
+        state.view.panX += dx;
+        state.view.panY += dy;
+      }
+    });
+
+    container.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      container.releasePointerCapture(e.pointerId);
+    });
+
+    container.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY > 0 ? 0.92 : 1.09;
+      state.view.zoom = Math.min(3.5, Math.max(0.4, state.view.zoom * factor));
+    }, { passive: false });
+
+    let lastTime = 0;
+    function loop(ts) {
+      if (!lastTime) lastTime = ts;
+      const dt = Math.min(0.05, (ts - lastTime) / 1000);
+      lastTime = ts;
+
+      renderFrame(dt);
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderChannelControls();
+      applyPreset('triad');
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>

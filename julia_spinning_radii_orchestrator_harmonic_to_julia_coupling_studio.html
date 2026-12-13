@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Julia &amp; Spinning Radii Orchestrator — Harmonic-to-Julia Coupling Studio</title>
+  <style>
+    :root {
+      --bg-obsidian: #0b0a12;
+      --bg-panel: #11101c;
+      --bg-card: #171526;
+      --bg-input: #1e1b30;
+      --border-subtle: #2b2742;
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --gold: #d4af37;
+      --gold-bright: #f3d46b;
+      --gold-dim: rgba(212, 175, 55, 0.16);
+      --emerald: #38d399;
+      --emerald-dim: rgba(56, 211, 153, 0.16);
+      --violet-accent: #8b6fe8;
+      --parchment: #ede8dc;
+      --parchment-muted: #9e98ad;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--parchment);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.4;
+    }
+
+    /* Top Astronomical Instrument Header */
+    header {
+      background: linear-gradient(180deg, #131120 0%, #0d0c16 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .astrolabe-emblem {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 35% 35%, #241f3d, #110f1d);
+      border: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.15);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--parchment);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+      border: 1px solid var(--border-gold);
+    }
+
+    .brand-subtitle {
+      font-size: 0.74rem;
+      color: var(--parchment-muted);
+    }
+
+    /* View Mode & Header Controls */
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: #0a0910;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--parchment-muted);
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--parchment);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .seg-btn.active {
+      background: var(--gold-dim);
+      border-color: var(--border-gold);
+      color: var(--gold-bright);
+      box-shadow: inset 0 0 8px rgba(212, 175, 55, 0.14);
+    }
+
+    .seg-btn.active-emerald {
+      background: var(--emerald-dim);
+      border-color: rgba(56, 211, 153, 0.4);
+      color: #a7f3d0;
+    }
+
+    .action-btn {
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--parchment);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover {
+      background: rgba(212, 175, 55, 0.25);
+      border-color: var(--gold);
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      min-height: calc(100vh - 59px);
+    }
+
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left/Center Canvas Stage */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-obsidian);
+      position: relative;
+      min-height: 480px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(17, 16, 28, 0.92);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 15;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-label {
+      font-size: 0.72rem;
+      color: var(--parchment-muted);
+      font-family: var(--font-mono);
+    }
+
+    .canvas-container {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .canvas-container:active {
+      cursor: grabbing;
+    }
+
+    canvas#main-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Floating Coordinate & Status HUD */
+    .stage-hud {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-card {
+      background: rgba(14, 13, 24, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 9px 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      max-width: 100%;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .hud-tag-gold {
+      color: var(--gold-bright);
+    }
+
+    .hud-tag-emerald {
+      color: var(--emerald);
+    }
+
+    .hud-sub {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--parchment-muted);
+      margin-top: 3px;
+    }
+
+    /* Right Inspector Panel */
+    .inspector-column {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-subtle);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 59px);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 1024px) {
+      .inspector-column {
+        border-left: none;
+        border-top: 1px solid var(--border-subtle);
+        max-height: none;
+      }
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+
+    .card-kicker.emerald {
+      color: var(--emerald);
+    }
+
+    .card-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--parchment);
+    }
+
+    /* Preset Grid */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .scale-chip-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .scale-chip {
+      background: #12101e;
+      border: 1px solid var(--border-subtle);
+      color: var(--parchment-muted);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 4px 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .scale-chip:hover {
+      border-color: var(--border-gold);
+      color: var(--parchment);
+    }
+
+    .scale-chip.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    .preset-btn {
+      background: #12101e;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 7px 9px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: rgba(56, 211, 153, 0.45);
+      background: #181629;
+    }
+
+    .preset-btn.active {
+      border-color: var(--emerald);
+      background: rgba(56, 211, 153, 0.12);
+    }
+
+    .preset-name {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--parchment);
+    }
+
+    .preset-coord {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--parchment-muted);
+      margin-top: 2px;
+    }
+
+    /* Sliders */
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-label-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+    }
+
+    .control-name {
+      color: var(--parchment);
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--gold-bright);
+    }
+
+    .control-val.emerald {
+      color: var(--emerald);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #26223b;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--bg-obsidian);
+      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.5);
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"].emerald-slider::-webkit-slider-thumb {
+      background: var(--emerald);
+      box-shadow: 0 0 0 1px rgba(56, 211, 153, 0.5);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--bg-obsidian);
+      cursor: pointer;
+    }
+
+    input[type="range"].emerald-slider::-moz-range-thumb {
+      background: var(--emerald);
+    }
+
+    /* Harmonic Channel Rows */
+    .harmonic-item {
+      background: #12101d;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .harmonic-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+    }
+
+    .harmonic-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+    }
+
+    .dual-slider-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sub-slider-box span {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.66rem;
+      color: var(--parchment-muted);
+      font-family: var(--font-mono);
+      margin-bottom: 3px;
+    }
+
+    /* Telemetry Bars & Grid */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .stat-box {
+      background: #12101d;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 8px;
+    }
+
+    .stat-kicker {
+      font-size: 0.64rem;
+      color: var(--parchment-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--parchment);
+      margin-top: 2px;
+    }
+
+    .energy-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .energy-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--parchment-muted);
+    }
+
+    .energy-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #211d34;
+      overflow: hidden;
+    }
+
+    .energy-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.15s ease;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--parchment);
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      accent-color: var(--emerald);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d0c16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b2742;
+      border-radius: 999px;
+    }
+
+    /* Toast Feedback */
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #1a182b;
+      border: 1px solid var(--gold);
+      color: var(--parchment);
+      font-size: 0.76rem;
+      padding: 8px 14px;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="brand-group">
+      <div class="astrolabe-emblem" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.6">
+          <circle cx="12" cy="12" r="9.5" stroke-opacity="0.55" />
+          <circle cx="12" cy="12" r="5" stroke="#38d399" stroke-opacity="0.8" />
+          <line x1="12" y1="12" x2="18.5" y2="7.5" stroke="#f3d46b" stroke-width="1.8" />
+          <circle cx="18.5" cy="7.5" r="1.8" fill="#f3d46b" />
+          <circle cx="12" cy="12" r="1.6" fill="#d4af37" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">
+          <span>Julia &amp; Spinning Radii Orchestrator</span>
+          <span class="badge-pill">Harmonic-to-Julia Coupling Studio</span>
+        </div>
+        <div class="brand-subtitle">Prime Harmonics {1, 2, 3, 5} Define &amp; Modulate Complex Parameter c in f(z) = z² + c</div>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <!-- View Mode Switcher -->
+      <div class="segmented-bar" role="group" aria-label="View Mode">
+        <button class="seg-btn active" id="mode-overlay" onclick="setViewMode('overlay')">Astrolabe Overlay</button>
+        <button class="seg-btn" id="mode-split" onclick="setViewMode('split')">Side-by-Side Split</button>
+        <button class="seg-btn" id="mode-julia" onclick="setViewMode('julia')">Julia Ground Only</button>
+        <button class="seg-btn" id="mode-radii" onclick="setViewMode('radii')">Spinning Radii Only</button>
+      </div>
+
+      <button class="action-btn" onclick="exportSnapshotPNG()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>Export PNG Snapshot</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+
+    <!-- Left/Center Interactive Canvas Stage -->
+    <section class="stage-column">
+      <div class="stage-toolbar">
+        <div class="toolbar-group">
+          <button class="seg-btn active" id="btn-play-pause" onclick="toggleSpin()">Pause Spin</button>
+          <button class="seg-btn" onclick="clearEpicycleTrail()">Clear Trail</button>
+          <button class="seg-btn" onclick="resetViewport()">Reset View</button>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="mini-label">Drag Action:</span>
+          <div class="segmented-bar">
+            <button class="seg-btn active" id="drag-steer" onclick="setDragAction('steer')">Drag Moves c_base</button>
+            <button class="seg-btn" id="drag-pan" onclick="setDragAction('pan')">Drag Pans View</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group" style="min-width: 175px;">
+          <span class="mini-label">Astrolabe Opacity:</span>
+          <input type="range" id="slider-overlay-opacity" min="0" max="100" value="88" style="width: 90px;" oninput="onOverlayOpacityChange(this.value)" />
+          <span class="mini-label" id="val-overlay-opacity" style="color: var(--gold-bright);">88%</span>
+        </div>
+      </div>
+
+      <div class="canvas-container" id="canvas-container">
+        <canvas id="main-canvas"></canvas>
+
+        <!-- Live Floating HUD -->
+        <div class="stage-hud" id="stage-hud">
+          <div class="hud-card">
+            <div class="hud-row">
+              <span class="hud-tag-emerald" id="hud-c-readout">c = -0.5125 + 0.5213i</span>
+              <span style="color: var(--border-subtle);">|</span>
+              <span class="hud-tag-gold" id="hud-delta-readout">Δc = +0.0000 + 0.0000i</span>
+              <span style="color: var(--border-subtle);">|</span>
+              <span style="color: var(--parchment-muted);" id="hud-tip-readout">H(θ) = +0.00 + 0.00i</span>
+            </div>
+            <div class="hud-sub" id="hud-regime-readout">
+              Anchor + Scaled Harmonics · Sensitivity 0.045 · Scroll to Zoom · Shift+Drag to Pan
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Inspector Column -->
+    <aside class="inspector-column">
+
+      <!-- 1. PRIMARY COUPLING ENGINE: Fourier Curve Defines c (With Attenuated Sensitivity) -->
+      <div class="panel-card" style="border-color: rgba(212, 175, 55, 0.32);">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Generative Bridge · Attenuated Sensitivity</div>
+            <div class="card-title">Fourier Curve → Julia Parameter c</div>
+          </div>
+          <span class="badge-pill" id="coupling-mode-badge">Anchor + ΔH</span>
+        </div>
+
+        <!-- Coupling Regime Selector -->
+        <div class="segmented-bar" style="width: 100%; display: grid; grid-template-columns: repeat(3, 1fr);">
+          <button class="seg-btn active" id="coup-anchor" onclick="setCouplingMode('anchor')" title="c = c_base + scale * H">Anchor + ΔH</button>
+          <button class="seg-btn" id="coup-pure" onclick="setCouplingMode('pure')" title="c = scale * H from origin 0+0i">Pure H → c</button>
+          <button class="seg-btn" id="coup-mutual" onclick="setCouplingMode('mutual')" title="Presets decompose into matching prime harmonics">Preset Sync</button>
+        </div>
+
+        <!-- Scale of Effect (Sensitivity) Slider -->
+        <div class="control-row">
+          <div class="control-label-line">
+            <span class="control-name">Scale of Effect (Sensitivity)</span>
+            <span class="control-val" id="val-sensitivity">0.045</span>
+          </div>
+          <input type="range" id="slider-sensitivity" min="0" max="1000" step="1" value="285"
+            oninput="onSensitivitySliderInput(this.value)" onchange="onSensitivitySliderCommit()" />
+          <div class="scale-chip-row">
+            <button class="scale-chip" id="chip-0.005" onclick="setSensitivityDirect(0.005)">0.005</button>
+            <button class="scale-chip active" id="chip-0.045" onclick="setSensitivityDirect(0.045)">0.045</button>
+            <button class="scale-chip" id="chip-0.120" onclick="setSensitivityDirect(0.120)">0.120</button>
+            <button class="scale-chip" id="chip-0.450" onclick="setSensitivityDirect(0.450)">0.450</button>
+          </div>
+        </div>
+
+        <!-- Live Orbital Sweep Toggle -->
+        <div style="border-top: 1px solid var(--border-subtle); padding-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+          <label class="checkbox-row">
+            <span>Live Epicycle Sweeps c (Continuous Orbit)</span>
+            <input type="checkbox" id="check-live-sweep" checked onchange="toggleLiveSweep(this.checked)" />
+          </label>
+          <div style="font-size: 0.69rem; color: var(--parchment-muted);" id="sweep-hint-text">
+            ON: Spinning radii trace a scaled micro-epicycle locus driving c in real time.
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Prime Harmonic Channels {1, 2, 3, 5} -->
+      <div class="panel-card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Primary Control Surface · Prime Frequencies</div>
+            <div class="card-title">2D Fourier Spinning Radii</div>
+          </div>
+          <div class="segmented-bar">
+            <button class="seg-btn active" id="oct-1x" onclick="setOctaveMult(1)">1× Primes</button>
+            <button class="seg-btn" id="oct-2x" onclick="setOctaveMult(2)">2× Octaves</button>
+          </div>
+        </div>
+
+        <!-- Angular Speed -->
+        <div class="control-row">
+          <div class="control-label-line">
+            <span class="control-name">Spin Angular Velocity ω</span>
+            <span class="control-val" id="val-speed">0.75×</span>
+          </div>
+          <input type="range" id="slider-speed" min="0.05" max="2.50" step="0.05" value="0.75"
+            oninput="onSpinSpeedChange(this.value)" />
+        </div>
+
+        <!-- Harmonic Channels {1, 2, 3, 5} -->
+        <div id="harmonics-list" style="display: flex; flex-direction: column; gap: 7px;">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- 3. Complex Anchor (c_base) & Julia Boundary Settings -->
+      <div class="panel-card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker emerald">Complex Anchor · f(z) = z² + c</div>
+            <div class="card-title">Anchor c_base &amp; Fractal Rendering</div>
+          </div>
+          <span class="badge-pill" style="background: var(--emerald-dim); border-color: rgba(56,211,153,0.35); color: #a7f3d0;" id="julia-res-badge">HD Crisp</span>
+        </div>
+
+        <!-- Prime-Bulb & Spiral Presets -->
+        <div class="preset-grid">
+          <button class="preset-btn active" id="preset-seahorse" onclick="applyJuliaPreset('seahorse')">
+            <span class="preset-name">Spiral Seahorse</span>
+            <span class="preset-coord">-0.5125 + 0.5213i</span>
+          </button>
+          <button class="preset-btn" id="preset-prime2" onclick="applyJuliaPreset('prime2')">
+            <span class="preset-name">Prime 2 Basilica</span>
+            <span class="preset-coord">-1.0000 + 0.0000i</span>
+          </button>
+          <button class="preset-btn" id="preset-prime3" onclick="applyJuliaPreset('prime3')">
+            <span class="preset-name">Prime 3 Rabbit</span>
+            <span class="preset-coord">-0.1226 + 0.7449i</span>
+          </button>
+          <button class="preset-btn" id="preset-prime5" onclick="applyJuliaPreset('prime5')">
+            <span class="preset-name">Prime 5 Star</span>
+            <span class="preset-coord">-0.5490 + 0.5310i</span>
+          </button>
+          <button class="preset-btn" id="preset-dendrite" onclick="applyJuliaPreset('dendrite')">
+            <span class="preset-name">Dendrite Lightning</span>
+            <span class="preset-coord">0.0000 + 1.0000i</span>
+          </button>
+          <button class="preset-btn" id="preset-siegel" onclick="applyJuliaPreset('siegel')">
+            <span class="preset-name">Siegel Golden Disk</span>
+            <span class="preset-coord">-0.3905 - 0.5868i</span>
+          </button>
+        </div>
+
+        <!-- Re(c_base) & Im(c_base) Sliders -->
+        <div class="control-row" id="anchor-sliders-wrap">
+          <div class="control-label-line">
+            <span class="control-name">Anchor Real Re(c_base)</span>
+            <span class="control-val emerald" id="val-cre">-0.5125</span>
+          </div>
+          <input type="range" class="emerald-slider" id="slider-cre" min="-1.5000" max="1.5000" step="0.0001" value="-0.5125"
+            oninput="onJuliaSliderInput()" onchange="onJuliaSliderCommit()" />
+        </div>
+
+        <div class="control-row" id="anchor-im-wrap">
+          <div class="control-label-line">
+            <span class="control-name">Anchor Imag Im(c_base)</span>
+            <span class="control-val emerald" id="val-cim">+0.5213</span>
+          </div>
+          <input type="range" class="emerald-slider" id="slider-cim" min="-1.5000" max="1.5000" step="0.0001" value="0.5213"
+            oninput="onJuliaSliderInput()" onchange="onJuliaSliderCommit()" />
+        </div>
+
+        <!-- Iteration Depth & Boundary Glow Shimmer -->
+        <div class="dual-slider-grid">
+          <div class="control-row">
+            <div class="control-label-line">
+              <span class="control-name">Iterations</span>
+              <span class="control-val emerald" id="val-iter">140</span>
+            </div>
+            <input type="range" class="emerald-slider" id="slider-iter" min="40" max="300" step="5" value="140"
+              oninput="onJuliaSliderInput()" onchange="onJuliaSliderCommit()" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <span class="control-name">Light Shimmer</span>
+              <span class="control-val emerald" id="val-shimmer">35%</span>
+            </div>
+            <input type="range" class="emerald-slider" id="slider-shimmer" min="0" max="100" step="1" value="35"
+              oninput="onShimmerInput(this.value)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Relational Telemetry & Correspondence Readout -->
+      <div class="panel-card">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">Correspondence Ledger</div>
+            <div class="card-title">Live Relational Telemetry</div>
+          </div>
+          <span class="mini-label" id="telemetry-bulb-tag">Spiral Seahorse</span>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="stat-box">
+            <div class="stat-kicker">Anchor c_base</div>
+            <div class="stat-value" id="stat-c-base">-0.513 + 0.521i</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-kicker">Fourier Delta Δc</div>
+            <div class="stat-value" style="color: var(--gold-bright);" id="stat-delta-c">+0.000 + 0.000i</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-kicker">Resulting Live c</div>
+            <div class="stat-value" style="color: var(--emerald);" id="stat-live-c">-0.513 + 0.521i</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-kicker">Modulus |c| &amp; Bulb</div>
+            <div class="stat-value" id="stat-prime-bulb">0.731 · p=3 Spiral</div>
+          </div>
+        </div>
+
+        <!-- Harmonic Energy Distribution Bars -->
+        <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 2px;" id="energy-bars-container">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <div id="toast">Snapshot saved.</div>
+
+  <script>
+    /**
+     * Julia & Spinning Radii Orchestrator — Harmonic-to-Julia Coupling Studio
+     * The 2D Fourier prime-harmonic spinning radii {1, 2, 3, 5} directly modulate
+     * or define the complex parameter c = Re(c) + i*Im(c) in f(z) = z^2 + c,
+     * governed by an attenuated Scale of Effect (Sensitivity) control.
+     */
+
+    // =========================================================================
+    // 1. STATE CONFIGURATION
+    // =========================================================================
+    const state = {
+      viewMode: 'overlay',   // 'overlay' | 'split' | 'julia' | 'radii'
+      dragAction: 'steer',   // 'steer' | 'pan'
+      overlayOpacity: 0.88,
+      spinning: true,
+      spinTime: 0,
+      spinSpeed: 0.75,
+      octaveMult: 1,         // 1 => {1, 2, 3, 5}; 2 => {2, 4, 6, 10}
+      coupling: {
+        mode: 'anchor',      // 'anchor' | 'pure' | 'mutual'
+        sensitivity: 0.045,  // Scale of effect: c = c_base + sensitivity * H
+        liveSweep: true,     // True: live spin phase sweeps c; False: static theta_ref = 0
+        staticTheta: 0.0
+      },
+      julia: {
+        baseCre: -0.5125,
+        baseCim: 0.5213,
+        cre: -0.5125,
+        cim: 0.5213,
+        deltaRe: 0.0,
+        deltaIm: 0.0,
+        maxIter: 140,
+        shimmer: 0.35,
+        presetName: 'Spiral Seahorse'
+      },
+      view: {
+        centerX: 0.0,
+        centerY: 0.0,
+        zoom: 1.0
+      },
+      harmonics: [
+        { id: 1, baseFreq: 1, label: 'Whole Fundamental (k = 1)', amp: 0.52, phase: 0.00, color: '#f3d46b' },
+        { id: 2, baseFreq: 2, label: 'Prime 2 Dyadic (k = 2)',    amp: 0.28, phase: 0.79, color: '#d4af37' },
+        { id: 3, baseFreq: 3, label: 'Prime 3 Triadic (k = 3)',   amp: 0.22, phase: 1.57, color: '#38d399' },
+        { id: 5, baseFreq: 5, label: 'Prime 5 Quintic (k = 5)',   amp: 0.16, phase: 2.36, color: '#a78bfa' }
+      ],
+      trail: [] // Stores recent complex tip points {re, im}
+    };
+
+    const JULIA_PRESETS = {
+      seahorse: {
+        name: 'Spiral Seahorse',
+        cre: -0.5125, cim: 0.5213, iter: 140,
+        amps: [0.52, 0.28, 0.22, 0.16],
+        phases: [0.00, 0.79, 1.57, 2.36]
+      },
+      prime2: {
+        name: 'Prime 2 Basilica',
+        cre: -1.0000, cim: 0.0000, iter: 120,
+        amps: [0.40, 0.68, 0.08, 0.06],
+        phases: [3.14, 0.00, 1.57, 0.00]
+      },
+      prime3: {
+        name: 'Prime 3 Rabbit',
+        cre: -0.1226, cim: 0.7449, iter: 150,
+        amps: [0.36, 0.14, 0.64, 0.10],
+        phases: [1.73, 0.52, 2.09, 1.05]
+      },
+      prime5: {
+        name: 'Prime 5 Star',
+        cre: -0.5490, cim: 0.5310, iter: 170,
+        amps: [0.34, 0.16, 0.14, 0.62],
+        phases: [2.37, 1.26, 0.63, 2.51]
+      },
+      dendrite: {
+        name: 'Dendrite Lightning',
+        cre: 0.0000, cim: 1.0000, iter: 130,
+        amps: [0.60, 0.35, 0.25, 0.20],
+        phases: [1.57, 3.14, 1.57, 0.00]
+      },
+      siegel: {
+        name: 'Siegel Golden Disk',
+        cre: -0.3905, cim: -0.5868, iter: 180,
+        amps: [0.48, 0.30, 0.30, 0.30],
+        phases: [-2.16, -1.34, 0.83, 2.16]
+      }
+    };
+
+    // =========================================================================
+    // 2. CANVAS & OFFSCREEN JULIA BUFFER SETUP
+    // =========================================================================
+    const mainCanvas = document.getElementById('main-canvas');
+    const ctx = mainCanvas.getContext('2d');
+    const container = document.getElementById('canvas-container');
+
+    const juliaOffscreen = document.createElement('canvas');
+    const juliaCtx = juliaOffscreen.getContext('2d');
+
+    let juliaDirty = true;
+    let isInteracting = false;
+    let lastRenderMeta = {
+      width: 0,
+      height: 0,
+      cre: null,
+      cim: null,
+      maxIter: null,
+      centerX: null,
+      centerY: null,
+      zoom: null,
+      shimmerPhase: null,
+      isHD: false
+    };
+
+    // =========================================================================
+    // 3. COLOR PALETTE FOR FATOU BANDS & GLOWING JULIA FILAMENTS
+    // =========================================================================
+    const PALETTE_SIZE = 1024;
+    const paletteR = new Uint8ClampedArray(PALETTE_SIZE);
+    const paletteG = new Uint8ClampedArray(PALETTE_SIZE);
+    const paletteB = new Uint8ClampedArray(PALETTE_SIZE);
+
+    function buildFractalPalette() {
+      const stops = [
+        { t: 0.00, r:  18, g:   9, b:  38 }, // Deep midnight-violet outer Fatou
+        { t: 0.18, r:  38, g:  21, b:  78 }, // Royal indigo band
+        { t: 0.36, r:  33, g:  68, b: 108 }, // Deep slate-cobalt Fatou band
+        { t: 0.54, r:  32, g: 126, b: 124 }, // Luminous teal transition
+        { t: 0.72, r:  56, g: 196, b: 128 }, // Emerald fractal luminescence
+        { t: 0.88, r: 162, g: 228, b:  92 }, // Chartreuse-lime filament halo
+        { t: 1.00, r: 250, g: 232, b:  95 }  // Bright gold-yellow Julia boundary core
+      ];
+
+      for (let i = 0; i < PALETTE_SIZE; i++) {
+        const u = i / (PALETTE_SIZE - 1);
+        let s0 = stops[0];
+        let s1 = stops[stops.length - 1];
+        for (let k = 0; k < stops.length - 1; k++) {
+          if (u >= stops[k].t && u <= stops[k + 1].t) {
+            s0 = stops[k];
+            s1 = stops[k + 1];
+            break;
+          }
+        }
+        const span = Math.max(1e-6, s1.t - s0.t);
+        const f = (u - s0.t) / span;
+        const sm = f * f * (3 - 2 * f);
+        paletteR[i] = Math.round(s0.r + (s1.r - s0.r) * sm);
+        paletteG[i] = Math.round(s0.g + (s1.g - s0.g) * sm);
+        paletteB[i] = Math.round(s0.b + (s1.b - s0.b) * sm);
+      }
+    }
+    buildFractalPalette();
+
+    // =========================================================================
+    // 4. QUADRATIC JULIA SET RENDERER (ADAPTIVE HD + FAST SWEEP)
+    // =========================================================================
+    function renderJuliaToOffscreen(targetW, targetH, highDef) {
+      const scaleFactor = highDef ? 1.0 : 0.45;
+      const w = Math.max(120, Math.round(targetW * scaleFactor));
+      const h = Math.max(120, Math.round(targetH * scaleFactor));
+
+      if (juliaOffscreen.width !== w || juliaOffscreen.height !== h) {
+        juliaOffscreen.width = w;
+        juliaOffscreen.height = h;
+      }
+
+      const imgData = juliaCtx.createImageData(w, h);
+      const data = imgData.data;
+
+      const cre = state.julia.cre;
+      const cim = state.julia.cim;
+      const maxIter = state.julia.maxIter;
+      const halfSpanY = 1.15 / state.view.zoom;
+      const halfSpanX = halfSpanY * (w / h);
+      const xMin = state.view.centerX - halfSpanX;
+      const yMax = state.view.centerY + halfSpanY;
+      const dx = (2 * halfSpanX) / w;
+      const dy = (2 * halfSpanY) / h;
+
+      const shimmerAmt = state.julia.shimmer;
+      const shimmerWave = shimmerAmt > 0
+        ? Math.sin(state.spinTime * 1.4) * 0.042 * shimmerAmt
+        : 0;
+
+      const escapeRadiusSq = 16.0;
+      const invLog2 = 1.0 / Math.log(2.0);
+      const logHalfEscape = Math.log(Math.log(escapeRadiusSq) * 0.5) * invLog2;
+
+      let ptr = 0;
+      for (let py = 0; py < h; py++) {
+        const z0Im = yMax - py * dy;
+        for (let px = 0; px < w; px++) {
+          let zr = xMin + px * dx;
+          let zi = z0Im;
+          let iter = 0;
+          let magSq = 0;
+
+          while (iter < maxIter) {
+            const zr2 = zr * zr;
+            const zi2 = zi * zi;
+            magSq = zr2 + zi2;
+            if (magSq > escapeRadiusSq) break;
+            zi = 2.0 * zr * zi + cim;
+            zr = zr2 - zi2 + cre;
+            iter++;
+          }
+
+          if (iter >= maxIter) {
+            const coreGlow = Math.min(1.0, Math.sqrt(magSq) * 0.65);
+            data[ptr++] = Math.round(18 + coreGlow * 28);
+            data[ptr++] = Math.round(74 + coreGlow * 76);
+            data[ptr++] = Math.round(88 + coreGlow * 54);
+            data[ptr++] = 255;
+          } else {
+            const logZn = Math.log(magSq) * 0.5;
+            const nu = Math.log(Math.max(1e-6, logZn)) * invLog2 - logHalfEscape;
+            const smoothIter = Math.max(0, iter + 1 - nu);
+
+            const norm = smoothIter / maxIter;
+            let mapped = Math.pow(norm, 0.52) + shimmerWave * Math.sin(smoothIter * 0.35);
+            const bandRipple = 0.025 * Math.sin(smoothIter * 0.55);
+            mapped = Math.min(1.0, Math.max(0.0, mapped + bandRipple));
+
+            const lutIdx = Math.min(PALETTE_SIZE - 1, Math.max(0, Math.floor(mapped * (PALETTE_SIZE - 1))));
+            data[ptr++] = paletteR[lutIdx];
+            data[ptr++] = paletteG[lutIdx];
+            data[ptr++] = paletteB[lutIdx];
+            data[ptr++] = 255;
+          }
+        }
+      }
+
+      juliaCtx.putImageData(imgData, 0, 0);
+
+      lastRenderMeta = {
+        width: targetW,
+        height: targetH,
+        cre,
+        cim,
+        maxIter,
+        centerX: state.view.centerX,
+        centerY: state.view.centerY,
+        zoom: state.view.zoom,
+        shimmerPhase: shimmerWave,
+        isHD: highDef
+      };
+      juliaDirty = false;
+
+      const badge = document.getElementById('julia-res-badge');
+      if (badge) {
+        badge.textContent = highDef ? 'HD Crisp' : 'Live Sweep';
+      }
+    }
+
+    // =========================================================================
+    // 5. FOURIER SPINNING RADII & HARMONIC-TO-JULIA COUPLING ENGINE
+    // =========================================================================
+    /**
+     * Evaluates the 2D Fourier prime-harmonic phasor sum at angle theta.
+     * In 'anchor' and 'mutual' modes, higher prime frequencies are gently
+     * weighted by 1/sqrt(k) for smooth spectral balance; in 'pure' mode,
+     * raw weights w_k directly sum from the origin so the user can sculpt c.
+     */
+    function computePhasorChain(theta) {
+      let x = 0;
+      let y = 0;
+      let weightedX = 0;
+      let weightedY = 0;
+      const arms = [];
+
+      for (const h of state.harmonics) {
+        const freq = h.baseFreq * state.octaveMult;
+        const angle = freq * theta + h.phase;
+        const dx = h.amp * Math.cos(angle);
+        const dy = h.amp * Math.sin(angle);
+        const nextX = x + dx;
+        const nextY = y + dy;
+
+        const spectralAtten = state.coupling.mode === 'pure' ? 1.0 : (1.0 / Math.sqrt(h.baseFreq));
+        weightedX += dx * spectralAtten;
+        weightedY += dy * spectralAtten;
+
+        arms.push({
+          id: h.id,
+          freq,
+          amp: h.amp,
+          angle,
+          color: h.color,
+          x0: x,
+          y0: y,
+          x1: nextX,
+          y1: nextY
+        });
+
+        x = nextX;
+        y = nextY;
+      }
+
+      return {
+        arms,
+        tip: { re: x, im: y },
+        coupledVector: { re: weightedX, im: weightedY }
+      };
+    }
+
+    /**
+     * Updates the live Julia parameter c = Re(c) + i*Im(c) from the Fourier
+     * harmonic sum and attenuated Sensitivity scale.
+     */
+    function updateCoupledJuliaParameter(phasorData) {
+      const s = state.coupling.sensitivity;
+      const vec = phasorData.coupledVector;
+      const prevCre = state.julia.cre;
+      const prevCim = state.julia.cim;
+
+      state.julia.deltaRe = s * vec.re;
+      state.julia.deltaIm = s * vec.im;
+
+      if (state.coupling.mode === 'pure') {
+        state.julia.cre = state.julia.deltaRe;
+        state.julia.cim = state.julia.deltaIm;
+      } else {
+        // 'anchor' or 'mutual'
+        state.julia.cre = state.julia.baseCre + state.julia.deltaRe;
+        state.julia.cim = state.julia.baseCim + state.julia.deltaIm;
+      }
+
+      if (Math.abs(state.julia.cre - prevCre) > 1e-6 || Math.abs(state.julia.cim - prevCim) > 1e-6) {
+        juliaDirty = true;
+      }
+    }
+
+    /**
+     * Computes the closed locus loop of c(theta) over a full 2*pi cycle
+     * so we can draw the exact scaled micro-epicycle around c_base on the canvas.
+     */
+    function computeCoupledCLocus(steps = 96) {
+      const pts = [];
+      const s = state.coupling.sensitivity;
+      if (s <= 0.0001) return pts;
+
+      const baseRe = state.coupling.mode === 'pure' ? 0 : state.julia.baseCre;
+      const baseIm = state.coupling.mode === 'pure' ? 0 : state.julia.baseCim;
+
+      for (let i = 0; i <= steps; i++) {
+        const th = (i / steps) * Math.PI * 2;
+        const p = computePhasorChain(th);
+        pts.push({
+          re: baseRe + s * p.coupledVector.re,
+          im: baseIm + s * p.coupledVector.im
+        });
+      }
+      return pts;
+    }
+
+    function complexToScreen(re, im, vpX, vpY, vpW, vpH) {
+      const halfSpanY = 1.15 / state.view.zoom;
+      const halfSpanX = halfSpanY * (vpW / vpH);
+      const sx = vpX + ((re - (state.view.centerX - halfSpanX)) / (2 * halfSpanX)) * vpW;
+      const sy = vpY + (((state.view.centerY + halfSpanY) - im) / (2 * halfSpanY)) * vpH;
+      return { x: sx, y: sy, scalePxPerUnit: vpH / (2 * halfSpanY) };
+    }
+
+    function screenToComplex(sx, sy, vpX, vpY, vpW, vpH) {
+      const halfSpanY = 1.15 / state.view.zoom;
+      const halfSpanX = halfSpanY * (vpW / vpH);
+      const re = (state.view.centerX - halfSpanX) + ((sx - vpX) / vpW) * (2 * halfSpanX);
+      const im = (state.view.centerY + halfSpanY) - ((sy - vpY) / vpH) * (2 * halfSpanY);
+      return { re, im };
+    }
+
+    // =========================================================================
+    // 6. UNIFIED FRAME RENDERER (ASTROLABE OVERLAY & LIVE c LOCUS RETICLE)
+    // =========================================================================
+    function drawComplexReticleAndLocus(vpX, vpY, vpW, vpH, alpha) {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(vpX, vpY, vpW, vpH);
+      ctx.clip();
+
+      const origin = complexToScreen(0, 0, vpX, vpY, vpW, vpH);
+      const unitR = origin.scalePxPerUnit;
+
+      // Concentric reference circles
+      [0.5, 1.0, 1.5, 2.0].forEach((rVal) => {
+        ctx.beginPath();
+        ctx.arc(origin.x, origin.y, rVal * unitR, 0, Math.PI * 2);
+        ctx.setLineDash(rVal === 1.0 ? [6, 5] : [2, 6]);
+        ctx.strokeStyle = rVal === 1.0
+          ? `rgba(212, 175, 55, ${0.26 * alpha})`
+          : `rgba(237, 232, 220, ${0.09 * alpha})`;
+        ctx.lineWidth = rVal === 1.0 ? 1.1 : 0.85;
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Real & Imaginary Axes
+      ctx.strokeStyle = `rgba(212, 175, 55, ${0.22 * alpha})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(vpX, origin.y);
+      ctx.lineTo(vpX + vpW, origin.y);
+      ctx.moveTo(origin.x, vpY);
+      ctx.lineTo(origin.x, vpY + vpH);
+      ctx.stroke();
+
+      // Axis ticks
+      ctx.fillStyle = `rgba(237, 232, 220, ${0.46 * alpha})`;
+      ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      [-1.5, -1.0, -0.5, 0.5, 1.0, 1.5].forEach((tick) => {
+        const ptX = complexToScreen(tick, 0, vpX, vpY, vpW, vpH);
+        ctx.beginPath();
+        ctx.moveTo(ptX.x, origin.y - 4);
+        ctx.lineTo(ptX.x, origin.y + 4);
+        ctx.stroke();
+        ctx.fillText(tick.toFixed(1), ptX.x - 10, origin.y + 14);
+
+        const ptY = complexToScreen(0, tick, vpX, vpY, vpW, vpH);
+        ctx.beginPath();
+        ctx.moveTo(origin.x - 4, ptY.y);
+        ctx.lineTo(origin.x + 4, ptY.y);
+        ctx.stroke();
+        ctx.fillText(`${tick.toFixed(1)}i`, origin.x + 7, ptY.y + 3);
+      });
+
+      // Draw the Scaled Micro-Epicycle Locus of c around c_base
+      const locus = computeCoupledCLocus(84);
+      if (locus.length > 1) {
+        ctx.beginPath();
+        locus.forEach((pt, idx) => {
+          const sp = complexToScreen(pt.re, pt.im, vpX, vpY, vpW, vpH);
+          if (idx === 0) ctx.moveTo(sp.x, sp.y);
+          else ctx.lineTo(sp.x, sp.y);
+        });
+        ctx.strokeStyle = `rgba(56, 211, 153, ${0.58 * alpha})`;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+      }
+
+      // Anchor c_base crosshair (when not in Pure mode)
+      if (state.coupling.mode !== 'pure') {
+        const basePt = complexToScreen(state.julia.baseCre, state.julia.baseCim, vpX, vpY, vpW, vpH);
+        ctx.strokeStyle = `rgba(237, 232, 220, ${0.45 * alpha})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(basePt.x - 6, basePt.y);
+        ctx.lineTo(basePt.x + 6, basePt.y);
+        ctx.moveTo(basePt.x, basePt.y - 6);
+        ctx.lineTo(basePt.x, basePt.y + 6);
+        ctx.stroke();
+
+        // Tether vector from c_base to live c
+        const livePt = complexToScreen(state.julia.cre, state.julia.cim, vpX, vpY, vpW, vpH);
+        ctx.beginPath();
+        ctx.moveTo(basePt.x, basePt.y);
+        ctx.lineTo(livePt.x, livePt.y);
+        ctx.strokeStyle = `rgba(243, 212, 107, ${0.85 * alpha})`;
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      }
+
+      // Live active c marker
+      const cPt = complexToScreen(state.julia.cre, state.julia.cim, vpX, vpY, vpW, vpH);
+      ctx.beginPath();
+      ctx.arc(cPt.x, cPt.y, 4.8, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(56, 211, 153, ${0.32 * alpha})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(110, 243, 192, ${0.95 * alpha})`;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(167, 243, 208, ${0.92 * alpha})`;
+      ctx.fillText('c', cPt.x + 8, cPt.y - 6);
+
+      ctx.restore();
+    }
+
+    function drawSpinningRadiiLayer(vpX, vpY, vpW, vpH, alpha, phasorData) {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(vpX, vpY, vpW, vpH);
+      ctx.clip();
+
+      const origin = complexToScreen(0, 0, vpX, vpY, vpW, vpH);
+      const pxPerUnit = origin.scalePxPerUnit;
+
+      // 1. Epicycle traced curve
+      if (state.trail.length > 1) {
+        for (let i = 1; i < state.trail.length; i++) {
+          const prev = complexToScreen(state.trail[i - 1].re, state.trail[i - 1].im, vpX, vpY, vpW, vpH);
+          const curr = complexToScreen(state.trail[i].re, state.trail[i].im, vpX, vpY, vpW, vpH);
+          const age = i / state.trail.length;
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y);
+          ctx.lineTo(curr.x, curr.y);
+          ctx.strokeStyle = `rgba(243, 212, 107, ${age * 0.78 * alpha})`;
+          ctx.lineWidth = 1.1 + age * 1.4;
+          ctx.stroke();
+        }
+      }
+
+      // 2. Spinning harmonic circles & radial arms
+      for (const arm of phasorData.arms) {
+        if (arm.amp <= 0.002) continue;
+        const p0 = complexToScreen(arm.x0, arm.y0, vpX, vpY, vpW, vpH);
+        const p1 = complexToScreen(arm.x1, arm.y1, vpX, vpY, vpW, vpH);
+        const rPx = arm.amp * pxPerUnit;
+
+        ctx.beginPath();
+        ctx.arc(p0.x, p0.y, rPx, 0, Math.PI * 2);
+        ctx.strokeStyle = hexToRgba(arm.color, 0.28 * alpha);
+        ctx.lineWidth = 1.05;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.strokeStyle = hexToRgba(arm.color, 0.92 * alpha);
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(p0.x, p0.y, 3.0, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(11, 10, 18, ${0.9 * alpha})`;
+        ctx.fill();
+        ctx.strokeStyle = hexToRgba(arm.color, 0.95 * alpha);
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+
+      // 3. Glowing active tip jewel + faint coupling beam toward live c
+      const tipPt = complexToScreen(phasorData.tip.re, phasorData.tip.im, vpX, vpY, vpW, vpH);
+      if (state.coupling.sensitivity > 0.001 && state.viewMode === 'overlay') {
+        const liveCPt = complexToScreen(state.julia.cre, state.julia.cim, vpX, vpY, vpW, vpH);
+        ctx.beginPath();
+        ctx.setLineDash([3, 5]);
+        ctx.moveTo(tipPt.x, tipPt.y);
+        ctx.lineTo(liveCPt.x, liveCPt.y);
+        ctx.strokeStyle = `rgba(56, 211, 153, ${0.28 * alpha})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      const glowGrad = ctx.createRadialGradient(tipPt.x, tipPt.y, 1, tipPt.x, tipPt.y, 16);
+      glowGrad.addColorStop(0, `rgba(255, 245, 180, ${0.95 * alpha})`);
+      glowGrad.addColorStop(0.45, `rgba(212, 175, 55, ${0.45 * alpha})`);
+      glowGrad.addColorStop(1, 'rgba(212, 175, 55, 0)');
+      ctx.fillStyle = glowGrad;
+      ctx.beginPath();
+      ctx.arc(tipPt.x, tipPt.y, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(tipPt.x, tipPt.y, 3.8, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 250, 215, ${alpha})`;
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+    }
+
+    function renderFrame(dt) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(300, Math.round(rect.width));
+      const height = Math.max(300, Math.round(rect.height));
+
+      if (mainCanvas.width !== Math.round(width * dpr) || mainCanvas.height !== Math.round(height * dpr)) {
+        mainCanvas.width = Math.round(width * dpr);
+        mainCanvas.height = Math.round(height * dpr);
+        juliaDirty = true;
+      }
+
+      if (state.spinning) {
+        state.spinTime += dt * state.spinSpeed;
+      }
+
+      // Visual spinning radii always animate at spinTime; coupling evaluates either
+      // at live spinTime (when liveSweep is ON) or deterministic staticTheta = 0
+      const visualPhasor = computePhasorChain(state.spinTime);
+      const couplingPhasor = state.coupling.liveSweep
+        ? visualPhasor
+        : computePhasorChain(state.coupling.staticTheta);
+
+      updateCoupledJuliaParameter(couplingPhasor);
+
+      if (state.spinning) {
+        state.trail.push(visualPhasor.tip);
+        if (state.trail.length > 420) {
+          state.trail.shift();
+        }
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = '#0b0a12';
+      ctx.fillRect(0, 0, width, height);
+
+      const needsJulia = state.viewMode === 'overlay' || state.viewMode === 'split' || state.viewMode === 'julia';
+      const juliaVpW = state.viewMode === 'split' ? Math.floor(width / 2) : width;
+      const juliaVpH = height;
+
+      if (needsJulia) {
+        const activeSweep = state.coupling.liveSweep && state.spinning && state.coupling.sensitivity > 0.0001;
+        const useHD = !isInteracting && !activeSweep;
+        const needsRecompute =
+          juliaDirty ||
+          lastRenderMeta.width !== juliaVpW ||
+          lastRenderMeta.height !== juliaVpH ||
+          (useHD && !lastRenderMeta.isHD) ||
+          (state.julia.shimmer > 0 && state.spinning);
+
+        if (needsRecompute) {
+          renderJuliaToOffscreen(juliaVpW, juliaVpH, useHD);
+        }
+      }
+
+      if (state.viewMode === 'overlay') {
+        ctx.drawImage(juliaOffscreen, 0, 0, width, height);
+        drawComplexReticleAndLocus(0, 0, width, height, state.overlayOpacity);
+        drawSpinningRadiiLayer(0, 0, width, height, state.overlayOpacity, visualPhasor);
+
+      } else if (state.viewMode === 'split') {
+        const halfW = Math.floor(width / 2);
+
+        const leftGrad = ctx.createRadialGradient(halfW * 0.5, height * 0.5, 10, halfW * 0.5, height * 0.5, Math.max(halfW, height) * 0.65);
+        leftGrad.addColorStop(0, '#161428');
+        leftGrad.addColorStop(1, '#0b0a12');
+        ctx.fillStyle = leftGrad;
+        ctx.fillRect(0, 0, halfW, height);
+
+        drawComplexReticleAndLocus(0, 0, halfW, height, 0.85);
+        drawSpinningRadiiLayer(0, 0, halfW, height, 1.0, visualPhasor);
+
+        ctx.drawImage(juliaOffscreen, halfW, 0, width - halfW, height);
+        drawComplexReticleAndLocus(halfW, 0, width - halfW, height, 0.85);
+
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(halfW, 0);
+        ctx.lineTo(halfW, height);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(14, 13, 24, 0.84)';
+        ctx.fillRect(12, 12, 232, 24);
+        ctx.fillRect(halfW + 12, 12, 232, 24);
+        ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = '#f3d46b';
+        ctx.fillText('I. PRIME SPINNING RADII H(θ)', 20, 28);
+        ctx.fillStyle = '#38d399';
+        ctx.fillText('II. COUPLED JULIA c = c₀ + s·H', halfW + 20, 28);
+
+      } else if (state.viewMode === 'julia') {
+        ctx.drawImage(juliaOffscreen, 0, 0, width, height);
+        drawComplexReticleAndLocus(0, 0, width, height, 0.65);
+
+      } else if (state.viewMode === 'radii') {
+        const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.5, 20, width * 0.5, height * 0.5, Math.max(width, height) * 0.65);
+        bgGrad.addColorStop(0, '#17152b');
+        bgGrad.addColorStop(1, '#0b0a12');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        drawComplexReticleAndLocus(0, 0, width, height, 0.95);
+        drawSpinningRadiiLayer(0, 0, width, height, 1.0, visualPhasor);
+      }
+
+      ctx.restore();
+
+      updateLiveTelemetry(visualPhasor.tip);
+    }
+
+    // =========================================================================
+    // 7. TELEMETRY & UI UPDATES
+    // =========================================================================
+    function classifyPrimeBulb(cre, cim) {
+      const dist2 = Math.hypot(cre - (-1.0), cim - 0.0);
+      const dist3 = Math.hypot(cre - (-0.1226), cim - 0.7449);
+      const dist3Conj = Math.hypot(cre - (-0.1226), cim - (-0.7449));
+      const dist5 = Math.hypot(cre - (-0.5490), cim - 0.5310);
+      const distSeahorse = Math.hypot(cre - (-0.5125), cim - 0.5213);
+      const distSiegel = Math.hypot(cre - (-0.3905), cim - (-0.5868));
+
+      if (dist2 < 0.24) return 'p = 2 (1/2 Bulb)';
+      if (dist3 < 0.16 || dist3Conj < 0.16) return 'p = 3 (1/3 Bulb)';
+      if (dist5 < 0.09) return 'p = 5 (1/5 Bulb)';
+      if (distSeahorse < 0.14) return 'p = 3 / Spiral';
+      if (distSiegel < 0.14) return 'φ Siegel Disk';
+
+      const mod = Math.hypot(cre, cim);
+      if (mod > 1.05) return 'Cantor Escaping';
+      return 'Connected Filament';
+    }
+
+    function fmtComplex(re, im, digits = 4) {
+      const sign = im >= 0 ? '+' : '-';
+      return `${re >= 0 && digits <= 3 ? '+' : ''}${re.toFixed(digits)} ${sign} ${Math.abs(im).toFixed(digits)}i`;
+    }
+
+    function updateLiveTelemetry(tip) {
+      const cre = state.julia.cre;
+      const cim = state.julia.cim;
+      const dRe = state.julia.deltaRe;
+      const dIm = state.julia.deltaIm;
+
+      document.getElementById('hud-c-readout').textContent = `c = ${fmtComplex(cre, cim, 4)}`;
+      document.getElementById('hud-delta-readout').textContent = `Δc = ${fmtComplex(dRe, dIm, 4)}`;
+      document.getElementById('hud-tip-readout').textContent = `H(θ) = ${fmtComplex(tip.re, tip.im, 2)}`;
+
+      const modeLabel = state.coupling.mode === 'pure'
+        ? 'Pure Harmonics Define c'
+        : state.coupling.mode === 'mutual'
+          ? 'Preset Mutual Sync'
+          : 'Anchor + Scaled Harmonics';
+
+      document.getElementById('hud-regime-readout').textContent =
+        `${modeLabel} · Sensitivity ${state.coupling.sensitivity.toFixed(3)} · Drag Moves c_base · Shift+Drag Pans`;
+
+      const baseRe = state.coupling.mode === 'pure' ? 0 : state.julia.baseCre;
+      const baseIm = state.coupling.mode === 'pure' ? 0 : state.julia.baseCim;
+
+      document.getElementById('stat-c-base').textContent = fmtComplex(baseRe, baseIm, 3);
+      document.getElementById('stat-delta-c').textContent = fmtComplex(dRe, dIm, 3);
+      document.getElementById('stat-live-c').textContent = fmtComplex(cre, cim, 3);
+
+      const mod = Math.hypot(cre, cim).toFixed(3);
+      const bulb = classifyPrimeBulb(cre, cim);
+      document.getElementById('stat-prime-bulb').textContent = `${mod} · ${bulb}`;
+      document.getElementById('telemetry-bulb-tag').textContent = state.julia.presetName;
+    }
+
+    function renderHarmonicControlsAndEnergy() {
+      const listEl = document.getElementById('harmonics-list');
+      listEl.innerHTML = state.harmonics.map((h, idx) => {
+        const effectiveFreq = h.baseFreq * state.octaveMult;
+        const deg = Math.round((h.phase * 180) / Math.PI);
+        return `
+          <div class="harmonic-item">
+            <div class="harmonic-header">
+              <span style="color: var(--parchment); font-weight: 500;">${h.label}</span>
+              <span class="harmonic-badge">k = ${effectiveFreq}</span>
+            </div>
+            <div class="dual-slider-grid">
+              <div class="sub-slider-box">
+                <span><em>Weight w_${h.baseFreq}</em><strong id="h-amp-val-${idx}" style="color:${h.color};">${h.amp.toFixed(2)}</strong></span>
+                <input type="range" min="0.00" max="1.00" step="0.01" value="${h.amp}"
+                  oninput="onHarmonicAmpChange(${idx}, this.value)" />
+              </div>
+              <div class="sub-slider-box">
+                <span><em>Phase φ_${h.baseFreq}</em><strong id="h-phi-val-${idx}" style="color:var(--parchment);">${deg}°</strong></span>
+                <input type="range" min="-3.1416" max="3.1416" step="0.0175" value="${h.phase}"
+                  oninput="onHarmonicPhaseChange(${idx}, this.value)" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateEnergyBars();
+    }
+
+    function updateEnergyBars() {
+      const totalEnergy = state.harmonics.reduce((acc, h) => acc + h.amp * h.amp, 0) || 1e-6;
+      const containerEl = document.getElementById('energy-bars-container');
+      containerEl.innerHTML = state.harmonics.map(h => {
+        const pct = Math.round(((h.amp * h.amp) / totalEnergy) * 100);
+        const effN = h.baseFreq * state.octaveMult;
+        return `
+          <div class="energy-bar-row">
+            <div class="energy-bar-meta">
+              <span>Prime Harmonic k = ${effN}</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="energy-track">
+              <div class="energy-fill" style="width: ${pct}%; background: ${h.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. INTERACTIVE EVENT HANDLERS
+    // =========================================================================
+    function setCouplingMode(mode) {
+      state.coupling.mode = mode;
+      ['anchor', 'pure', 'mutual'].forEach(m => {
+        document.getElementById(`coup-${m}`).classList.toggle('active', m === mode);
+      });
+
+      const badge = document.getElementById('coupling-mode-badge');
+      const anchorWrap = document.getElementById('anchor-sliders-wrap');
+      const anchorImWrap = document.getElementById('anchor-im-wrap');
+
+      if (mode === 'pure') {
+        badge.textContent = 'c = scale · H(θ)';
+        anchorWrap.style.opacity = '0.42';
+        anchorImWrap.style.opacity = '0.42';
+        if (state.coupling.sensitivity < 0.15) {
+          setSensitivityDirect(0.450);
+        }
+        showToast('Pure Harmonic Mode: Fourier curve alone defines c from 0 + 0i.');
+      } else if (mode === 'mutual') {
+        badge.textContent = 'Mutual Sync';
+        anchorWrap.style.opacity = '1.0';
+        anchorImWrap.style.opacity = '1.0';
+        showToast('Preset Mutual Sync: Presets retune both c_base and prime harmonics.');
+      } else {
+        badge.textContent = 'Anchor + ΔH';
+        anchorWrap.style.opacity = '1.0';
+        anchorImWrap.style.opacity = '1.0';
+        if (state.coupling.sensitivity > 0.25) {
+          setSensitivityDirect(0.045);
+        }
+        showToast('Anchor + Scaled Harmonics: c = c_base + scale · H(θ).');
+      }
+
+      juliaDirty = true;
+    }
+
+    // Nonlinear slider mapping (0..1000 -> 0.000..1.000) giving ultra-fine control in 0.001..0.100
+    function sliderToSensitivity(raw) {
+      const norm = parseFloat(raw) / 1000;
+      return Math.pow(norm, 2.45);
+    }
+
+    function sensitivityToSlider(sens) {
+      const clamped = Math.max(0, Math.min(1, sens));
+      return Math.round(Math.pow(clamped, 1 / 2.45) * 1000);
+    }
+
+    function onSensitivitySliderInput(raw) {
+      isInteracting = true;
+      const s = sliderToSensitivity(raw);
+      state.coupling.sensitivity = s;
+      document.getElementById('val-sensitivity').textContent = s.toFixed(3);
+      updateSensitivityChips(s);
+      juliaDirty = true;
+    }
+
+    function onSensitivitySliderCommit() {
+      isInteracting = false;
+      juliaDirty = true;
+    }
+
+    function setSensitivityDirect(val) {
+      state.coupling.sensitivity = val;
+      document.getElementById('slider-sensitivity').value = sensitivityToSlider(val);
+      document.getElementById('val-sensitivity').textContent = val.toFixed(3);
+      updateSensitivityChips(val);
+      juliaDirty = true;
+    }
+
+    function updateSensitivityChips(val) {
+      [0.005, 0.045, 0.120, 0.450].forEach(chipVal => {
+        const el = document.getElementById(`chip-${chipVal.toFixed(3)}`);
+        if (el) el.classList.toggle('active', Math.abs(val - chipVal) < 0.002);
+      });
+    }
+
+    function toggleLiveSweep(checked) {
+      state.coupling.liveSweep = checked;
+      document.getElementById('sweep-hint-text').textContent = checked
+        ? 'ON: Spinning radii trace a scaled micro-epicycle locus driving c in real time.'
+        : 'OFF: Static harmonic weights w_k & phases φ_k deterministically position c.';
+      juliaDirty = true;
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      ['overlay', 'split', 'julia', 'radii'].forEach(m => {
+        document.getElementById(`mode-${m}`).classList.toggle('active', m === mode);
+      });
+      juliaDirty = true;
+    }
+
+    function setDragAction(action) {
+      state.dragAction = action;
+      document.getElementById('drag-pan').classList.toggle('active', action === 'pan');
+      document.getElementById('drag-steer').classList.toggle('active-emerald', action === 'steer');
+      document.getElementById('drag-steer').classList.toggle('active', action === 'steer');
+    }
+
+    function onOverlayOpacityChange(val) {
+      state.overlayOpacity = parseInt(val, 10) / 100;
+      document.getElementById('val-overlay-opacity').textContent = `${val}%`;
+    }
+
+    function toggleSpin() {
+      state.spinning = !state.spinning;
+      const btn = document.getElementById('btn-play-pause');
+      btn.textContent = state.spinning ? 'Pause Spin' : 'Resume Spin';
+      btn.classList.toggle('active', state.spinning);
+      juliaDirty = true;
+    }
+
+    function clearEpicycleTrail() {
+      state.trail = [];
+    }
+
+    function resetViewport() {
+      state.view.centerX = 0.0;
+      state.view.centerY = 0.0;
+      state.view.zoom = 1.0;
+      juliaDirty = true;
+    }
+
+    function applyJuliaPreset(key) {
+      const p = JULIA_PRESETS[key];
+      if (!p) return;
+
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`preset-${key}`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      state.julia.presetName = p.name;
+      state.julia.baseCre = p.cre;
+      state.julia.baseCim = p.cim;
+      state.julia.maxIter = p.iter;
+
+      document.getElementById('slider-cre').value = p.cre;
+      document.getElementById('slider-cim').value = p.cim;
+      document.getElementById('slider-iter').value = p.iter;
+      document.getElementById('val-cre').textContent = p.cre.toFixed(4);
+      document.getElementById('val-cim').textContent = `${p.cim >= 0 ? '+' : ''}${p.cim.toFixed(4)}`;
+      document.getElementById('val-iter').textContent = p.iter;
+
+      // In Mutual Sync mode (or initial load), also retune the prime harmonic signature to match the preset
+      if (state.coupling.mode === 'mutual' || !window._initialPresetLoaded) {
+        p.amps.forEach((amp, i) => {
+          state.harmonics[i].amp = amp;
+          state.harmonics[i].phase = p.phases[i];
+        });
+        state.trail = [];
+        renderHarmonicControlsAndEnergy();
+        window._initialPresetLoaded = true;
+      }
+
+      juliaDirty = true;
+      showToast(`Loaded ${p.name} (${fmtComplex(p.cre, p.cim, 4)})`);
+    }
+
+    function onJuliaSliderInput() {
+      isInteracting = true;
+      const cre = parseFloat(document.getElementById('slider-cre').value);
+      const cim = parseFloat(document.getElementById('slider-cim').value);
+      const iter = parseInt(document.getElementById('slider-iter').value, 10);
+
+      state.julia.presetName = 'Custom Anchor';
+      state.julia.baseCre = cre;
+      state.julia.baseCim = cim;
+      state.julia.maxIter = iter;
+
+      document.getElementById('val-cre').textContent = cre.toFixed(4);
+      document.getElementById('val-cim').textContent = `${cim >= 0 ? '+' : ''}${cim.toFixed(4)}`;
+      document.getElementById('val-iter').textContent = iter;
+
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+      juliaDirty = true;
+    }
+
+    function onJuliaSliderCommit() {
+      isInteracting = false;
+      juliaDirty = true;
+    }
+
+    function onShimmerInput(val) {
+      state.julia.shimmer = parseInt(val, 10) / 100;
+      document.getElementById('val-shimmer').textContent = `${val}%`;
+      juliaDirty = true;
+    }
+
+    function setOctaveMult(mult) {
+      state.octaveMult = mult;
+      document.getElementById('oct-1x').classList.toggle('active', mult === 1);
+      document.getElementById('oct-2x').classList.toggle('active', mult === 2);
+      state.trail = [];
+      renderHarmonicControlsAndEnergy();
+      juliaDirty = true;
+    }
+
+    function onSpinSpeedChange(val) {
+      state.spinSpeed = parseFloat(val);
+      document.getElementById('val-speed').textContent = `${state.spinSpeed.toFixed(2)}×`;
+    }
+
+    function onHarmonicAmpChange(idx, val) {
+      state.harmonics[idx].amp = parseFloat(val);
+      document.getElementById(`h-amp-val-${idx}`).textContent = state.harmonics[idx].amp.toFixed(2);
+      state.trail = [];
+      updateEnergyBars();
+      juliaDirty = true;
+    }
+
+    function onHarmonicPhaseChange(idx, val) {
+      state.harmonics[idx].phase = parseFloat(val);
+      const deg = Math.round((state.harmonics[idx].phase * 180) / Math.PI);
+      document.getElementById(`h-phi-val-${idx}`).textContent = `${deg}°`;
+      state.trail = [];
+      juliaDirty = true;
+    }
+
+    function exportSnapshotPNG() {
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(300, Math.round(rect.width));
+      const height = Math.max(300, Math.round(rect.height));
+      const juliaVpW = state.viewMode === 'split' ? Math.floor(width / 2) : width;
+      if (state.viewMode !== 'radii') {
+        renderJuliaToOffscreen(juliaVpW, height, true);
+      }
+      renderFrame(0);
+
+      mainCanvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `julia_coupled_${state.julia.cre.toFixed(3)}_${state.julia.cim.toFixed(3)}i.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported high-resolution PNG snapshot.');
+      }, 'image/png');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    // =========================================================================
+    // 9. POINTER PAN / ZOOM / COMPLEX-PLANE STEERING
+    // =========================================================================
+    let pointerDown = false;
+    let lastPointer = { x: 0, y: 0 };
+
+    container.addEventListener('pointerdown', (e) => {
+      pointerDown = true;
+      isInteracting = true;
+      lastPointer = { x: e.clientX, y: e.clientY };
+      container.setPointerCapture(e.pointerId);
+
+      if (state.dragAction === 'steer' && !e.shiftKey) {
+        steerCFromPointer(e.clientX, e.clientY);
+      }
+    });
+
+    container.addEventListener('pointermove', (e) => {
+      if (!pointerDown) return;
+      const rect = container.getBoundingClientRect();
+      const dx = e.clientX - lastPointer.x;
+      const dy = e.clientY - lastPointer.y;
+      lastPointer = { x: e.clientX, y: e.clientY };
+
+      if (state.dragAction === 'pan' || e.shiftKey) {
+        const vpW = state.viewMode === 'split' ? rect.width * 0.5 : rect.width;
+        const halfSpanY = 1.15 / state.view.zoom;
+        const halfSpanX = halfSpanY * (vpW / rect.height);
+        state.view.centerX -= (dx / vpW) * (2 * halfSpanX);
+        state.view.centerY += (dy / rect.height) * (2 * halfSpanY);
+        juliaDirty = true;
+      } else if (state.dragAction === 'steer') {
+        steerCFromPointer(e.clientX, e.clientY);
+      }
+    });
+
+    container.addEventListener('pointerup', (e) => {
+      if (!pointerDown) return;
+      pointerDown = false;
+      isInteracting = false;
+      container.releasePointerCapture(e.pointerId);
+      juliaDirty = true;
+    });
+
+    container.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      isInteracting = true;
+      const factor = e.deltaY > 0 ? 0.90 : 1.11;
+      state.view.zoom = Math.min(40.0, Math.max(0.35, state.view.zoom * factor));
+      juliaDirty = true;
+      clearTimeout(window._wheelTimer);
+      window._wheelTimer = setTimeout(() => {
+        isInteracting = false;
+        juliaDirty = true;
+      }, 150);
+    }, { passive: false });
+
+    function steerCFromPointer(clientX, clientY) {
+      const rect = container.getBoundingClientRect();
+      const localX = clientX - rect.left;
+      const localY = clientY - rect.top;
+
+      let vpX = 0;
+      let vpW = rect.width;
+      if (state.viewMode === 'split') {
+        const halfW = Math.floor(rect.width / 2);
+        if (localX >= halfW) {
+          vpX = halfW;
+          vpW = rect.width - halfW;
+        } else {
+          vpW = halfW;
+        }
+      }
+
+      const pt = screenToComplex(localX, localY, vpX, 0, vpW, rect.height);
+      const clampedRe = Math.max(-1.5, Math.min(1.5, pt.re));
+      const clampedIm = Math.max(-1.5, Math.min(1.5, pt.im));
+
+      if (state.coupling.mode === 'pure') {
+        setCouplingMode('anchor');
+      }
+
+      state.julia.presetName = 'Interactive Plane';
+      state.julia.baseCre = clampedRe;
+      state.julia.baseCim = clampedIm;
+
+      document.getElementById('slider-cre').value = clampedRe;
+      document.getElementById('slider-cim').value = clampedIm;
+      document.getElementById('val-cre').textContent = clampedRe.toFixed(4);
+      document.getElementById('val-cim').textContent = `${clampedIm >= 0 ? '+' : ''}${clampedIm.toFixed(4)}`;
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+      juliaDirty = true;
+    }
+
+    // =========================================================================
+    // 10. ANIMATION LOOP & BOOTSTRAP
+    // =========================================================================
+    let lastTimestamp = 0;
+    function animationLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      renderFrame(dt);
+      requestAnimationFrame(animationLoop);
+    }
+
+    window.addEventListener('resize', () => {
+      juliaDirty = true;
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHarmonicControlsAndEnergy();
+      setSensitivityDirect(0.045);
+      applyJuliaPreset('seahorse');
+      requestAnimationFrame(animationLoop);
+    });
+  </script>
+</body>
+</html>

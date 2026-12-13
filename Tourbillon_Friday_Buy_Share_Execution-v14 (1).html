@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tourbillon Ver. 3.1 — Friday Execution & Portfolio Telemetry Console (v14.1)</title>
+  <style>
+    :root {
+      --bg: #090c10;
+      --panel: #121821;
+      --panel-alt: #18202c;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #273244;
+      --brass: #d4a359;
+      --slate: #4f779d;
+      --green-bg: rgba(16, 185, 129, 0.16);
+      --green-ink: #34d399;
+      --green-bd: rgba(16, 185, 129, 0.45);
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --amber-ink: #fbbf24;
+      --amber-bd: rgba(245, 158, 11, 0.45);
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --red-ink: #f87171;
+      --red-bd: rgba(239, 68, 68, 0.45);
+      --blue-bg: rgba(79, 119, 157, 0.22);
+      --blue-ink: #93c5fd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: #06080b;
+      color: var(--ink);
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      border-top: 3px solid var(--brass);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.28rem;
+      color: var(--brass);
+      letter-spacing: 0.01em;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--panel);
+      padding: 5px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active {
+      background: var(--panel-alt);
+      color: var(--brass);
+      border-color: var(--brass);
+    }
+    .container {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 20px 28px 48px;
+    }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+    .layout {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      color: var(--brass);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .slider-group { margin-bottom: 14px; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .slider-val {
+      font-weight: 700;
+      color: var(--brass);
+      font-variant-numeric: tabular-nums;
+    }
+    .slider-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--brass);
+      cursor: pointer;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-row label { cursor: pointer; color: var(--ink); flex: 1; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--slate);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi .lbl { font-size: 0.73rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi .num { font-size: 1.25rem; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .kpi .sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    th {
+      background: var(--panel-alt);
+      color: var(--brass);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.015); }
+    tfoot td {
+      background: var(--panel-alt);
+      font-weight: 700;
+      color: var(--brass);
+      border-top: 2px solid var(--brass);
+    }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2), th:last-child, td:last-child { text-align: left; }
+    .table-wrap {
+      max-height: 460px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .b-buy { background: var(--green-bg); color: var(--green-ink); border-color: var(--green-bd); }
+    .b-sell { background: var(--amber-bg); color: var(--amber-ink); border-color: var(--amber-bd); }
+    .b-excl { background: var(--red-bg); color: var(--red-ink); border-color: var(--red-bd); }
+    .b-blue { background: var(--blue-bg); color: var(--blue-ink); border-color: rgba(147, 197, 253, 0.4); }
+    .btn-confirm {
+      background: var(--panel-alt);
+      color: var(--amber-ink);
+      border: 1px solid var(--amber-bd);
+      border-radius: 5px;
+      padding: 3px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-confirm:hover:not(:disabled) { background: var(--amber-bg); }
+    .btn-confirm.confirmed {
+      background: var(--green-bg);
+      color: var(--green-ink);
+      border-color: var(--green-bd);
+    }
+    .btn-confirm:disabled { opacity: 0.45; cursor: not-allowed; }
+    .note-box {
+      background: var(--panel-alt);
+      border-left: 3px solid var(--brass);
+      padding: 9px 12px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .cash-banner {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--green-ink);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .cash-banner h2 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      color: var(--green-ink);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 1120px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    .svg-box {
+      width: 100%;
+      background: #0c1017;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .doughnut-layout {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    @media (max-width: 680px) {
+      .doughnut-layout { grid-template-columns: 1fr; }
+    }
+    .doughnut-legend {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 4px;
+    }
+    .d-leg-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      padding: 4px 7px;
+      border-radius: 5px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .d-leg-item:hover, .d-leg-item.active {
+      border-color: var(--brass);
+      background: rgba(212, 163, 89, 0.10);
+    }
+    .d-leg-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink);
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .pos-green { color: var(--green-ink); font-weight: 700; }
+    .neg-red { color: var(--red-ink); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Tourbillon Ver. 3.1 — Friday Execution & Portfolio Telemetry Console (v14.1)</h1>
+      <p>Synced to Trades 212 Records (Post-11 Dec 2026 Fills) • Strategic Capital Allocation & FTSE 100 Execution</p>
+    </div>
+    <nav class="nav-tabs" aria-label="Console Views">
+      <button type="button" class="tab-btn active" id="btnTabPortfolio" onclick="switchTab('portfolio')">1. Strategic Holdings & Portfolio History</button>
+      <button type="button" class="tab-btn" id="btnTabExec" onclick="switchTab('exec')">2. Next Friday Sell & Buy Console</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <!-- ==================== TAB 1: STRATEGIC HOLDINGS & HISTORY ==================== -->
+    <section id="viewPortfolio" class="tab-view active">
+      <div class="kpis">
+        <div class="kpi" style="border-top-color:#d4a359;">
+          <div class="lbl">Total Fund Value (Nav)</div>
+          <div class="num" id="kpiTotalFund">£40,204.39</div>
+          <div class="sub">Initial deposit: £40,739.25 (06 Nov)</div>
+        </div>
+        <div class="kpi" style="border-top-color:#10b981;">
+          <div class="lbl">Invested Shares (25 Lines)</div>
+          <div class="num" id="kpiPortEquity">£16,453.53</div>
+          <div class="sub">40.92% deployed into FTSE 100</div>
+        </div>
+        <div class="kpi" style="border-top-color:#4f779d;">
+          <div class="lbl">Liquid Cash Reservoir</div>
+          <div class="num" id="kpiPortCash">£23,750.86</div>
+          <div class="sub">59.08% dry powder (~4.7 weekly tranches)</div>
+        </div>
+        <div class="kpi" style="border-top-color:#60a5fa;">
+          <div class="lbl">Diversification Breadth</div>
+          <div class="num">25 Positions</div>
+          <div class="sub">Top holding weight down 16.5pp today</div>
+        </div>
+        <div class="kpi" style="border-top-color:#34d399;">
+          <div class="lbl">Ex-MTLN Book Return</div>
+          <div class="num pos-green">+£234.13 (+2.59%)</div>
+          <div class="sub">Total net unrealized: -£580.14 (-1.42% NAV)</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <!-- Chart A: Strategic Total Fund & Shares Deployment Trajectory -->
+        <div class="card">
+          <h2>Strategic Fund Value & Shares Deployment Trajectory (06 Nov – 11 Dec 2026)</h2>
+          <div class="svg-box" id="historyChartWrap"></div>
+          <div class="legend-row">
+            <span><span class="legend-dot" style="background:#34d399;"></span>Invested Shares Value (£)</span>
+            <span><span class="legend-dot" style="background:#4f779d;"></span>Liquid Cash Reservoir (£)</span>
+            <span><span class="legend-dot" style="background:#d4a359;"></span>Total Fund Value — Shares + Cash (£)</span>
+            <span><span class="legend-dot" style="background:#93c5fd;"></span>Equity Deployment % (Right Axis)</span>
+          </div>
+          <div class="note-box">
+            <strong>Strategic Capital Pacing:</strong> Across five Friday sessions, the phased reservoir valve has smoothly ramped invested equity from <strong>£0</strong> to <strong>£16,453.53 (40.9% of fund)</strong> across 25 names while keeping <strong>£23,750.86</strong> in liquid reserve—preserving total fund stability (<strong>£40,204.39</strong>) throughout the initial deployment ramp.
+          </div>
+        </div>
+
+        <!-- Chart B: Interactive Doughnut Chart for All 25 Active Positions -->
+        <div class="card">
+          <h2>Current Holdings Breakdown by Market Value (£) — 25 Active Positions</h2>
+          <div class="svg-box">
+            <div class="doughnut-layout">
+              <div id="doughnutChartWrap"></div>
+              <div class="doughnut-legend" id="doughnutLegendWrap"></div>
+            </div>
+          </div>
+          <div class="note-box">
+            <strong>Interactive Ring:</strong> Hover over any slice or ticker in the legend to inspect exact share count, market value (£), and portfolio allocation percentage across all 25 holdings.
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Reconciled Holdings Table + Weekly Ledger -->
+      <div class="charts-grid">
+        <div class="card">
+          <h2>Reconciled Live Holdings Ledger (As at Fri 11 Dec 2026 Close of Execution)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticker</th>
+                  <th>Name</th>
+                  <th>Shares</th>
+                  <th>Avg Cost (p)</th>
+                  <th>Live Price (p)</th>
+                  <th>Value (£)</th>
+                  <th>Weight %</th>
+                  <th>Unrealized P&L</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="holdingsTableBody"></tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="5"><strong>Total Invested Equity (25 Positions)</strong></td>
+                  <td id="holdFootVal">£16,453.53</td>
+                  <td>100.00%</td>
+                  <td id="holdFootPnl">-£580.14</td>
+                  <td>Reconciled</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Friday Execution Session History (Trades 212 Records)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Session Date</th>
+                  <th>Buys (£)</th>
+                  <th>Sells (£)</th>
+                  <th>Net Flow (£)</th>
+                  <th>Shares Value (£)</th>
+                  <th>Cash Reserve (£)</th>
+                  <th>Total Fund (£)</th>
+                  <th>Lines</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+          <div class="note-box">
+            <strong>Reservoir Runway:</strong> At the standard <strong>£5,000/week</strong> deployment valve, the remaining <strong>£23,750.86</strong> cash reserve provides ~4.7 more weekly tranches to reach full strategic equity deployment.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: NEXT FRIDAY EXECUTION CONSOLE ==================== -->
+    <section id="viewExec" class="tab-view">
+      <div class="layout">
+        <aside>
+          <div class="card">
+            <h2>Interactive Filter Sliders</h2>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>%age Share No. to Sell</span>
+                <span class="slider-val" id="valSellPct">20%</span>
+              </div>
+              <input type="range" id="sliderSellPct" min="10" max="50" step="1" value="20" />
+              <div class="slider-sub">Range: 10% to 50% (default 20%) — ROUNDUP whole shares held</div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Min Released Sell (£)</span>
+                <span class="slider-val" id="valMinRelSell">£50.00</span>
+              </div>
+              <input type="range" id="sliderMinRelSell" min="0" max="100" step="1" value="50" />
+              <div class="slider-sub">Range: £0 to £100 (default £50) — blocks small-value trims</div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Top Gauge Index Buys Available</span>
+                <span class="slider-val" id="valTopBuys">12</span>
+              </div>
+              <input type="range" id="sliderTopBuys" min="0" max="25" step="1" value="12" />
+              <div class="slider-sub">Range: 0 to 25 (default 12)</div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Bottom Gauge Index Sell Count Limit</span>
+                <span class="slider-val" id="valBottomGauge">6</span>
+              </div>
+              <input type="range" id="sliderBottomGauge" min="0" max="25" step="1" value="6" />
+              <div class="slider-sub">Range: 0 to 25 (default 6) — top Gauge Index holdings</div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Max Share Weight Cap (% Total Shares — Buy List)</span>
+                <span class="slider-val" id="valWtCap">25%</span>
+              </div>
+              <input type="range" id="sliderWtCap" min="10" max="50" step="1" value="25" />
+              <div class="slider-sub">Range: 10% to 50% (default 25%) — applies to Buy List only</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Available Buy Cash & Guardrails</h2>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Base Cash Pot (£)</span>
+                <span class="slider-val" id="valBaseCash">£5,000.00</span>
+              </div>
+              <input type="range" id="sliderBaseCash" min="0" max="25000" step="50" value="5000" />
+              <div class="slider-sub">£5,000 base valve + sum of confirmed released sells</div>
+            </div>
+
+            <div class="toggle-row">
+              <label for="chkWkCap">Enforce Friday 12-Buy / 12-Sell Cap</label>
+              <input type="checkbox" id="chkWkCap" checked />
+            </div>
+            <div class="toggle-row">
+              <label for="chkExclBuy">Exclude MTLN & III on Buy List</label>
+              <input type="checkbox" id="chkExclBuy" checked />
+            </div>
+            <div class="toggle-row">
+              <label for="chkAboveCostOnly">Asymmetric Exit: Sell Only Above Cost Basis</label>
+              <input type="checkbox" id="chkAboveCostOnly" checked />
+            </div>
+            <div class="toggle-row">
+              <label for="chkMutualEx">Enforce Mutual Exclusivity (No Dual Buy/Sell)</label>
+              <input type="checkbox" id="chkMutualEx" checked />
+            </div>
+            <div class="toggle-row">
+              <label for="chkAttnNWG"><strong>NWG Telemetry Quarantine:</strong> Skip NWG</label>
+              <input type="checkbox" id="chkAttnNWG" checked />
+            </div>
+
+            <div class="note-box">
+              <strong>v14.1 Sync:</strong> Reconciled post-11 Dec share counts (WEIR 53 sh, IGG 52 sh, plus 11 new lines) and repaired row-aligned prices.
+            </div>
+          </div>
+        </aside>
+
+        <main>
+          <div class="kpis">
+            <div class="kpi" style="border-top-color:#f59e0b;">
+              <div class="lbl">Confirmed Sales</div>
+              <div class="num" id="kpiConfirmedCnt">0</div>
+              <div class="sub" id="kpiSellShSum">Total sell shares: 0</div>
+            </div>
+            <div class="kpi" style="border-top-color:#10b981;">
+              <div class="lbl">Active Buy Tickets</div>
+              <div class="num" id="kpiBuyCnt">0</div>
+              <div class="sub" id="kpiBuyAlloc">£0.00 total est. buy</div>
+            </div>
+            <div class="kpi" style="border-top-color:#34d399;">
+              <div class="lbl">Available Buy Cash (£)</div>
+              <div class="num" id="kpiBuyCash">£5,000.00</div>
+              <div class="sub" id="kpiSellRelSum">Confirmed sells: £0.00</div>
+            </div>
+            <div class="kpi" style="border-top-color:#ef4444;">
+              <div class="lbl">Filtered Out (Buy List)</div>
+              <div class="num" id="kpiFiltered">0</div>
+              <div class="sub">Excluded or over Buy weight cap</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>1. Sell List — Held Positions Sorted by Gauge Index Descending</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ticker</th>
+                    <th>Held Sh</th>
+                    <th>Sell Sh</th>
+                    <th>Avg Cost (p)</th>
+                    <th>Live Price (p)</th>
+                    <th>Hold Val (£)</th>
+                    <th>Port Wt %</th>
+                    <th>Gauge Index</th>
+                    <th>Released £</th>
+                    <th>Sell Status</th>
+                    <th>Confirm Sale</th>
+                  </tr>
+                </thead>
+                <tbody id="sellBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="cash-banner">
+            <h2>2. Available Buy Cash & Released Sell Breakdown</h2>
+            <div class="kpis" style="margin-bottom:0;">
+              <div class="kpi" style="border-top-color:#4f779d;">
+                <div class="lbl">Base Cash (£5k Valve)</div>
+                <div class="num" id="cashBaseOut">£5,000.00</div>
+                <div class="sub">Weekly reservoir release</div>
+              </div>
+              <div class="kpi" style="border-top-color:#f59e0b;">
+                <div class="lbl">Confirmed Released Sells</div>
+                <div class="num" id="cashReleasedOut">£0.00</div>
+                <div class="sub" id="cashSellShSub">Total Sell Sh: 0</div>
+              </div>
+              <div class="kpi" style="border-top-color:#10b981;">
+                <div class="lbl">Available Buy Cash</div>
+                <div class="num" id="cashTotalBuyOut">£5,000.00</div>
+                <div class="sub">Base + Confirmed Sells</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>3. Buy List — Sorted by Gauge Index Ascending (Row-Aligned Prices)</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ticker</th>
+                    <th>Name</th>
+                    <th>Held Sh</th>
+                    <th>Live Price (p)</th>
+                    <th>Hold Val (£)</th>
+                    <th>Port Wt %</th>
+                    <th>Av Index</th>
+                    <th>Gauge Index</th>
+                    <th>Est. Buy £</th>
+                    <th>Status / Guardrail</th>
+                  </tr>
+                </thead>
+                <tbody id="buyBody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="8"><strong>Total Estimated Buy (£)</strong></td>
+                    <td id="buyTotalFoot">£0.00</td>
+                    <td>Sum of Est. Buy £</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const fmtGBP = (n) => "£" + Number(n || 0).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtInt = (n) => Number(n || 0).toLocaleString("en-GB", { maximumFractionDigits: 0 });
+    const fmtSh  = (n) => Number.isInteger(n) ? fmtInt(n) : Number(n).toFixed(2);
+
+    const rows = [
+      { ticker: "MTLN", name: "Metlen Energy & Metals", shares: 217, avg_buy_p: 3689.02, live_p: 3313.78, av_idx: 3.18, gauge_idx: 1.124, sheet_action: "SELL" },
+      { ticker: "WEIR", name: "Weir Group", shares: 53, avg_buy_p: 2177.16, live_p: 2308.00, av_idx: 272.0, gauge_idx: 1.173, sheet_action: "SELL" },
+      { ticker: "ANTO", name: "Antofagasta", shares: 53, avg_buy_p: 2719.64, live_p: 2892.00, av_idx: 102.0, gauge_idx: 0.974, sheet_action: "HOLD" },
+      { ticker: "RTO",  name: "Rentokil Initial", shares: 140, avg_buy_p: 376.80, live_p: 376.80, av_idx: 101.0, gauge_idx: 0.813, sheet_action: "BUY" },
+      { ticker: "STAN", name: "Standard Chartered", shares: 29, avg_buy_p: 1868.00, live_p: 1868.00, av_idx: 713.0, gauge_idx: 0.829, sheet_action: "BUY" },
+      { ticker: "SHEL", name: "Shell", shares: 14, avg_buy_p: 3622.00, live_p: 3622.00, av_idx: 941.0, gauge_idx: 0.777, sheet_action: "BUY" },
+      { ticker: "DPLM", name: "Diploma", shares: 7, avg_buy_p: 7070.00, live_p: 7070.00, av_idx: 2370.0, gauge_idx: 0.814, sheet_action: "BUY" },
+      { ticker: "GLEN", name: "Glencore", shares: 105, avg_buy_p: 471.65, live_p: 471.65, av_idx: 185.0, gauge_idx: 0.761, sheet_action: "BUY" },
+      { ticker: "SMT",  name: "Scottish Mortgage", shares: 33, avg_buy_p: 1493.00, live_p: 1493.00, av_idx: 495.0, gauge_idx: 0.749, sheet_action: "BUY" },
+      { ticker: "IGG",  name: "IG Group", shares: 52, avg_buy_p: 921.31, live_p: 946.00, av_idx: 150.65, gauge_idx: 1.142, sheet_action: "SELL" },
+      { ticker: "SDLF", name: "Standard Life", shares: 58, avg_buy_p: 843.00, live_p: 843.00, av_idx: 273.0, gauge_idx: 0.759, sheet_action: "BUY" },
+      { ticker: "BBY",  name: "Balfour Beatty", shares: 52, avg_buy_p: 935.50, live_p: 935.50, av_idx: 260.0, gauge_idx: 0.749, sheet_action: "BUY" },
+      { ticker: "CCC",  name: "Computacenter", shares: 10, avg_buy_p: 4348.00, live_p: 4348.00, av_idx: 2555.0, gauge_idx: 0.660, sheet_action: "BUY" },
+      { ticker: "BGEO", name: "Lion Finance Group", shares: 3, avg_buy_p: 12500.00, live_p: 12500.00, av_idx: 5893.0, gauge_idx: 0.665, sheet_action: "BUY" },
+      { ticker: "FRES", name: "Fresnillo", shares: 12, avg_buy_p: 2253.50, live_p: 2408.00, av_idx: 223.0, gauge_idx: 1.084, sheet_action: "SELL" },
+      { ticker: "INVP", name: "Investec", shares: 42, avg_buy_p: 554.50, live_p: 547.00, av_idx: 80.5, gauge_idx: 1.127, sheet_action: "SELL" },
+      { ticker: "SMIN", name: "Smiths Group", shares: 7, avg_buy_p: 2590.00, live_p: 2749.00, av_idx: 369.9, gauge_idx: 0.997, sheet_action: "HOLD" },
+      { ticker: "HLMA", name: "Halma", shares: 4, avg_buy_p: 3452.00, live_p: 3466.00, av_idx: 95.55, gauge_idx: 0.996, sheet_action: "HOLD" },
+      { ticker: "WPP",  name: "WPP", shares: 29.01786, avg_buy_p: 403.20, live_p: 403.20, av_idx: 117.0, gauge_idx: 0.718, sheet_action: "BUY" },
+      { ticker: "ALW",  name: "Alliance Witan", shares: 4, avg_buy_p: 1378.00, live_p: 1327.00, av_idx: 53.67, gauge_idx: 1.047, sheet_action: "SELL" },
+      { ticker: "ICG",  name: "ICG", shares: 3, avg_buy_p: 1832.00, live_p: 1711.00, av_idx: 215.26, gauge_idx: 1.156, sheet_action: "SELL" },
+      { ticker: "HLN",  name: "Haleon", shares: 9, avg_buy_p: 342.33, live_p: 365.30, av_idx: 51.83, gauge_idx: 1.056, sheet_action: "SELL" },
+      { ticker: "BARC", name: "Barclays", shares: 8, avg_buy_p: 409.38, live_p: 397.85, av_idx: 1.42, gauge_idx: 1.033, sheet_action: "SELL" },
+      { ticker: "CNA",  name: "Centrica", shares: 18, avg_buy_p: 150.33, live_p: 160.60, av_idx: 16.90, gauge_idx: 1.021, sheet_action: "SELL" },
+      { ticker: "AAF",  name: "Airtel Africa", shares: 2, avg_buy_p: 275.00, live_p: 278.60, av_idx: 29.30, gauge_idx: 1.105, sheet_action: "SELL" },
+      // Unheld Buy Candidates
+      { ticker: "NWG",  name: "NatWest Group", shares: 0, avg_buy_p: 0, live_p: 94.64, av_idx: 60744.0, gauge_idx: 0.012, sheet_action: "BUY" },
+      { ticker: "AAL",  name: "Anglo American", shares: 0, avg_buy_p: 0, live_p: 4009.00, av_idx: 980.0, gauge_idx: 0.834, sheet_action: "BUY" },
+      { ticker: "CCH",  name: "Coca-Cola HBC", shares: 0, avg_buy_p: 0, live_p: 4226.00, av_idx: 978.0, gauge_idx: 0.834, sheet_action: "BUY" },
+      { ticker: "EXPN", name: "Experian", shares: 0, avg_buy_p: 0, live_p: 2447.00, av_idx: 862.0, gauge_idx: 0.836, sheet_action: "BUY" },
+      { ticker: "BAB",  name: "Babcock Intl", shares: 0, avg_buy_p: 0, live_p: 953.40, av_idx: 246.0, gauge_idx: 0.841, sheet_action: "BUY" },
+      { ticker: "HSBA", name: "HSBC Holdings", shares: 0, avg_buy_p: 0, live_p: 1421.20, av_idx: 310.0, gauge_idx: 0.844, sheet_action: "BUY" },
+      { ticker: "PCT",  name: "Polar Capital Tech", shares: 0, avg_buy_p: 0, live_p: 346.20, av_idx: 247.0, gauge_idx: 0.850, sheet_action: "BUY" },
+      { ticker: "SGE",  name: "Sage Group", shares: 0, avg_buy_p: 0, live_p: 1129.00, av_idx: 178.0, gauge_idx: 0.850, sheet_action: "BUY" },
+      { ticker: "MNG",  name: "M&G", shares: 0, avg_buy_p: 0, live_p: 285.20, av_idx: 48.0, gauge_idx: 0.851, sheet_action: "BUY" },
+      { ticker: "RKT",  name: "Reckitt Benckiser", shares: 0, avg_buy_p: 0, live_p: 5880.00, av_idx: 1202.0, gauge_idx: 0.852, sheet_action: "BUY" },
+      { ticker: "IMI",  name: "IMI", shares: 0, avg_buy_p: 0, live_p: 3078.00, av_idx: 715.0, gauge_idx: 0.865, sheet_action: "BUY" },
+      { ticker: "BATS", name: "British American Tobacco", shares: 0, avg_buy_p: 0, live_p: 3987.00, av_idx: 529.0, gauge_idx: 0.884, sheet_action: "BUY" },
+      { ticker: "III",  name: "3i Group", shares: 0, avg_buy_p: 0, live_p: 2569.00, av_idx: 1171.0, gauge_idx: 0.902, sheet_action: "BUY" }
+    ];
+
+    // Weekly history milestones derived from Trades 212 Records (Focus: Total Fund & Shares Trajectory)
+    const historySessions = [
+      { date: "06 Nov 2026", buys: 0.00,    sells: 0.00,    net: 0.00,     sharesVal: 0.00,     cash: 40739.25, lines: 0 },
+      { date: "13 Nov 2026", buys: 4748.63, sells: 0.00,    net: -4748.63, sharesVal: 4727.42,  cash: 35990.62, lines: 6 },
+      { date: "20 Nov 2026", buys: 5137.33, sells: 17.35,   net: -5119.98, sharesVal: 9831.50,  cash: 30870.64, lines: 11 },
+      { date: "27 Nov 2026", buys: 2647.06, sells: 1353.54, net: -1293.52, sharesVal: 11134.25, cash: 29577.12, lines: 14 },
+      { date: "04 Dec 2026", buys: 1611.00, sells: 321.72,  net: -1289.28, sharesVal: 12437.08, cash: 28287.84, lines: 14 },
+      { date: "11 Dec 2026", buys: 4983.08, sells: 446.10,  net: -4536.98, sharesVal: 16453.53, cash: 23750.86, lines: 25 }
+    ];
+
+    const palette = [
+      "#d4a359", "#34d399", "#60a5fa", "#a78bfa", "#38bdf8",
+      "#2dd4bf", "#818cf8", "#fbbf24", "#4ade80", "#f472b6",
+      "#22d3ee", "#c084fc", "#a3e635", "#fb923c", "#67e8f9",
+      "#86efac", "#93c5fd", "#fde047", "#5eead4", "#d8b4fe",
+      "#bef264", "#7dd3fc", "#fca5a5", "#cbd5e1", "#94a3b8"
+    ];
+
+    const confirmedSales = new Set();
+    let heldGlobal = [];
+    let totalValGlobal = 0;
+
+    function switchTab(tab) {
+      document.getElementById("viewPortfolio").classList.toggle("active", tab === "portfolio");
+      document.getElementById("viewExec").classList.toggle("active", tab === "exec");
+      document.getElementById("btnTabPortfolio").classList.toggle("active", tab === "portfolio");
+      document.getElementById("btnTabExec").classList.toggle("active", tab === "exec");
+    }
+
+    function highlightSlice(idx) {
+      const h = heldGlobal[idx];
+      if (!h) return;
+      const wt = totalValGlobal > 0 ? (h.val / totalValGlobal) * 100.0 : 0;
+      document.getElementById("dCenterTop").textContent = h.ticker;
+      document.getElementById("dCenterVal").textContent = fmtGBP(h.val);
+      document.getElementById("dCenterSub").textContent = `${wt.toFixed(2)}% • ${fmtSh(h.shares)} sh`;
+
+      document.querySelectorAll(".d-slice").forEach((el, i) => {
+        el.setAttribute("opacity", i === idx ? "1.0" : "0.42");
+        el.setAttribute("stroke-width", i === idx ? "2.2" : "1.2");
+      });
+      document.querySelectorAll(".d-leg-item").forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+      });
+    }
+
+    function resetSliceHighlight() {
+      document.getElementById("dCenterTop").textContent = "TOTAL SHARES";
+      document.getElementById("dCenterVal").textContent = fmtGBP(totalValGlobal);
+      document.getElementById("dCenterSub").textContent = `${heldGlobal.length} active positions`;
+
+      document.querySelectorAll(".d-slice").forEach(el => {
+        el.setAttribute("opacity", "0.92");
+        el.setAttribute("stroke-width", "1.2");
+      });
+      document.querySelectorAll(".d-leg-item").forEach(el => el.classList.remove("active"));
+    }
+
+    function renderPortfolioGraphics() {
+      const held = rows
+        .filter(r => r.shares > 0)
+        .map(r => {
+          const val = (r.shares * r.live_p) / 100.0;
+          const cost = (r.shares * r.avg_buy_p) / 100.0;
+          const pnl = val - cost;
+          const pnlPct = cost > 0 ? (pnl / cost) * 100.0 : 0.0;
+          return { ...r, val, cost, pnl, pnlPct };
+        })
+        .sort((a, b) => b.val - a.val);
+
+      heldGlobal = held;
+      const totalVal = held.reduce((s, r) => s + r.val, 0);
+      totalValGlobal = totalVal;
+      const totalCost = held.reduce((s, r) => s + r.cost, 0);
+      const totalPnl = totalVal - totalCost;
+      const latestSession = historySessions[historySessions.length - 1];
+      const totalFund = totalVal + latestSession.cash;
+
+      document.getElementById("kpiTotalFund").textContent = fmtGBP(totalFund);
+      document.getElementById("kpiPortEquity").textContent = fmtGBP(totalVal);
+      document.getElementById("kpiPortCash").textContent = fmtGBP(latestSession.cash);
+      document.getElementById("holdFootVal").textContent = fmtGBP(totalVal);
+      document.getElementById("holdFootPnl").textContent = (totalPnl >= 0 ? "+" : "-") + fmtGBP(Math.abs(totalPnl));
+
+      // 1. Render Strategic Fund Value & Shares Trajectory SVG
+      const W = 680, H = 315, padL = 56, padR = 48, padT = 26, padB = 42;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxCap = 45000;
+      const barW = 46;
+      const stepX = plotW / historySessions.length;
+
+      let svgHist = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" role="img" aria-label="Strategic Fund and Shares Trajectory">`;
+      [0, 10000, 20000, 30000, 40000].forEach(v => {
+        const y = padT + plotH - (v / maxCap) * plotH;
+        svgHist += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#273244" stroke-dasharray="3,3" />`;
+        svgHist += `<text x="${padL - 8}" y="${y + 4}" fill="#94a3b8" font-size="10" text-anchor="end">£${v/1000}k</text>`;
+      });
+      [0, 25, 50, 75, 100].forEach(pct => {
+        const y = padT + plotH - (pct / 100) * plotH;
+        svgHist += `<text x="${W - padR + 8}" y="${y + 4}" fill="#93c5fd" font-size="10" text-anchor="start">${pct}%</text>`;
+      });
+
+      const fundLinePts = [];
+      const deployLinePts = [];
+
+      historySessions.forEach((s, idx) => {
+        const cx = padL + idx * stepX + stepX / 2;
+        const x = cx - barW / 2;
+        const totFund = s.sharesVal + s.cash;
+        const deployPct = totFund > 0 ? (s.sharesVal / totFund) * 100.0 : 0;
+
+        const hShares = (s.sharesVal / maxCap) * plotH;
+        const hCash   = (s.cash / maxCap) * plotH;
+
+        const yShares = padT + plotH - hShares;
+        const yCash   = yShares - hCash;
+
+        svgHist += `<rect x="${x}" y="${yShares}" width="${barW}" height="${hShares}" fill="#34d399" opacity="0.88" />`;
+        svgHist += `<rect x="${x}" y="${yCash}" width="${barW}" height="${hCash}" fill="#4f779d" opacity="0.58" />`;
+
+        // Shares value label inside/above green bar
+        if (s.sharesVal > 0) {
+          svgHist += `<text x="${cx}" y="${yShares + Math.min(16, hShares / 2 + 4)}" fill="#06080b" font-size="9.5" font-weight="800" text-anchor="middle">£${(s.sharesVal/1000).toFixed(1)}k</text>`;
+        }
+
+        svgHist += `<text x="${cx}" y="${H - 18}" fill="#cbd5e1" font-size="10" text-anchor="middle">${s.date.slice(0, 6)}</text>`;
+        svgHist += `<text x="${cx}" y="${H - 6}" fill="#64748b" font-size="9" text-anchor="middle">${s.lines} pos</text>`;
+
+        fundLinePts.push({ cx, y: padT + plotH - (totFund / maxCap) * plotH, val: totFund });
+        deployLinePts.push({ cx, y: padT + plotH - (deployPct / 100.0) * plotH, pct: deployPct });
+      });
+
+      // Equity Deployment % dashed curve (right axis)
+      const depPoly = deployLinePts.map(p => `${p.cx},${p.y}`).join(" ");
+      svgHist += `<polyline fill="none" stroke="#93c5fd" stroke-width="2" stroke-dasharray="4,3" points="${depPoly}" />`;
+      deployLinePts.forEach(p => {
+        svgHist += `<circle cx="${p.cx}" cy="${p.y}" r="3.2" fill="#93c5fd" />`;
+      });
+
+      // Total Fund Value (Shares + Cash) solid brass curve (left axis)
+      const fundPoly = fundLinePts.map(p => `${p.cx},${p.y}`).join(" ");
+      svgHist += `<polyline fill="none" stroke="#d4a359" stroke-width="2.6" points="${fundPoly}" />`;
+      fundLinePts.forEach(p => {
+        svgHist += `<circle cx="${p.cx}" cy="${p.y}" r="4.2" fill="#090c10" stroke="#d4a359" stroke-width="2.2" />`;
+        svgHist += `<text x="${p.cx}" y="${p.y - 8}" fill="#d4a359" font-size="9.8" font-weight="700" text-anchor="middle">£${(p.val/1000).toFixed(2)}k</text>`;
+      });
+
+      svgHist += `</svg>`;
+      document.getElementById("historyChartWrap").innerHTML = svgHist;
+
+      // 2. Render Interactive SVG Doughnut Chart for All 25 Holdings
+      const dSize = 276, cx = 138, cy = 138, rOut = 122, rIn = 74;
+      let startAngle = -Math.PI / 2;
+      let svgDoughnut = `<svg viewBox="0 0 ${dSize} ${dSize}" width="100%" height="auto" onmouseleave="resetSliceHighlight()" role="img" aria-label="Current Holdings Doughnut Chart">`;
+
+      held.forEach((h, i) => {
+        const frac = totalVal > 0 ? h.val / totalVal : 0;
+        const sweep = frac * Math.PI * 2;
+        const endAngle = startAngle + sweep;
+        const largeArc = sweep > Math.PI ? 1 : 0;
+
+        const x1Out = cx + rOut * Math.cos(startAngle);
+        const y1Out = cy + rOut * Math.sin(startAngle);
+        const x2Out = cx + rOut * Math.cos(endAngle);
+        const y2Out = cy + rOut * Math.sin(endAngle);
+
+        const x1In = cx + rIn * Math.cos(endAngle);
+        const y1In = cy + rIn * Math.sin(endAngle);
+        const x2In = cx + rIn * Math.cos(startAngle);
+        const y2In = cy + rIn * Math.sin(startAngle);
+
+        const color = palette[i % palette.length];
+        const pathD = [
+          `M ${x1Out.toFixed(2)} ${y1Out.toFixed(2)}`,
+          `A ${rOut} ${rOut} 0 ${largeArc} 1 ${x2Out.toFixed(2)} ${y2Out.toFixed(2)}`,
+          `L ${x1In.toFixed(2)} ${y1In.toFixed(2)}`,
+          `A ${rIn} ${rIn} 0 ${largeArc} 0 ${x2In.toFixed(2)} ${y2In.toFixed(2)}`,
+          "Z"
+        ].join(" ");
+
+        svgDoughnut += `<path class="d-slice" d="${pathD}" fill="${color}" stroke="#090c10" stroke-width="1.2" opacity="0.92" style="cursor:pointer; transition: opacity 0.12s ease;" onmouseenter="highlightSlice(${i})"><title>${h.ticker} (${h.name}): ${fmtGBP(h.val)} (${(frac*100).toFixed(2)}%)</title></path>`;
+        startAngle = endAngle;
+      });
+
+      // Center Donut Telemetry Readout
+      svgDoughnut += `<circle cx="${cx}" cy="${cy}" r="${rIn - 2}" fill="#0c1017" />`;
+      svgDoughnut += `<text id="dCenterTop" x="${cx}" y="${cy - 18}" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="0.06em">TOTAL SHARES</text>`;
+      svgDoughnut += `<text id="dCenterVal" x="${cx}" y="${cy + 5}" fill="#f1f5f9" font-size="17" font-weight="800" text-anchor="middle">${fmtGBP(totalVal)}</text>`;
+      svgDoughnut += `<text id="dCenterSub" x="${cx}" y="${cy + 23}" fill="#d4a359" font-size="10.5" font-weight="600" text-anchor="middle">${held.length} active positions</text>`;
+      svgDoughnut += `</svg>`;
+      document.getElementById("doughnutChartWrap").innerHTML = svgDoughnut;
+
+      // Doughnut Legend List
+      document.getElementById("doughnutLegendWrap").innerHTML = held.map((h, i) => {
+        const wt = (h.val / totalVal) * 100.0;
+        const color = palette[i % palette.length];
+        return `<div class="d-leg-item" onmouseenter="highlightSlice(${i})" onmouseleave="resetSliceHighlight()">
+          <div class="d-leg-left">
+            <span class="legend-dot" style="background:${color}; margin-right:0;"></span>
+            <strong>${h.ticker}</strong>
+            <span style="color:var(--muted);">(${fmtSh(h.shares)} sh)</span>
+          </div>
+          <div>
+            <span style="color:var(--ink); font-weight:600;">${fmtGBP(h.val)}</span>
+            <span style="color:var(--brass); margin-left:4px;">${wt.toFixed(1)}%</span>
+          </div>
+        </div>`;
+      }).join("");
+
+      // 3. Populate Reconciled Holdings Table
+      document.getElementById("holdingsTableBody").innerHTML = held.map(h => {
+        const wt = (h.val / totalVal) * 100.0;
+        const pnlClass = h.pnl > 0.01 ? "pos-green" : (h.pnl < -0.01 ? "neg-red" : "");
+        const pnlStr = (h.pnl >= 0 ? "+" : "-") + fmtGBP(Math.abs(h.pnl)) + ` (${h.pnlPct >= 0 ? "+" : ""}${h.pnlPct.toFixed(1)}%)`;
+        let badge = `<span class="badge b-blue">NEW 11 DEC</span>`;
+        if (wt > 25.0) badge = `<span class="badge b-excl">CAP QUARANTINE</span>`;
+        else if (h.pnl > 0.01) badge = `<span class="badge b-buy">ABOVE COST</span>`;
+        else if (h.pnl < -0.01) badge = `<span class="badge b-sell">BELOW COST</span>`;
+
+        return `<tr>
+          <td><strong>${h.ticker}</strong></td>
+          <td>${h.name}</td>
+          <td>${fmtSh(h.shares)}</td>
+          <td>${h.avg_buy_p.toFixed(2)}</td>
+          <td>${h.live_p.toFixed(2)}</td>
+          <td><strong>${fmtGBP(h.val)}</strong></td>
+          <td>${wt.toFixed(2)}%</td>
+          <td class="${pnlClass}">${pnlStr}</td>
+          <td>${badge}</td>
+        </tr>`;
+      }).join("");
+
+      // 4. Populate Strategic History Table
+      document.getElementById("historyTableBody").innerHTML = historySessions.map(s => {
+        const totFund = s.sharesVal + s.cash;
+        return `<tr>
+          <td><strong>${s.date}</strong></td>
+          <td>${fmtGBP(s.buys)}</td>
+          <td>${fmtGBP(s.sells)}</td>
+          <td>${s.net < 0 ? "-" + fmtGBP(Math.abs(s.net)) : fmtGBP(s.net)}</td>
+          <td><strong class="pos-green">${fmtGBP(s.sharesVal)}</strong></td>
+          <td>${fmtGBP(s.cash)}</td>
+          <td><strong style="color:var(--brass);">${fmtGBP(totFund)}</strong></td>
+          <td>${s.lines}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function toggleConfirm(ticker) {
+      if (confirmedSales.has(ticker)) confirmedSales.delete(ticker);
+      else confirmedSales.add(ticker);
+      renderExec();
+    }
+
+    function renderExec() {
+      const sellPct = +document.getElementById("sliderSellPct").value;
+      const minReleasedSellGBP = +document.getElementById("sliderMinRelSell").value;
+      const topNBuys = +document.getElementById("sliderTopBuys").value;
+      const bottomGaugeN = +document.getElementById("sliderBottomGauge").value;
+      const maxWtPct = +document.getElementById("sliderWtCap").value;
+      const baseCash = +document.getElementById("sliderBaseCash").value;
+      const enforceWkCap = document.getElementById("chkWkCap").checked;
+      const excludeBuyBlocked = document.getElementById("chkExclBuy").checked;
+      const aboveCostOnly = document.getElementById("chkAboveCostOnly").checked;
+      const mutualEx = document.getElementById("chkMutualEx").checked;
+      const skipNWG = document.getElementById("chkAttnNWG").checked;
+
+      document.getElementById("valSellPct").textContent = sellPct + "%";
+      document.getElementById("valMinRelSell").textContent = fmtGBP(minReleasedSellGBP);
+      document.getElementById("valTopBuys").textContent = String(topNBuys);
+      document.getElementById("valBottomGauge").textContent = String(bottomGaugeN);
+      document.getElementById("valWtCap").textContent = maxWtPct + "%";
+      document.getElementById("valBaseCash").textContent = fmtGBP(baseCash);
+
+      const totalShareValue = rows.reduce((acc, r) => acc + (r.shares * r.live_p) / 100.0, 0);
+      const buyLimit = enforceWkCap ? Math.min(topNBuys, 12) : topNBuys;
+      const sellLimit = enforceWkCap ? Math.min(bottomGaugeN, 12) : bottomGaugeN;
+
+      const heldSortedDesc = rows
+        .filter(r => r.shares > 0)
+        .sort((a, b) => b.gauge_idx - a.gauge_idx);
+
+      let assignedSells = 0;
+      let confirmedCount = 0;
+      let confirmedReleasedSum = 0;
+      let totalSellShares = 0;
+      const sellTickersSet = new Set();
+
+      const sellHtmlParts = heldSortedDesc.map((r) => {
+        const priceGBP = r.live_p / 100.0;
+        const holdVal = r.shares * priceGBP;
+        const wtPct = totalShareValue > 0 ? (holdVal / totalShareValue) * 100.0 : 0.0;
+        const isAboveCost = r.live_p >= r.avg_buy_p;
+
+        let isCandidateSell = false;
+        if (bottomGaugeN > 0 && assignedSells < sellLimit) {
+          assignedSells++;
+          isCandidateSell = true;
+        }
+
+        const candidateSellShares = isCandidateSell ? Math.ceil(r.shares * (sellPct / 100.0)) : 0;
+        const candidateReleasedSell = isCandidateSell ? candidateSellShares * priceGBP : 0.0;
+        const blockedCost = isCandidateSell && aboveCostOnly && !isAboveCost;
+        const belowMinSell = isCandidateSell && !blockedCost && candidateReleasedSell < minReleasedSellGBP;
+
+        const isSellStatus = isCandidateSell && !blockedCost && !belowMinSell;
+        const sellShares = isSellStatus ? candidateSellShares : 0;
+        const releasedSell = isSellStatus ? candidateReleasedSell : 0.0;
+        const isConfirmed = isSellStatus && confirmedSales.has(r.ticker);
+
+        let badgeHtml = '<span class="badge b-buy">HOLD</span>';
+        if (blockedCost) badgeHtml = '<span class="badge b-excl">BELOW COST</span>';
+        else if (belowMinSell) badgeHtml = '<span class="badge b-excl">BELOW MIN (< ' + fmtGBP(minReleasedSellGBP) + ')</span>';
+        else if (isSellStatus) badgeHtml = '<span class="badge b-sell">SELL</span>';
+
+        if (isSellStatus) totalSellShares += sellShares;
+        if (isConfirmed) {
+          confirmedCount++;
+          confirmedReleasedSum += releasedSell;
+          if (mutualEx) sellTickersSet.add(r.ticker);
+        }
+
+        const btnHtml = isSellStatus
+          ? `<button type="button" class="btn-confirm ${isConfirmed ? "confirmed" : ""}" onclick="toggleConfirm('${r.ticker}')">${isConfirmed ? "Confirmed ✓" : "Confirm Sale"}</button>`
+          : `<button type="button" class="btn-confirm" disabled>${blockedCost || belowMinSell ? "Blocked" : "N/A"}</button>`;
+
+        return `<tr>
+          <td><strong>${r.ticker}</strong></td>
+          <td>${fmtSh(r.shares)}</td>
+          <td>${fmtInt(sellShares)}</td>
+          <td>${r.avg_buy_p.toFixed(2)}</td>
+          <td>${r.live_p.toFixed(2)}</td>
+          <td>${fmtGBP(holdVal)}</td>
+          <td>${wtPct.toFixed(2)}%</td>
+          <td>${r.gauge_idx.toFixed(3)}</td>
+          <td>${fmtGBP(releasedSell)}</td>
+          <td>${badgeHtml}</td>
+          <td>${btnHtml}</td>
+        </tr>`;
+      });
+
+      const availableBuyCash = baseCash + confirmedReleasedSum;
+
+      const allTopGaugeBuys = [...rows]
+        .filter(r => r.sheet_action === "BUY" && r.live_p > 0)
+        .sort((a, b) => a.gauge_idx - b.gauge_idx);
+
+      let filteredCount = 0;
+      const eligibleBuys = [];
+      const attentionBuyRows = [];
+
+      allTopGaugeBuys.forEach(r => {
+        if ((eligibleBuys.length + attentionBuyRows.length) >= Math.max(0, buyLimit)) return;
+        const holdVal = (r.shares * r.live_p) / 100.0;
+        const wtPct = totalShareValue > 0 ? (holdVal / totalShareValue) * 100.0 : 0.0;
+        const isExcluded = excludeBuyBlocked && (r.ticker === "MTLN" || r.ticker === "III");
+        const overWt = wtPct > maxWtPct;
+        const conflictSell = mutualEx && sellTickersSet.has(r.ticker);
+
+        if (isExcluded || overWt || conflictSell) {
+          filteredCount++;
+          return;
+        }
+        if (skipNWG && r.ticker === "NWG") {
+          attentionBuyRows.push({ r, holdVal, wtPct });
+          return;
+        }
+        eligibleBuys.push({ r, holdVal, wtPct });
+      });
+
+      const sumTopGauge = eligibleBuys.reduce((acc, item) => acc + (item.r.gauge_idx || 0), 0);
+      let buyTotalEst = 0;
+
+      const activeBuyHtmlParts = eligibleBuys.map(({ r, holdVal, wtPct }) => {
+        const gaugeShare = sumTopGauge > 0 ? (r.gauge_idx / sumTopGauge) : 0;
+        const estBuyRoundedDown = Math.floor(gaugeShare * availableBuyCash);
+        buyTotalEst += estBuyRoundedDown;
+
+        return `<tr>
+          <td><strong>${r.ticker}</strong></td>
+          <td>${r.name}</td>
+          <td>${fmtSh(r.shares)}</td>
+          <td>${r.live_p.toFixed(2)}</td>
+          <td>${fmtGBP(holdVal)}</td>
+          <td>${wtPct.toFixed(2)}%</td>
+          <td>${fmtInt(r.av_idx)}</td>
+          <td>${r.gauge_idx.toFixed(3)}</td>
+          <td><strong>${fmtGBP(estBuyRoundedDown)}</strong></td>
+          <td><span class="badge b-buy">TOP GAUGE BUY</span></td>
+        </tr>`;
+      });
+
+      const attnHtmlParts = attentionBuyRows.map(({ r, holdVal, wtPct }) => `<tr>
+        <td><strong>${r.ticker}</strong></td>
+        <td>${r.name}</td>
+        <td>${fmtSh(r.shares)}</td>
+        <td>${r.live_p.toFixed(2)}</td>
+        <td>${fmtGBP(holdVal)}</td>
+        <td>${wtPct.toFixed(2)}%</td>
+        <td>${fmtInt(r.av_idx)}</td>
+        <td>${r.gauge_idx.toFixed(3)}</td>
+        <td>£0.00</td>
+        <td><span class="badge b-excl">QUARANTINED (SKIP NWG)</span></td>
+      </tr>`);
+
+      document.getElementById("sellBody").innerHTML = sellHtmlParts.join("");
+      document.getElementById("buyBody").innerHTML = [...attnHtmlParts, ...activeBuyHtmlParts].join("");
+      document.getElementById("buyTotalFoot").textContent = fmtGBP(buyTotalEst);
+
+      document.getElementById("kpiConfirmedCnt").textContent = confirmedCount + " / " + assignedSells;
+      document.getElementById("kpiSellShSum").textContent = "Sell shares (" + sellPct + "% ceil): " + fmtInt(totalSellShares);
+      document.getElementById("kpiBuyCnt").textContent = String(eligibleBuys.length) + (attentionBuyRows.length > 0 ? " (" + attentionBuyRows.length + " attn)" : "");
+      document.getElementById("kpiBuyAlloc").textContent = fmtGBP(buyTotalEst) + " total est. buy";
+      document.getElementById("kpiBuyCash").textContent = fmtGBP(availableBuyCash);
+      document.getElementById("kpiSellRelSum").textContent = "Confirmed sells: " + fmtGBP(confirmedReleasedSum);
+      document.getElementById("kpiFiltered").textContent = String(filteredCount);
+
+      document.getElementById("cashBaseOut").textContent = fmtGBP(baseCash);
+      document.getElementById("cashReleasedOut").textContent = fmtGBP(confirmedReleasedSum);
+      document.getElementById("cashSellShSub").textContent = "Total Sell Sh: " + fmtInt(totalSellShares);
+      document.getElementById("cashTotalBuyOut").textContent = fmtGBP(availableBuyCash);
+    }
+
+    document.querySelectorAll("input").forEach(el => el.addEventListener("input", renderExec));
+    renderPortfolioGraphics();
+    renderExec();
+  </script>
+</body>
+</html>

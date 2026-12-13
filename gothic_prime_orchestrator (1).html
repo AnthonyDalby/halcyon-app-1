@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gothic Prime Orchestrator — Hierarchical Typology &amp; Subdivision Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    :root {
+      --bg-slate: #111317;
+      --panel-slate: #171a20;
+      --panel-border: #282d37;
+      --parchment: #e8e0d0;
+      --parchment-dim: #9e9689;
+      --brass: #c9a25d;
+      --brass-soft: rgba(201, 162, 93, 0.22);
+      --copper-sage: #6ea38d;
+      --cobalt-guide: #5c7fa3;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-slate);
+      color: var(--parchment);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Custom Architectural Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #252a34;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--brass);
+      border: 2px solid #111317;
+      box-shadow: 0 0 0 1px rgba(201, 162, 93, 0.5);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #dfb870;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--brass);
+      border: 2px solid #111317;
+      cursor: pointer;
+    }
+
+    /* Scrollbar styling for inspector columns */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #13161b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2c323d;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3d4554;
+    }
+
+    .prime-pill-active {
+      background: rgba(201, 162, 93, 0.2);
+      border-color: #c9a25d;
+      color: #f4ebd9;
+      box-shadow: inset 0 0 10px rgba(201, 162, 93, 0.15);
+    }
+
+    .sage-pill-active {
+      background: rgba(110, 163, 141, 0.2);
+      border-color: #6ea38d;
+      color: #e4f3ec;
+    }
+
+    .cobalt-pill-active {
+      background: rgba(92, 127, 163, 0.22);
+      border-color: #5c7fa3;
+      color: #e2ecf7;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500/20 selection:text-amber-200">
+
+  <!-- Top Drafting Studio Header -->
+  <header class="border-b border-[#282d37] bg-[#14171d]/95 backdrop-blur px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <!-- Compass / Rosette Emblem SVG -->
+      <div class="w-9 h-9 rounded-xl bg-[#1c2028] border border-[#c9a25d]/40 flex items-center justify-center shadow-inner">
+        <svg class="w-5 h-5 text-[#c9a25d]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="9" stroke-opacity="0.5"/>
+          <path d="M12 3 C14.5 7.5, 14.5 16.5, 12 21 C9.5 16.5, 9.5 7.5, 12 3 Z"/>
+          <path d="M3 12 C7.5 9.5, 16.5 9.5, 21 12 C16.5 14.5, 7.5 14.5, 3 12 Z"/>
+          <circle cx="12" cy="12" r="2" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-display text-base sm:text-lg tracking-wide text-[#e8e0d0] font-semibold">
+            Gothic Prime Orchestrator
+          </h1>
+          <span class="hidden sm:inline-block text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-[#c9a25d]/15 text-[#c9a25d] border border-[#c9a25d]/30 font-mono-code">
+            Primes {2, 3, 5}
+          </span>
+        </div>
+        <p class="text-xs text-[#9e9689]">Hierarchical Typology, Carved Stone Relief &amp; Relational Subdivision Studio</p>
+      </div>
+    </div>
+
+    <!-- Preset Configurations & Vector Export -->
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 bg-[#111317] p-1 rounded-xl border border-[#282d37]">
+        <button onclick="applyPreset('boss8_cusp4_leaf3')" id="preset-boss8_cusp4_leaf3"
+          class="preset-btn text-xs px-2.5 py-1.5 rounded-lg border border-transparent text-[#9e9689] hover:text-[#e8e0d0] transition">
+          8-Boss / 4-Cusp / 3-Leaf
+        </button>
+        <button onclick="applyPreset('triadic_rose')" id="preset-triadic_rose"
+          class="preset-btn text-xs px-2.5 py-1.5 rounded-lg border border-transparent text-[#9e9689] hover:text-[#e8e0d0] transition">
+          Triadic Rose 3→6→3
+        </button>
+        <button onclick="applyPreset('pentagonal_vault')" id="preset-pentagonal_vault"
+          class="preset-btn text-xs px-2.5 py-1.5 rounded-lg border border-transparent text-[#9e9689] hover:text-[#e8e0d0] transition">
+          Pentagonal Vault 5→10→2
+        </button>
+        <button onclick="applyPreset('lancet_bay')" id="preset-lancet_bay"
+          class="preset-btn text-xs px-2.5 py-1.5 rounded-lg border border-transparent text-[#9e9689] hover:text-[#e8e0d0] transition">
+          Lancet Bay Condition
+        </button>
+      </div>
+
+      <button onclick="exportSVG()"
+        class="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-xl bg-[#c9a25d]/15 hover:bg-[#c9a25d]/25 text-[#e8e0d0] border border-[#c9a25d]/45 transition shadow-sm">
+        <svg class="w-3.5 h-3.5 text-[#c9a25d]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Export SVG</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Three-Column Architectural Workspace -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-0">
+
+    <!-- LEFT PANEL: Hierarchical Prime Seeds & Growth Mode -->
+    <aside class="lg:col-span-3 border-b lg:border-b-0 lg:border-r border-[#282d37] bg-[#15181e] p-4 flex flex-col gap-4 lg:max-h-[calc(100vh-61px)] lg:overflow-y-auto">
+
+      <!-- Growth Direction Toggle -->
+      <section class="rounded-2xl bg-[#111317] border border-[#282d37] p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#9e9689]">Subdivision Orientation</span>
+          <span id="growth-badge" class="text-[10px] font-mono-code text-[#c9a25d]">CENTRIFUGAL</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 bg-[#171a20] p-1 rounded-xl border border-[#282d37]">
+          <button id="btn-centre-out" onclick="setGrowthMode('centre-out')"
+            class="py-2 px-2 rounded-lg text-xs font-medium border transition prime-pill-active">
+            Centre → Out
+          </button>
+          <button id="btn-circumference-in" onclick="setGrowthMode('circumference-in')"
+            class="py-2 px-2 rounded-lg text-xs font-medium border border-transparent text-[#9e9689] hover:text-[#e8e0d0] transition">
+            Rim → Inward
+          </button>
+        </div>
+        <p id="growth-desc" class="mt-2 text-[11px] leading-relaxed text-[#9e9689]">
+          Radiates outward from the central flower boss through primary vault ribs to nested terminal foliations.
+        </p>
+      </section>
+
+      <!-- TIER 1: Central Boss / Core -->
+      <section class="rounded-2xl bg-[#111317] border border-[#282d37] p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <span class="text-[10px] font-mono-code uppercase text-[#c9a25d]">Tier 1 · Core</span>
+            <h2 class="text-xs font-semibold text-[#e8e0d0]">Central Flower Boss</h2>
+          </div>
+          <span id="t1-count-badge" class="font-mono-code text-xs px-2 py-0.5 rounded-md bg-[#c9a25d]/15 text-[#c9a25d] border border-[#c9a25d]/30">
+            2³ = 8 petals
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mt-2.5">
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-[#9e9689] mb-1">Prime Seed</label>
+            <div class="grid grid-cols-3 gap-1">
+              <button onclick="setTierPrime(1, 2)" id="t1-p-2" class="t1-p-btn py-1.5 rounded-lg text-xs font-mono-code border border-[#282d37] transition">2</button>
+              <button onclick="setTierPrime(1, 3)" id="t1-p-3" class="t1-p-btn py-1.5 rounded-lg text-xs font-mono-code border border-[#282d37] transition">3</button>
+              <button onclick="setTierPrime(1, 5)" id="t1-p-5" class="t1-p-btn py-1.5 rounded-lg text-xs font-mono-code border border-[#282d37] transition">5</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-[#9e9689] mb-1">Subdivision</label>
+            <div class="grid grid-cols-3 gap-1">
+              <button onclick="setTierMult(1, 1)" id="t1-m-1" class="t1-m-btn py-1.5 rounded-lg text-xs font-mono-code border border-[#282d37] transition">1×</button>
+              <button onclick="setTierMult(1, 2)" id="t1-m-2" class="t1-m-btn py-1.5 rounded-lg text-xs font-mono-code border border-[#282d37] transition">2×</button>
+              <button onclick="setTierMult(1, 4)" id="t1-m-4" class="t1-m-btn py-1.5 rounded-lg text-xs font-mono-code border border-[#282d37] transition">4×</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TIER 2: Primary Frame / Cusps & Vault Ribs -->
+      <section class="rounded-2xl bg-[#111317] border border-[#282d37] p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <span class="text-[10px] font-mono-code uppercase text-[#c9a25d]">Tier 2 · Primary Frame</span>
+            <h2 class="text-xs font-semibold text-[#e8e0d0]">Cusps &amp; Structural Ribs</h2>
+          </div>
+          <span id="t2-count-badge" class="font-mono-code text-xs px-2 py-0.5 rounded-md bg-[#c9a25d]/15 text-[#c9a25d] border border-[#c9a25d]/30">
+            2² = 4 cusps
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mt-2.5">
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-[#9e9689] mb-1">Prime Seed</label>
+            <div class="grid grid-cols-3 gap-1">
+              <button onclick="setTierPrime(2, 2)" id="t2-p-2" class="t2-p-btn py-1.5 rounded-lg text-xs font-mono-code border border-[#282d37] transition">2</button>
+              <button onclick="setTierPrime(2, 3)" id="t2-p-3" class="t2-p-btn py-1.5 rounded-lg text-xs font-mono-code border border-[#282d37] transition">3</button>
+              <button onclick="setTierPrime(2, 5)" id="t2-p-5" class="t2-p-btn py-1.5 rounded-lg text-xs font-mono-code border border-[#282d37] transition">5</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-[#9e9689] mb-1">Subdivision</label>
+            <div class="grid grid-cols-3 gap-1">
+              <button onclick="setTierMult(2, 1)" id="t2-m-1" class="t2-m-btn py-1.5 rounded-lg text-xs font-mono-code border border-[#282d37] transition">1×</button>
+              <button onclick="setTierMult(2, 2)" id="t2-m-2" class="t2-m-btn py-1.5 rounded-lg text-xs font-mono-code border border-[#282d37] transition">2×</button>
+              <button onclick="setTierMult(2, 3)" id="t2-m-3" class="t2-m-btn py-1.5 rounded-lg text-xs font-mono-code border border-[#282d37] transition">3×</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TIER 3: Terminal Foliation / Nested Sub-Cusps -->
+      <section class="rounded-2xl bg-[#111317] border border-[#282d37] p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <span class="text-[10px] font-mono-code uppercase text-[#6ea38d]">Tier 3 · Nested Node</span>
+            <h2 class="text-xs font-semibold text-[#e8e0d0]">Terminal Foliation Cluster</h2>
+          </div>
+          <span id="t3-count-badge" class="font-mono-code text-xs px-2 py-0.5 rounded-md bg-[#6ea38d]/15 text-[#6ea38d] border border-[#6ea38d]/30">
+            3 leaves / tip
+          </span>
+        </div>
+
+        <div class="mt-2.5">
+          <label class="block text-[10px] uppercase tracking-wider text-[#9e9689] mb-1">Local Terminal Prime Seed</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setTierPrime(3, 2)" id="t3-p-2" class="t3-p-btn py-1.5 rounded-lg text-xs font-mono-code border border-[#282d37] transition">2 (Bifoil)</button>
+            <button onclick="setTierPrime(3, 3)" id="t3-p-3" class="t3-p-btn py-1.5 rounded-lg text-xs font-mono-code border border-[#282d37] transition">3 (Trefoil)</button>
+            <button onclick="setTierPrime(3, 5)" id="t3-p-5" class="t3-p-btn py-1.5 rounded-lg text-xs font-mono-code border border-[#282d37] transition">5 (Cinquefoil)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TIER 4: Interstitial Tracery / LCM Lattice Bridge -->
+      <section class="rounded-2xl bg-[#111317] border border-[#282d37] p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <span class="text-[10px] font-mono-code uppercase text-[#5c7fa3]">Tier 4 · Lattice Bridge</span>
+            <h2 class="text-xs font-semibold text-[#e8e0d0]">Interstitial Secondary Web</h2>
+          </div>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="t4-enabled" checked onchange="updateStateFromUI()" class="accent-[#5c7fa3] w-3.5 h-3.5 rounded" />
+            <span class="text-[11px] text-[#9e9689]">Active</span>
+          </label>
+        </div>
+
+        <div class="mt-2">
+          <label class="block text-[10px] uppercase tracking-wider text-[#9e9689] mb-1">Web Mode / Bridge Seed</label>
+          <div class="grid grid-cols-4 gap-1">
+            <button onclick="setTier4Mode('lcm')" id="t4-m-lcm" class="t4-btn py-1.5 rounded-lg text-[11px] font-mono-code border border-[#282d37] transition">LCM</button>
+            <button onclick="setTier4Mode('2')" id="t4-m-2" class="t4-btn py-1.5 rounded-lg text-[11px] font-mono-code border border-[#282d37] transition">p=2</button>
+            <button onclick="setTier4Mode('3')" id="t4-m-3" class="t4-btn py-1.5 rounded-lg text-[11px] font-mono-code border border-[#282d37] transition">p=3</button>
+            <button onclick="setTier4Mode('5')" id="t4-m-5" class="t4-btn py-1.5 rounded-lg text-[11px] font-mono-code border border-[#282d37] transition">p=5</button>
+          </div>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- CENTER CANVAS: High-DPI Architectural Drafting Sheet -->
+    <section class="lg:col-span-6 relative flex flex-col bg-[#111317] min-h-[460px] lg:min-h-[calc(100vh-61px)]">
+
+      <!-- Overlay Toggles Bar -->
+      <div class="px-4 py-2.5 border-b border-[#282d37]/80 bg-[#13161c]/90 flex flex-wrap items-center justify-between gap-2 z-10">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="toggle-guides" onclick="toggleOverlay('guides')"
+            class="text-[11px] px-2.5 py-1 rounded-lg border transition cobalt-pill-active">
+            Compass &amp; Prime Guides
+          </button>
+          <button id="toggle-nodes" onclick="toggleOverlay('nodes')"
+            class="text-[11px] px-2.5 py-1 rounded-lg border transition sage-pill-active">
+            Prime Hierarchy Nodes
+          </button>
+          <button id="toggle-hud" onclick="toggleOverlay('hud')"
+            class="text-[11px] px-2.5 py-1 rounded-lg border transition prime-pill-active">
+            Relational HUD
+          </button>
+          <button id="toggle-masonry" onclick="toggleOverlay('masonry')"
+            class="text-[11px] px-2.5 py-1 rounded-lg border transition prime-pill-active">
+            Carved Stone Relief
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-[11px] text-[#9e9689] font-mono-code">
+          <span id="canvas-dim-label">1:1 Bay</span>
+          <span>·</span>
+          <button onclick="resetView()" class="hover:text-[#c9a25d] transition underline decoration-dotted">Recentre</button>
+        </div>
+      </div>
+
+      <!-- Canvas Container -->
+      <div id="canvas-wrapper" class="relative flex-1 w-full h-full overflow-hidden">
+        <canvas id="orchestrator-canvas" class="block w-full h-full"></canvas>
+
+        <!-- Subtle In-Canvas Relational Ratio & Eigen-Spectrum HUD -->
+        <div id="canvas-hud" class="pointer-events-none absolute bottom-3 left-3 right-3 sm:right-auto sm:max-w-md rounded-xl bg-[#14171d]/88 backdrop-blur-md border border-[#282d37] px-3.5 py-2.5 shadow-xl">
+          <div class="flex items-center justify-between gap-4 mb-1">
+            <span class="text-[10px] uppercase tracking-widest text-[#c9a25d] font-mono-code">Genealogical Formula</span>
+            <span id="hud-symmetry-tag" class="text-[10px] font-mono-code text-[#6ea38d]">Group C₄ ⋉ C₃ · Aligned</span>
+          </div>
+          <div id="hud-formula-text" class="font-mono-code text-xs text-[#e8e0d0] leading-snug">
+            Boss: 2³ (8) → Frame: 2² (4) → Terminal: 3¹ (3) · 12 Tips (4×3)
+          </div>
+          <div id="hud-ratio-text" class="font-mono-code text-[11px] text-[#9e9689] mt-1">
+            Subdivision Cascade: 1 : 1/8 : 1/4 : 1/12
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Continuous Typology Variables & Eigen-Spectrum Telemetry -->
+    <aside class="lg:col-span-3 border-t lg:border-t-0 lg:border-l border-[#282d37] bg-[#15181e] p-4 flex flex-col gap-4 lg:max-h-[calc(100vh-61px)] lg:overflow-y-auto">
+
+      <!-- Continuous Typology & Condition Sliders -->
+      <section class="rounded-2xl bg-[#111317] border border-[#282d37] p-3.5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#9e9689]">Typology &amp; Conditions</span>
+          <button onclick="resetSliders()" class="text-[11px] text-[#c9a25d] hover:underline">Reset</button>
+        </div>
+
+        <!-- 1. Bay Aspect Proportion -->
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-[#e8e0d0]">Bay Aspect Proportion</span>
+            <span id="val-aspect" class="font-mono-code text-[#c9a25d]">1.00</span>
+          </div>
+          <input type="range" id="slider-aspect" min="0.60" max="1.65" step="0.01" value="1.00" oninput="updateStateFromUI()" />
+          <div class="flex justify-between text-[10px] text-[#9e9689] mt-0.5">
+            <span>Tall Lancet (0.60)</span>
+            <span>Wide Bay (1.65)</span>
+          </div>
+        </div>
+
+        <!-- 2. Scale Ratio Cascade -->
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-[#e8e0d0]">Scale Ratio Cascade</span>
+            <span id="val-scaleCascade" class="font-mono-code text-[#c9a25d]">0.54</span>
+          </div>
+          <input type="range" id="slider-scaleCascade" min="0.25" max="0.82" step="0.01" value="0.54" oninput="updateStateFromUI()" />
+          <div class="flex justify-between text-[10px] text-[#9e9689] mt-0.5">
+            <span>Compact Core</span>
+            <span>Expansive Boss</span>
+          </div>
+        </div>
+
+        <!-- 3. Cusp Depth & Pointedness -->
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-[#e8e0d0]">Cusp Depth &amp; Pointedness</span>
+            <span id="val-cuspDepth" class="font-mono-code text-[#c9a25d]">0.58</span>
+          </div>
+          <input type="range" id="slider-cuspDepth" min="0.10" max="1.00" step="0.01" value="0.58" oninput="updateStateFromUI()" />
+          <div class="flex justify-between text-[10px] text-[#9e9689] mt-0.5">
+            <span>Soft Foil</span>
+            <span>Acute Lancet</span>
+          </div>
+        </div>
+
+        <!-- 4. Rib Flare & Ogee Curvature -->
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-[#e8e0d0]">Rib Flare &amp; Ogee Curvature</span>
+            <span id="val-ribFlare" class="font-mono-code text-[#c9a25d]">0.36</span>
+          </div>
+          <input type="range" id="slider-ribFlare" min="-0.45" max="0.85" step="0.01" value="0.36" oninput="updateStateFromUI()" />
+          <div class="flex justify-between text-[10px] text-[#9e9689] mt-0.5">
+            <span>Pinched Inward</span>
+            <span>Sweeping Ogee</span>
+          </div>
+        </div>
+
+        <!-- 5. Terminal Splay & Leaf Opening -->
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-[#e8e0d0]">Terminal Splay &amp; Leaf Opening</span>
+            <span id="val-leafSplay" class="font-mono-code text-[#6ea38d]">0.62</span>
+          </div>
+          <input type="range" id="slider-leafSplay" min="0.15" max="1.00" step="0.01" value="0.62" oninput="updateStateFromUI()" />
+          <div class="flex justify-between text-[10px] text-[#9e9689] mt-0.5">
+            <span>Furled Bud</span>
+            <span>Open Foliation</span>
+          </div>
+        </div>
+
+        <!-- 6. Environmental / Daylight Condition Bias -->
+        <div class="pt-2 border-t border-[#282d37]">
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-[#e8e0d0]">Daylight / Load Condition Bias</span>
+            <span id="val-daylightBias" class="font-mono-code text-[#5c7fa3]">0.22</span>
+          </div>
+          <input type="range" id="slider-daylightBias" min="0.00" max="1.00" step="0.01" value="0.22" oninput="updateStateFromUI()" />
+          <div class="flex justify-between text-[10px] text-[#9e9689] mt-0.5">
+            <span>Uniform Isotropic</span>
+            <span>Directional Field</span>
+          </div>
+        </div>
+
+        <!-- 7. Mason's Relief Offset & Chisel Depth -->
+        <div class="pt-2 border-t border-[#282d37]">
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-[#e8e0d0]">Stone Molding Offset &amp; Relief</span>
+            <span id="val-masonryRelief" class="font-mono-code text-[#c9a25d]">0.68</span>
+          </div>
+          <input type="range" id="slider-masonryRelief" min="0.00" max="1.00" step="0.01" value="0.68" oninput="updateStateFromUI()" />
+          <div class="flex justify-between text-[10px] text-[#9e9689] mt-0.5">
+            <span>Pure Wireframe</span>
+            <span>Deep Carved Ashlar</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Relational Eigen-Mode Signature & Subdivision Telemetry -->
+      <section class="rounded-2xl bg-[#111317] border border-[#282d37] p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#9e9689]">Relational Eigen-Spectrum</span>
+          <span id="lcm-readout" class="font-mono-code text-[11px] text-[#5c7fa3]">LCM Bridge: 8</span>
+        </div>
+
+        <p class="text-[11px] text-[#9e9689] leading-relaxed">
+          Normalized modal balance across prime generators <span class="font-mono-code text-[#e8e0d0]">{2, 3, 5}</span> and hierarchical cascade ratios.
+        </p>
+
+        <!-- Eigen-Mode Bars -->
+        <div id="eigen-bars-container" class="flex flex-col gap-2 mt-1">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Structural Genealogy Summary Table -->
+        <div class="mt-1 pt-2.5 border-t border-[#282d37] grid grid-cols-2 gap-2 text-[11px] font-mono-code">
+          <div class="bg-[#171a20] rounded-lg p-2 border border-[#282d37]">
+            <div class="text-[10px] text-[#9e9689]">Grouped Tips</div>
+            <div id="stat-grouped-tips" class="text-[#e8e0d0] font-medium mt-0.5">4 × 3 = 12</div>
+          </div>
+          <div class="bg-[#171a20] rounded-lg p-2 border border-[#282d37]">
+            <div class="text-[10px] text-[#9e9689]">Prime Lineage</div>
+            <div id="stat-lineage" class="text-[#c9a25d] font-medium mt-0.5">{2, 3} Lattice</div>
+          </div>
+        </div>
+      </section>
+
+    </aside>
+  </main>
+
+  <!-- Toast Notification Banner (Non-blocking feedback for SVG export / presets) -->
+  <div id="toast-banner" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 rounded-xl bg-[#1b2029] border border-[#c9a25d]/50 px-4 py-2.5 text-xs text-[#e8e0d0] shadow-2xl flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-[#c9a25d]"></span>
+    <span id="toast-message">Vector SVG exported.</span>
+  </div>
+
+  <script>
+    /**
+     * Gothic Prime Orchestrator — Hierarchical Typology & Subdivision Studio
+     * Standalone geometry engine, carved limestone relief renderer, spectral analyzer,
+     * and SVG vector exporter.
+     */
+
+    // =========================================================================
+    // 1. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      growthMode: 'centre-out', // 'centre-out' | 'circumference-in'
+      tier1: { prime: 2, mult: 4 }, // 2 * 4 = 8 petals (2^3)
+      tier2: { prime: 2, mult: 2 }, // 2 * 2 = 4 cusps  (2^2)
+      tier3: { prime: 3 },          // 3 leaves per cusp tip
+      tier4: { enabled: true, mode: 'lcm' }, // 'lcm' | '2' | '3' | '5'
+      params: {
+        aspect: 1.00,
+        scaleCascade: 0.54,
+        cuspDepth: 0.58,
+        ribFlare: 0.36,
+        leafSplay: 0.62,
+        daylightBias: 0.22,
+        masonryRelief: 0.68
+      },
+      overlays: {
+        guides: true,
+        nodes: true,
+        hud: true,
+        masonry: true
+      },
+      view: {
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        lightAngle: -Math.PI / 4 // Upper-left directional daylight source
+      }
+    };
+
+    // Canvas & interaction variables
+    const canvas = document.getElementById('orchestrator-canvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvas-wrapper');
+
+    let isDragging = false;
+    let dragStart = { x: 0, y: 0 };
+
+    // =========================================================================
+    // 2. MATHEMATICAL HELPERS & PRIME GENEALOGY
+    // =========================================================================
+    function gcd(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    function lcm(a, b) {
+      return Math.abs(Math.round((a * b) / gcd(a, b)));
+    }
+
+    /**
+     * Checks whether Tier 1 (n1) and Tier 2 (n2) share a valid Gothic prime
+     * structural lineage (either same prime generator p^a -> p^b, or one divides
+     * the other via {2, 3, 5} subdivision, avoiding clashing 3-on-4 symmetries).
+     */
+    function isPrimeGenealogyAligned(n1, n2) {
+      return (n1 % n2 === 0) || (n2 % n1 === 0);
+    }
+
+    function factorString(prime, mult) {
+      if (mult === 1) return `${prime}¹`;
+      if (prime === 2 && mult === 2) return `2²`;
+      if (prime === 2 && mult === 4) return `2³`;
+      if (prime === 3 && mult === 3) return `3²`;
+      return `${prime}×${mult}`;
+    }
+
+    function getCounts() {
+      const n1 = state.tier1.prime * state.tier1.mult; // Central Boss petals
+      const n2 = state.tier2.prime * state.tier2.mult; // Primary Frame cusps
+      const n3 = state.tier3.prime;                    // Leaves per terminal
+      const totalTerminalTips = n2 * n3;
+      const bridgeOrder = state.tier4.mode === 'lcm'
+        ? Math.min(60, lcm(n1, n2))
+        : parseInt(state.tier4.mode, 10) * n2;
+
+      return { n1, n2, n3, totalTerminalTips, bridgeOrder };
+    }
+
+    /**
+     * Maps local condition (daylight angle & directional field) into a smooth
+     * scale/opening modulation factor so adjacent elements adapt organically
+     * without breaking rotational genealogy.
+     */
+    function conditionModulation(theta, radialNorm = 1.0) {
+      const bias = state.params.daylightBias;
+      if (bias <= 0.001) return 1.0;
+      const alignment = Math.cos(theta - state.view.lightAngle);
+      return 1.0 + bias * 0.24 * alignment * (0.45 + 0.55 * radialNorm);
+    }
+
+    /**
+     * Applies bay aspect proportion (tall lancet vs. wide bay) cleanly to any
+     * local drafting coordinate (x, y).
+     */
+    function applyBayAspect(x, y) {
+      const asp = state.params.aspect;
+      const scaleX = Math.sqrt(asp);
+      const scaleY = 1 / Math.sqrt(asp);
+      return { x: x * scaleX, y: y * scaleY };
+    }
+
+    // =========================================================================
+    // 3. GEOMETRY GENERATOR (SHARED BETWEEN CANVAS RENDERER & SVG EXPORTER)
+    // =========================================================================
+    function buildOrchestratorGeometry(baseRadius) {
+      const { n1, n2, n3 } = getCounts();
+      const { scaleCascade, cuspDepth, ribFlare, leafSplay } = state.params;
+      const isCentripetal = state.growthMode === 'circumference-in';
+      const bridgeOrder = state.tier4.mode === 'lcm'
+        ? Math.min(60, lcm(n1, n2))
+        : parseInt(state.tier4.mode, 10) * n2;
+
+      // Radii hierarchy depending on Centre-Out vs Circumference-In orientation
+      const outerBoundaryR = baseRadius * 0.92;
+      const bossR = isCentripetal
+        ? baseRadius * (0.16 + scaleCascade * 0.22)
+        : baseRadius * (0.20 + scaleCascade * 0.30);
+
+      const primaryTipR = isCentripetal
+        ? baseRadius * (0.50 + (1 - scaleCascade) * 0.24)
+        : baseRadius * (0.56 + scaleCascade * 0.20);
+
+      const leafRadius = baseRadius * (0.11 + leafSplay * 0.12) * (1.05 - 0.18 * Math.min(n2, 10) / 10);
+
+      const geom = {
+        outerBoundaryR,
+        bossR,
+        primaryTipR,
+        guideCircles: [],
+        interstitialWeb: [],
+        primaryRibs: [],
+        primaryCusps: [],
+        terminalClusters: [],
+        bossPetals: [],
+        hierarchyNodes: []
+      };
+
+      // Construction guide circles
+      geom.guideCircles.push(
+        { r: outerBoundaryR, label: 'Bay Boundary (1)' },
+        { r: primaryTipR, label: `Primary Frame (1/${n2})` },
+        { r: bossR, label: `Core Boss (1/${n1})` }
+      );
+
+      // -----------------------------------------------------------------------
+      // A. TIER 4: Interstitial Secondary Web / LCM Lattice Bridge
+      // -----------------------------------------------------------------------
+      if (state.tier4.enabled) {
+        const webSteps = bridgeOrder;
+        const innerWebR = bossR * 1.08;
+        const outerWebR = outerBoundaryR * 0.96;
+
+        for (let i = 0; i < webSteps; i++) {
+          const a0 = (i / webSteps) * Math.PI * 2 - Math.PI / 2;
+          const a1 = ((i + 1) / webSteps) * Math.PI * 2 - Math.PI / 2;
+          const aMid = (a0 + a1) * 0.5;
+
+          const mod0 = conditionModulation(a0, 0.85);
+          const modMid = conditionModulation(aMid, 0.95);
+
+          const pStart = applyBayAspect(
+            Math.cos(a0) * innerWebR * mod0,
+            Math.sin(a0) * innerWebR * mod0
+          );
+          const pEnd = applyBayAspect(
+            Math.cos(a1) * innerWebR * conditionModulation(a1, 0.85),
+            Math.sin(a1) * innerWebR * conditionModulation(a1, 0.85)
+          );
+          const pApex = applyBayAspect(
+            Math.cos(aMid) * outerWebR * modMid,
+            Math.sin(aMid) * outerWebR * modMid
+          );
+
+          const ctrlR = (innerWebR + outerWebR) * (0.52 + cuspDepth * 0.18);
+          const c1 = applyBayAspect(
+            Math.cos(a0 + (aMid - a0) * 0.35) * ctrlR,
+            Math.sin(a0 + (aMid - a0) * 0.35) * ctrlR
+          );
+          const c2 = applyBayAspect(
+            Math.cos(a1 - (a1 - aMid) * 0.35) * ctrlR,
+            Math.sin(a1 - (a1 - aMid) * 0.35) * ctrlR
+          );
+
+          geom.interstitialWeb.push({
+            pStart, c1, pApex, c2, pEnd,
+            isPrimeAligned: (i % Math.max(1, Math.round(webSteps / n2)) === 0)
+          });
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // B. TIER 2: Primary Frame (Cusps & Structural Ribs) + TIER 3 Terminals
+      // -----------------------------------------------------------------------
+      const sectorAngle = (Math.PI * 2) / n2;
+
+      for (let i = 0; i < n2; i++) {
+        const theta = i * sectorAngle - Math.PI / 2;
+        const thetaNext = (i + 1) * sectorAngle - Math.PI / 2;
+        const thetaMid = (theta + thetaNext) * 0.5;
+
+        const modTip = conditionModulation(theta, 1.0);
+        const modMid = conditionModulation(thetaMid, 0.8);
+
+        const rStart = bossR * 0.72;
+        const rTip = primaryTipR * modTip;
+
+        // Primary structural rib from central boss to cusp tip (with ogee flare)
+        const ribStart = applyBayAspect(Math.cos(theta) * rStart, Math.sin(theta) * rStart);
+        const ribTip = applyBayAspect(Math.cos(theta) * rTip, Math.sin(theta) * rTip);
+
+        const flareOffset = sectorAngle * 0.34 * ribFlare;
+        const rCtrl1 = rStart + (rTip - rStart) * 0.36;
+        const rCtrl2 = rStart + (rTip - rStart) * 0.72;
+
+        const ribCtrl1 = applyBayAspect(
+          Math.cos(theta + flareOffset) * rCtrl1,
+          Math.sin(theta + flareOffset) * rCtrl1
+        );
+        const ribCtrl2 = applyBayAspect(
+          Math.cos(theta - flareOffset * 0.85) * rCtrl2,
+          Math.sin(theta - flareOffset * 0.85) * rCtrl2
+        );
+
+        const ribCtrl1Mirror = applyBayAspect(
+          Math.cos(theta - flareOffset) * rCtrl1,
+          Math.sin(theta - flareOffset) * rCtrl1
+        );
+        const ribCtrl2Mirror = applyBayAspect(
+          Math.cos(theta + flareOffset * 0.85) * rCtrl2,
+          Math.sin(theta + flareOffset * 0.85) * rCtrl2
+        );
+
+        geom.primaryRibs.push({
+          start: ribStart,
+          tip: ribTip,
+          ctrl1: ribCtrl1,
+          ctrl2: ribCtrl2,
+          ctrl1Mirror: ribCtrl1Mirror,
+          ctrl2Mirror: ribCtrl2Mirror,
+          theta
+        });
+
+        // Cusp / Lancet Arch spanning between adjacent Tier 2 ribs
+        const archBaseR = isCentripetal ? outerBoundaryR * 0.94 : rTip * 0.94;
+        const archApexR = isCentripetal
+          ? primaryTipR * (0.72 - cuspDepth * 0.22) * modMid
+          : outerBoundaryR * (0.86 + cuspDepth * 0.12) * modMid;
+
+        const pA = applyBayAspect(Math.cos(theta) * archBaseR, Math.sin(theta) * archBaseR);
+        const pB = applyBayAspect(Math.cos(thetaNext) * archBaseR, Math.sin(thetaNext) * archBaseR);
+        const pCrown = applyBayAspect(Math.cos(thetaMid) * archApexR, Math.sin(thetaMid) * archApexR);
+
+        const shoulderR = (archBaseR + archApexR) * 0.52;
+        const shoulderSpread = sectorAngle * (0.28 + cuspDepth * 0.16);
+        const cLeft = applyBayAspect(
+          Math.cos(thetaMid - shoulderSpread) * shoulderR,
+          Math.sin(thetaMid - shoulderSpread) * shoulderR
+        );
+        const cRight = applyBayAspect(
+          Math.cos(thetaMid + shoulderSpread) * shoulderR,
+          Math.sin(thetaMid + shoulderSpread) * shoulderR
+        );
+
+        geom.primaryCusps.push({ pA, cLeft, pCrown, cRight, pB });
+
+        geom.hierarchyNodes.push({
+          tier: 2,
+          x: ribTip.x,
+          y: ribTip.y,
+          label: `T2·${i + 1}`
+        });
+
+        // ---------------------------------------------------------------------
+        // C. TIER 3: Nested Terminal Foliation Cluster at each Tier 2 Cusp Tip
+        // ---------------------------------------------------------------------
+        const localLeafLen = leafRadius * modTip;
+        const splayArc = Math.PI * (0.55 + leafSplay * 0.65);
+        const leaves = [];
+
+        for (let k = 0; k < n3; k++) {
+          const tNorm = n3 === 1 ? 0 : (k / (n3 - 1)) - 0.5;
+          const leafAngle = theta + tNorm * splayArc;
+          const isCentralLeaf = Math.abs(tNorm) < 0.01;
+          const lenScale = isCentralLeaf ? 1.16 : 0.94;
+          const L = localLeafLen * lenScale;
+
+          const baseX = Math.cos(theta) * rTip;
+          const baseY = Math.sin(theta) * rTip;
+
+          const tipX = baseX + Math.cos(leafAngle) * L;
+          const tipY = baseY + Math.sin(leafAngle) * L;
+
+          const lobeWidth = L * (0.32 + cuspDepth * 0.18);
+          const perpAngle = leafAngle + Math.PI / 2;
+
+          const leftCtrlX = baseX + Math.cos(leafAngle) * (L * 0.52) + Math.cos(perpAngle) * lobeWidth;
+          const leftCtrlY = baseY + Math.sin(leafAngle) * (L * 0.52) + Math.sin(perpAngle) * lobeWidth;
+
+          const rightCtrlX = baseX + Math.cos(leafAngle) * (L * 0.52) - Math.cos(perpAngle) * lobeWidth;
+          const rightCtrlY = baseY + Math.sin(leafAngle) * (L * 0.52) - Math.sin(perpAngle) * lobeWidth;
+
+          const basePt = applyBayAspect(baseX, baseY);
+          const tipPt = applyBayAspect(tipX, tipY);
+          const leftCtrlPt = applyBayAspect(leftCtrlX, leftCtrlY);
+          const rightCtrlPt = applyBayAspect(rightCtrlX, rightCtrlY);
+
+          leaves.push({
+            base: basePt,
+            tip: tipPt,
+            leftCtrl: leftCtrlPt,
+            rightCtrl: rightCtrlPt,
+            leafAngle
+          });
+
+          geom.hierarchyNodes.push({
+            tier: 3,
+            x: tipPt.x,
+            y: tipPt.y
+          });
+        }
+
+        geom.terminalClusters.push({
+          anchor: ribTip,
+          theta,
+          leaves
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // D. TIER 1: Central Flower Boss Petals
+      // -----------------------------------------------------------------------
+      const bossSector = (Math.PI * 2) / n1;
+      for (let j = 0; j < n1; j++) {
+        const phi = j * bossSector - Math.PI / 2 + (bossSector * 0.5);
+        const modBoss = conditionModulation(phi, 0.45);
+        const pLen = bossR * modBoss;
+        const pWidth = pLen * Math.min(0.62, (Math.PI / n1) * (1.15 + cuspDepth * 0.45));
+
+        const perp = phi + Math.PI / 2;
+        const origin = applyBayAspect(0, 0);
+        const apex = applyBayAspect(Math.cos(phi) * pLen, Math.sin(phi) * pLen);
+
+        const c1 = applyBayAspect(
+          Math.cos(phi) * (pLen * 0.56) + Math.cos(perp) * pWidth,
+          Math.sin(phi) * (pLen * 0.56) + Math.sin(perp) * pWidth
+        );
+        const c2 = applyBayAspect(
+          Math.cos(phi) * (pLen * 0.56) - Math.cos(perp) * pWidth,
+          Math.sin(phi) * (pLen * 0.56) - Math.sin(perp) * pWidth
+        );
+
+        geom.bossPetals.push({ origin, apex, c1, c2, phi });
+      }
+
+      return geom;
+    }
+
+    // =========================================================================
+    // 4. HIGH-DPI CANVAS & CARVED STONE MASONRY RELIEF RENDERER
+    // =========================================================================
+    /**
+     * Renders offset limestone moldings, chiselled recessed pockets, and
+     * directional upper-left arris highlights around the generated prime lines,
+     * making the geometry read like dressed stone carved out by a mason.
+     */
+    function drawStoneMasonryRelief(geom, baseRadius) {
+      const relief = state.params.masonryRelief;
+      if (relief <= 0.01) return;
+
+      const asp = state.params.aspect;
+      const scaleX = Math.sqrt(asp);
+      const scaleY = 1 / Math.sqrt(asp);
+      const wScale = (0.55 + relief * 0.85) * state.view.zoom;
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Helper to trace all stone rib paths for multi-pass bevel & shadow carving
+      function traceAllStonePaths() {
+        // Outer dressed stone ring
+        ctx.beginPath();
+        ctx.ellipse(0, 0, geom.outerBoundaryR * 0.96 * scaleX, geom.outerBoundaryR * 0.96 * scaleY, 0, 0, Math.PI * 2);
+
+        // Tier 4 interstitial tracery bars
+        if (state.tier4.enabled) {
+          geom.interstitialWeb.forEach((seg) => {
+            ctx.moveTo(seg.pStart.x, seg.pStart.y);
+            ctx.quadraticCurveTo(seg.c1.x, seg.c1.y, seg.pApex.x, seg.pApex.y);
+            ctx.quadraticCurveTo(seg.c2.x, seg.c2.y, seg.pEnd.x, seg.pEnd.y);
+          });
+        }
+
+        // Tier 2 primary cusps
+        geom.primaryCusps.forEach((cusp) => {
+          ctx.moveTo(cusp.pA.x, cusp.pA.y);
+          ctx.quadraticCurveTo(cusp.cLeft.x, cusp.cLeft.y, cusp.pCrown.x, cusp.pCrown.y);
+          ctx.quadraticCurveTo(cusp.cRight.x, cusp.cRight.y, cusp.pB.x, cusp.pB.y);
+        });
+
+        // Tier 2 primary ribs
+        geom.primaryRibs.forEach((rib) => {
+          ctx.moveTo(rib.start.x, rib.start.y);
+          ctx.bezierCurveTo(rib.ctrl1.x, rib.ctrl1.y, rib.ctrl2.x, rib.ctrl2.y, rib.tip.x, rib.tip.y);
+          ctx.bezierCurveTo(rib.ctrl2Mirror.x, rib.ctrl2Mirror.y, rib.ctrl1Mirror.x, rib.ctrl1Mirror.y, rib.start.x, rib.start.y);
+        });
+
+        // Tier 3 terminal foliation clusters
+        geom.terminalClusters.forEach((cluster) => {
+          cluster.leaves.forEach((leaf) => {
+            ctx.moveTo(leaf.base.x, leaf.base.y);
+            ctx.quadraticCurveTo(leaf.leftCtrl.x, leaf.leftCtrl.y, leaf.tip.x, leaf.tip.y);
+            ctx.quadraticCurveTo(leaf.rightCtrl.x, leaf.rightCtrl.y, leaf.base.x, leaf.base.y);
+          });
+        });
+
+        // Tier 1 central flower boss petals
+        geom.bossPetals.forEach((petal) => {
+          ctx.moveTo(petal.origin.x, petal.origin.y);
+          ctx.quadraticCurveTo(petal.c1.x, petal.c1.y, petal.apex.x, petal.apex.y);
+          ctx.quadraticCurveTo(petal.c2.x, petal.c2.y, petal.origin.x, petal.origin.y);
+        });
+      }
+
+      // 1. Recessed Chiselled Stone Bed (carved-out spandrel background)
+      ctx.beginPath();
+      ctx.ellipse(0, 0, geom.outerBoundaryR * 0.99 * scaleX, geom.outerBoundaryR * 0.99 * scaleY, 0, 0, Math.PI * 2);
+      const bedGrad = ctx.createRadialGradient(-baseRadius * 0.25, -baseRadius * 0.25, 10, 0, 0, geom.outerBoundaryR * 1.05);
+      bedGrad.addColorStop(0, `rgba(62, 58, 51, ${0.42 * relief})`);
+      bedGrad.addColorStop(0.65, `rgba(38, 36, 33, ${0.52 * relief})`);
+      bedGrad.addColorStop(1, `rgba(22, 21, 20, ${0.65 * relief})`);
+      ctx.fillStyle = bedGrad;
+      ctx.fill();
+
+      // Subtle concentric mason's chisel tooling rings inside the carved recess
+      for (let rFrac = 0.22; rFrac <= 0.92; rFrac += 0.14) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, geom.outerBoundaryR * rFrac * scaleX, geom.outerBoundaryR * rFrac * scaleY, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(20, 19, 18, ${0.26 * relief})`;
+        ctx.lineWidth = 1.0;
+        ctx.stroke();
+      }
+
+      // 2. Deep Cast Drop Shadow into the Carved Recesses (lower-right offset)
+      ctx.save();
+      ctx.translate(3.4 * wScale, 4.2 * wScale);
+      traceAllStonePaths();
+      ctx.strokeStyle = `rgba(8, 8, 10, ${0.72 * relief})`;
+      ctx.lineWidth = 17.5 * wScale;
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Wide Offset Limestone Outer Chamfer (distance from scribed centerline)
+      traceAllStonePaths();
+      ctx.strokeStyle = `rgba(116, 109, 98, ${0.88 * relief})`;
+      ctx.lineWidth = 16.0 * wScale;
+      ctx.stroke();
+
+      // 4. Sunlit Upper-Left Arris Highlight Bevel
+      ctx.save();
+      ctx.translate(-1.3 * wScale, -1.6 * wScale);
+      traceAllStonePaths();
+      ctx.strokeStyle = `rgba(222, 213, 196, ${0.58 * relief})`;
+      ctx.lineWidth = 11.5 * wScale;
+      ctx.stroke();
+      ctx.restore();
+
+      // 5. Dressed Limestone Core Molding Body
+      traceAllStonePaths();
+      ctx.strokeStyle = `rgba(154, 146, 132, ${0.92 * relief})`;
+      ctx.lineWidth = 9.5 * wScale;
+      ctx.stroke();
+
+      // 6. Central Scribed Groove / Quirks along the Stone Crown
+      traceAllStonePaths();
+      ctx.strokeStyle = `rgba(42, 39, 36, ${0.65 * relief})`;
+      ctx.lineWidth = 3.2 * wScale;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function renderCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvasWrapper.getBoundingClientRect();
+      const width = Math.max(300, rect.width);
+      const height = Math.max(300, rect.height);
+
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // Background slate & subtle radial architectural vignette
+      ctx.fillStyle = '#111317';
+      ctx.fillRect(0, 0, width, height);
+
+      const bgGrad = ctx.createRadialGradient(
+        width * 0.5, height * 0.48, 20,
+        width * 0.5, height * 0.5, Math.max(width, height) * 0.65
+      );
+      bgGrad.addColorStop(0, '#181c24');
+      bgGrad.addColorStop(0.65, '#12151a');
+      bgGrad.addColorStop(1, '#0d0f12');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle drafting grid
+      drawDraftingGrid(width, height);
+
+      // Center & Zoom transform
+      const cx = width * 0.5 + state.view.panX;
+      const cy = height * 0.47 + state.view.panY;
+      const baseRadius = Math.min(width, height) * 0.41 * state.view.zoom;
+
+      ctx.translate(cx, cy);
+
+      const geom = buildOrchestratorGeometry(baseRadius);
+
+      // 0. Carved Stone Masonry Relief Layer (offset moldings & recessed pockets)
+      if (state.overlays.masonry) {
+        drawStoneMasonryRelief(geom, baseRadius);
+      }
+
+      // 1. Compass & Prime Construction Guides
+      if (state.overlays.guides) {
+        drawConstructionGuides(geom, baseRadius);
+      }
+
+      // 2. Tier 4: Interstitial Secondary Web
+      if (state.tier4.enabled && geom.interstitialWeb.length > 0) {
+        geom.interstitialWeb.forEach((seg) => {
+          ctx.beginPath();
+          ctx.moveTo(seg.pStart.x, seg.pStart.y);
+          ctx.quadraticCurveTo(seg.c1.x, seg.c1.y, seg.pApex.x, seg.pApex.y);
+          ctx.quadraticCurveTo(seg.c2.x, seg.c2.y, seg.pEnd.x, seg.pEnd.y);
+          ctx.strokeStyle = seg.isPrimeAligned
+            ? 'rgba(92, 127, 163, 0.52)'
+            : 'rgba(92, 127, 163, 0.22)';
+          ctx.lineWidth = seg.isPrimeAligned ? 1.25 : 0.85;
+          ctx.stroke();
+        });
+      }
+
+      // 3. Tier 2: Primary Frame Cusps & Lancet Arches
+      geom.primaryCusps.forEach((cusp) => {
+        ctx.beginPath();
+        ctx.moveTo(cusp.pA.x, cusp.pA.y);
+        ctx.quadraticCurveTo(cusp.cLeft.x, cusp.cLeft.y, cusp.pCrown.x, cusp.pCrown.y);
+        ctx.quadraticCurveTo(cusp.cRight.x, cusp.cRight.y, cusp.pB.x, cusp.pB.y);
+        ctx.strokeStyle = 'rgba(232, 224, 208, 0.65)';
+        ctx.lineWidth = 1.65;
+        ctx.stroke();
+      });
+
+      // 4. Tier 2: Primary Vault Ribs (Ogee Twin Moldings + Spine)
+      geom.primaryRibs.forEach((rib) => {
+        ctx.beginPath();
+        ctx.moveTo(rib.start.x, rib.start.y);
+        ctx.bezierCurveTo(rib.ctrl1.x, rib.ctrl1.y, rib.ctrl2.x, rib.ctrl2.y, rib.tip.x, rib.tip.y);
+        ctx.bezierCurveTo(rib.ctrl2Mirror.x, rib.ctrl2Mirror.y, rib.ctrl1Mirror.x, rib.ctrl1Mirror.y, rib.start.x, rib.start.y);
+        ctx.fillStyle = 'rgba(201, 162, 93, 0.08)';
+        ctx.fill();
+        ctx.strokeStyle = '#c9a25d';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Central spine rib
+        ctx.beginPath();
+        ctx.moveTo(rib.start.x, rib.start.y);
+        ctx.lineTo(rib.tip.x, rib.tip.y);
+        ctx.strokeStyle = 'rgba(232, 224, 208, 0.45)';
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+      });
+
+      // 5. Tier 3: Nested Terminal Foliation Clusters (Oxidized Copper/Sage)
+      geom.terminalClusters.forEach((cluster) => {
+        cluster.leaves.forEach((leaf) => {
+          ctx.beginPath();
+          ctx.moveTo(leaf.base.x, leaf.base.y);
+          ctx.quadraticCurveTo(leaf.leftCtrl.x, leaf.leftCtrl.y, leaf.tip.x, leaf.tip.y);
+          ctx.quadraticCurveTo(leaf.rightCtrl.x, leaf.rightCtrl.y, leaf.base.x, leaf.base.y);
+          ctx.closePath();
+
+          ctx.fillStyle = 'rgba(110, 163, 141, 0.16)';
+          ctx.fill();
+          ctx.strokeStyle = '#6ea38d';
+          ctx.lineWidth = 1.35;
+          ctx.stroke();
+
+          // Delicate midrib vein inside each terminal leaf
+          ctx.beginPath();
+          ctx.moveTo(leaf.base.x, leaf.base.y);
+          ctx.lineTo(
+            leaf.base.x + (leaf.tip.x - leaf.base.x) * 0.78,
+            leaf.base.y + (leaf.tip.y - leaf.base.y) * 0.78
+          );
+          ctx.strokeStyle = 'rgba(110, 163, 141, 0.55)';
+          ctx.lineWidth = 0.75;
+          ctx.stroke();
+        });
+      });
+
+      // 6. Tier 1: Central Flower Boss
+      geom.bossPetals.forEach((petal) => {
+        ctx.beginPath();
+        ctx.moveTo(petal.origin.x, petal.origin.y);
+        ctx.quadraticCurveTo(petal.c1.x, petal.c1.y, petal.apex.x, petal.apex.y);
+        ctx.quadraticCurveTo(petal.c2.x, petal.c2.y, petal.origin.x, petal.origin.y);
+        ctx.closePath();
+
+        ctx.fillStyle = 'rgba(201, 162, 93, 0.22)';
+        ctx.fill();
+        ctx.strokeStyle = '#e8e0d0';
+        ctx.lineWidth = 1.45;
+        ctx.stroke();
+      });
+
+      // Central Boss Eye / Keystone Medallion
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(5, geom.bossR * 0.14), 0, Math.PI * 2);
+      ctx.fillStyle = '#14171d';
+      ctx.fill();
+      ctx.strokeStyle = '#c9a25d';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#e8e0d0';
+      ctx.fill();
+
+      // 7. Prime Hierarchy Nodes Overlay
+      if (state.overlays.nodes) {
+        geom.hierarchyNodes.forEach((node) => {
+          if (node.tier === 2) {
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, 4.2, 0, Math.PI * 2);
+            ctx.fillStyle = '#111317';
+            ctx.fill();
+            ctx.strokeStyle = '#c9a25d';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          } else if (node.tier === 3) {
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, 2.3, 0, Math.PI * 2);
+            ctx.fillStyle = '#6ea38d';
+            ctx.fill();
+          }
+        });
+      }
+
+      ctx.restore();
+    }
+
+    function drawDraftingGrid(width, height) {
+      const step = 36;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(232, 224, 208, 0.03)';
+      ctx.lineWidth = 1;
+      for (let x = (width * 0.5) % step; x < width; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+      for (let y = (height * 0.47) % step; y < height; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawConstructionGuides(geom, baseRadius) {
+      ctx.save();
+      const asp = state.params.aspect;
+      const scaleX = Math.sqrt(asp);
+      const scaleY = 1 / Math.sqrt(asp);
+
+      geom.guideCircles.forEach((g, idx) => {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, g.r * scaleX, g.r * scaleY, 0, 0, Math.PI * 2);
+        ctx.setLineDash(idx === 0 ? [6, 5] : [3, 5]);
+        ctx.strokeStyle = idx === 0
+          ? 'rgba(92, 127, 163, 0.42)'
+          : 'rgba(92, 127, 163, 0.24)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      ctx.setLineDash([]);
+
+      const axisLen = baseRadius * 1.02;
+      ctx.strokeStyle = 'rgba(92, 127, 163, 0.18)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-axisLen * scaleX, 0);
+      ctx.lineTo(axisLen * scaleX, 0);
+      ctx.moveTo(0, -axisLen * scaleY);
+      ctx.lineTo(0, axisLen * scaleY);
+      ctx.stroke();
+
+      if (state.params.daylightBias > 0.02) {
+        const la = state.view.lightAngle;
+        const rRay = baseRadius * 0.97;
+        const rayPt = applyBayAspect(Math.cos(la) * rRay, Math.sin(la) * rRay);
+
+        ctx.beginPath();
+        ctx.arc(rayPt.x, rayPt.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(201, 162, 93, 0.25)';
+        ctx.fill();
+        ctx.strokeStyle = '#c9a25d';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(201, 162, 93, 0.78)';
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillText('CONDITION FIELD', rayPt.x + 9, rayPt.y + 3);
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 5. TELEMETRY, EIGEN-SPECTRUM & UI SYNCHRONIZATION
+    // =========================================================================
+    function updateTelemetryAndUI() {
+      const { n1, n2, n3, totalTerminalTips, bridgeOrder } = getCounts();
+
+      document.getElementById('t1-count-badge').textContent =
+        `${factorString(state.tier1.prime, state.tier1.mult)} = ${n1} petals`;
+      document.getElementById('t2-count-badge').textContent =
+        `${factorString(state.tier2.prime, state.tier2.mult)} = ${n2} cusps`;
+      document.getElementById('t3-count-badge').textContent =
+        `${n3} ${n3 === 2 ? 'leaves' : 'leaves'} / tip`;
+
+      const aligned = isPrimeGenealogyAligned(n1, n2);
+      const symTag = document.getElementById('hud-symmetry-tag');
+      symTag.textContent = aligned
+        ? `Group C_${n2} ⋉ C_${n3} · Aligned`
+        : `Group C_${n2} ⋉ C_${n3} · Cross-Prime (${n1}:${n2})`;
+      symTag.style.color = aligned ? '#6ea38d' : '#c9a25d';
+
+      document.getElementById('hud-formula-text').textContent =
+        `Boss: ${factorString(state.tier1.prime, state.tier1.mult)} (${n1}) → Frame: ${factorString(state.tier2.prime, state.tier2.mult)} (${n2}) → Terminal: ${state.tier3.prime}¹ (${n3}) · ${totalTerminalTips} Tips (${n2}×${n3})`;
+      document.getElementById('hud-ratio-text').textContent =
+        `Subdivision Cascade: 1 : 1/${n1} : 1/${n2} : 1/${totalTerminalTips}`;
+
+      const lcmEl = document.getElementById('lcm-readout');
+      if (lcmEl) lcmEl.textContent = `LCM Bridge: ${bridgeOrder}`;
+      const tipsEl = document.getElementById('stat-grouped-tips');
+      if (tipsEl) tipsEl.textContent = `${n2} × ${n3} = ${totalTerminalTips}`;
+
+      const activePrimes = Array.from(new Set([
+        state.tier1.prime,
+        state.tier2.prime,
+        state.tier3.prime
+      ])).sort((a, b) => a - b);
+
+      const lineageEl = document.getElementById('stat-lineage');
+      if (lineageEl) {
+        lineageEl.textContent = activePrimes.length === 1
+          ? `Pure p=${activePrimes[0]}`
+          : `{${activePrimes.join(', ')}} Lattice`;
+      }
+
+      document.getElementById('canvas-dim-label').textContent =
+        `${state.params.aspect.toFixed(2)}:1 Bay`;
+
+      document.getElementById('val-aspect').textContent = state.params.aspect.toFixed(2);
+      document.getElementById('val-scaleCascade').textContent = state.params.scaleCascade.toFixed(2);
+      document.getElementById('val-cuspDepth').textContent = state.params.cuspDepth.toFixed(2);
+      document.getElementById('val-ribFlare').textContent = state.params.ribFlare.toFixed(2);
+      document.getElementById('val-leafSplay').textContent = state.params.leafSplay.toFixed(2);
+      document.getElementById('val-daylightBias').textContent = state.params.daylightBias.toFixed(2);
+      document.getElementById('val-masonryRelief').textContent = state.params.masonryRelief.toFixed(2);
+
+      // Compute normalized relational eigen-spectrum weights across {2, 3, 5}
+      const weights = { 2: 0.08, 3: 0.08, 5: 0.08 };
+      weights[state.tier1.prime] += 0.34 * (1 + Math.log2(state.tier1.mult) * 0.25);
+      weights[state.tier2.prime] += 0.42 * (1 + Math.log2(state.tier2.mult) * 0.25);
+      weights[state.tier3.prime] += 0.30 * (0.6 + state.params.leafSplay * 0.6);
+
+      if (state.tier4.enabled && state.tier4.mode !== 'lcm') {
+        weights[parseInt(state.tier4.mode, 10)] += 0.18;
+      } else if (state.tier4.enabled) {
+        weights[state.tier1.prime] += 0.09;
+        weights[state.tier2.prime] += 0.09;
+      }
+
+      const sumW = weights[2] + weights[3] + weights[5];
+      const norm = {
+        2: Math.round((weights[2] / sumW) * 100),
+        3: Math.round((weights[3] / sumW) * 100),
+        5: Math.round((weights[5] / sumW) * 100)
+      };
+
+      const eigenData = [
+        { p: 2, label: 'Dyadic Mode (2 → 4 → 8)', pct: norm[2], color: '#c9a25d' },
+        { p: 3, label: 'Triadic Mode (3 → 6 → 12)', pct: norm[3], color: '#6ea38d' },
+        { p: 5, label: 'Pentagonal Mode (5 → 10)', pct: norm[5], color: '#5c7fa3' }
+      ];
+
+      const barsContainer = document.getElementById('eigen-bars-container');
+      if (barsContainer) {
+        barsContainer.innerHTML = eigenData.map(item => `
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-[#e8e0d0]">${item.label}</span>
+              <span class="font-mono-code text-[#9e9689]">λ_${item.p} · ${item.pct}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[#1a1e26] overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-200" style="width: ${item.pct}%; background-color: ${item.color};"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      syncPillHighlightStates();
+    }
+
+    function syncPillHighlightStates() {
+      const btnOut = document.getElementById('btn-centre-out');
+      const btnIn = document.getElementById('btn-circumference-in');
+      const badge = document.getElementById('growth-badge');
+      const desc = document.getElementById('growth-desc');
+
+      if (state.growthMode === 'centre-out') {
+        btnOut.classList.add('prime-pill-active');
+        btnIn.classList.remove('prime-pill-active');
+        badge.textContent = 'CENTRIFUGAL';
+        desc.textContent = 'Radiates outward from the central flower boss through primary vault ribs to nested terminal foliations.';
+      } else {
+        btnIn.classList.add('prime-pill-active');
+        btnOut.classList.remove('prime-pill-active');
+        badge.textContent = 'CENTRIPETAL';
+        desc.textContent = 'Partitions the outer bay circumference first and subdivides inward toward the central boss eye.';
+      }
+
+      [2, 3, 5].forEach(p => {
+        document.getElementById(`t1-p-${p}`).classList.toggle('prime-pill-active', state.tier1.prime === p);
+      });
+      [1, 2, 4].forEach(m => {
+        document.getElementById(`t1-m-${m}`).classList.toggle('prime-pill-active', state.tier1.mult === m);
+      });
+
+      [2, 3, 5].forEach(p => {
+        document.getElementById(`t2-p-${p}`).classList.toggle('prime-pill-active', state.tier2.prime === p);
+      });
+      [1, 2, 3].forEach(m => {
+        document.getElementById(`t2-m-${m}`).classList.toggle('prime-pill-active', state.tier2.mult === m);
+      });
+
+      [2, 3, 5].forEach(p => {
+        document.getElementById(`t3-p-${p}`).classList.toggle('sage-pill-active', state.tier3.prime === p);
+      });
+
+      ['lcm', '2', '3', '5'].forEach(mode => {
+        document.getElementById(`t4-m-${mode}`).classList.toggle('cobalt-pill-active', state.tier4.mode === mode);
+      });
+    }
+
+    // =========================================================================
+    // 6. USER CONTROLS & PRESETS
+    // =========================================================================
+    function setGrowthMode(mode) {
+      state.growthMode = mode;
+      updateTelemetryAndUI();
+      renderCanvas();
+    }
+
+    function setTierPrime(tier, prime) {
+      state[`tier${tier}`].prime = prime;
+
+      // Enforce valid Gothic prime genealogy when switching Tier 1 or Tier 2 seeds
+      if (tier === 1) {
+        const n1 = state.tier1.prime * state.tier1.mult;
+        const n2 = state.tier2.prime * state.tier2.mult;
+        if (!isPrimeGenealogyAligned(n1, n2)) {
+          state.tier2.prime = prime;
+          state.tier2.mult = prime === 2 ? 2 : 1;
+          showToast(`Harmonized Frame to prime p=${prime} (${prime} → ${prime * state.tier2.mult}) for valid Gothic symmetry.`);
+        }
+      } else if (tier === 2) {
+        const n1 = state.tier1.prime * state.tier1.mult;
+        const n2 = state.tier2.prime * state.tier2.mult;
+        if (!isPrimeGenealogyAligned(n1, n2)) {
+          state.tier1.prime = prime;
+          state.tier1.mult = prime === 2 ? 4 : 2;
+          showToast(`Harmonized Boss to prime p=${prime} (${prime * state.tier1.mult} → ${n2}) for valid Gothic symmetry.`);
+        }
+      }
+
+      updateTelemetryAndUI();
+      renderCanvas();
+    }
+
+    function setTierMult(tier, mult) {
+      state[`tier${tier}`].mult = mult;
+      updateTelemetryAndUI();
+      renderCanvas();
+    }
+
+    function setTier4Mode(mode) {
+      state.tier4.mode = mode;
+      state.tier4.enabled = true;
+      document.getElementById('t4-enabled').checked = true;
+      updateTelemetryAndUI();
+      renderCanvas();
+    }
+
+    function updateStateFromUI() {
+      state.tier4.enabled = document.getElementById('t4-enabled').checked;
+      state.params.aspect = parseFloat(document.getElementById('slider-aspect').value);
+      state.params.scaleCascade = parseFloat(document.getElementById('slider-scaleCascade').value);
+      state.params.cuspDepth = parseFloat(document.getElementById('slider-cuspDepth').value);
+      state.params.ribFlare = parseFloat(document.getElementById('slider-ribFlare').value);
+      state.params.leafSplay = parseFloat(document.getElementById('slider-leafSplay').value);
+      state.params.daylightBias = parseFloat(document.getElementById('slider-daylightBias').value);
+      state.params.masonryRelief = parseFloat(document.getElementById('slider-masonryRelief').value);
+
+      updateTelemetryAndUI();
+      renderCanvas();
+    }
+
+    function resetSliders() {
+      state.params = {
+        aspect: 1.00,
+        scaleCascade: 0.54,
+        cuspDepth: 0.58,
+        ribFlare: 0.36,
+        leafSplay: 0.62,
+        daylightBias: 0.22,
+        masonryRelief: 0.68
+      };
+      syncSlidersToState();
+      updateTelemetryAndUI();
+      renderCanvas();
+      showToast('Typology proportions reset to neutral poise.');
+    }
+
+    function syncSlidersToState() {
+      document.getElementById('slider-aspect').value = state.params.aspect;
+      document.getElementById('slider-scaleCascade').value = state.params.scaleCascade;
+      document.getElementById('slider-cuspDepth').value = state.params.cuspDepth;
+      document.getElementById('slider-ribFlare').value = state.params.ribFlare;
+      document.getElementById('slider-leafSplay').value = state.params.leafSplay;
+      document.getElementById('slider-daylightBias').value = state.params.daylightBias;
+      document.getElementById('slider-masonryRelief').value = state.params.masonryRelief;
+      document.getElementById('t4-enabled').checked = state.tier4.enabled;
+    }
+
+    function toggleOverlay(key) {
+      state.overlays[key] = !state.overlays[key];
+      const btn = document.getElementById(`toggle-${key}`);
+      if (key === 'guides') btn.classList.toggle('cobalt-pill-active', state.overlays.guides);
+      if (key === 'nodes') btn.classList.toggle('sage-pill-active', state.overlays.nodes);
+      if (key === 'masonry') btn.classList.toggle('prime-pill-active', state.overlays.masonry);
+      if (key === 'hud') {
+        btn.classList.toggle('prime-pill-active', state.overlays.hud);
+        document.getElementById('canvas-hud').style.display = state.overlays.hud ? 'block' : 'none';
+      }
+      renderCanvas();
+    }
+
+    function resetView() {
+      state.view.zoom = 1.0;
+      state.view.panX = 0;
+      state.view.panY = 0;
+      renderCanvas();
+    }
+
+    function applyPreset(name) {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('prime-pill-active'));
+      const activeBtn = document.getElementById(`preset-${name}`);
+      if (activeBtn) activeBtn.classList.add('prime-pill-active');
+
+      if (name === 'boss8_cusp4_leaf3') {
+        state.growthMode = 'centre-out';
+        state.tier1 = { prime: 2, mult: 4 }; // 8-petal flower boss
+        state.tier2 = { prime: 2, mult: 2 }; // 4-cusp frame
+        state.tier3 = { prime: 3 };          // 3-leaf terminal cluster
+        state.tier4 = { enabled: true, mode: 'lcm' };
+        state.params = {
+          aspect: 1.00,
+          scaleCascade: 0.54,
+          cuspDepth: 0.58,
+          ribFlare: 0.36,
+          leafSplay: 0.62,
+          daylightBias: 0.22,
+          masonryRelief: 0.68
+        };
+        showToast('Loaded: 8-Petal Boss / 4-Cusp Frame / 3-Leaf Terminals.');
+      } else if (name === 'triadic_rose') {
+        state.growthMode = 'circumference-in';
+        state.tier1 = { prime: 3, mult: 2 }; // 6-petal hex boss
+        state.tier2 = { prime: 3, mult: 2 }; // 6-rib rose frame
+        state.tier3 = { prime: 3 };          // 3-leaf trefoils
+        state.tier4 = { enabled: true, mode: '3' };
+        state.params = {
+          aspect: 1.00,
+          scaleCascade: 0.48,
+          cuspDepth: 0.68,
+          ribFlare: 0.45,
+          leafSplay: 0.72,
+          daylightBias: 0.15,
+          masonryRelief: 0.72
+        };
+        showToast('Loaded: Triadic Rose 3 → 6 → 3 (Circumference-In).');
+      } else if (name === 'pentagonal_vault') {
+        state.growthMode = 'centre-out';
+        state.tier1 = { prime: 5, mult: 1 }; // 5-petal core
+        state.tier2 = { prime: 5, mult: 2 }; // 10-point star vault
+        state.tier3 = { prime: 2 };          // 2-leaf bifoil tips
+        state.tier4 = { enabled: true, mode: '5' };
+        state.params = {
+          aspect: 1.08,
+          scaleCascade: 0.50,
+          cuspDepth: 0.78,
+          ribFlare: -0.18,
+          leafSplay: 0.55,
+          daylightBias: 0.28,
+          masonryRelief: 0.76
+        };
+        showToast('Loaded: Pentagonal Star Vault 5 → 10 → 2.');
+      } else if (name === 'lancet_bay') {
+        state.growthMode = 'circumference-in';
+        state.tier1 = { prime: 2, mult: 2 }; // 4-petal boss
+        state.tier2 = { prime: 2, mult: 1 }; // 2-axis lancet frame
+        state.tier3 = { prime: 5 };          // 5-leaf cinquefoil crown
+        state.tier4 = { enabled: true, mode: 'lcm' };
+        state.params = {
+          aspect: 0.66,
+          scaleCascade: 0.44,
+          cuspDepth: 0.86,
+          ribFlare: 0.54,
+          leafSplay: 0.68,
+          daylightBias: 0.42,
+          masonryRelief: 0.82
+        };
+        showToast('Loaded: Tall Lancet Bay Condition (Aspect 0.66).');
+      }
+
+      syncSlidersToState();
+      updateTelemetryAndUI();
+      renderCanvas();
+    }
+
+    // =========================================================================
+    // 7. CLEAN VECTOR SVG EXPORT (INCLUDING OFFSET STONE MOLDINGS)
+    // =========================================================================
+    function exportSVG() {
+      const size = 900;
+      const cx = size / 2;
+      const cy = size / 2;
+      const geom = buildOrchestratorGeometry(380);
+      const { n1, n2, n3, totalTerminalTips } = getCounts();
+
+      const f = (n) => n.toFixed(2);
+      let paths = [];
+
+      paths.push(`<rect width="${size}" height="${size}" fill="#111317"/>`);
+
+      if (state.overlays.masonry && state.params.masonryRelief > 0.01) {
+        const w = (9.5 * (0.55 + state.params.masonryRelief * 0.85)).toFixed(1);
+        geom.primaryCusps.forEach(c => {
+          paths.push(`<path d="M ${f(cx + c.pA.x)} ${f(cy + c.pA.y)} Q ${f(cx + c.cLeft.x)} ${f(cy + c.cLeft.y)} ${f(cx + c.pCrown.x)} ${f(cy + c.pCrown.y)} Q ${f(cx + c.cRight.x)} ${f(cy + c.cRight.y)} ${f(cx + c.pB.x)} ${f(cy + c.pB.y)}" fill="none" stroke="#8a8275" stroke-width="${w}" stroke-linecap="round"/>`);
+        });
+        geom.primaryRibs.forEach(r => {
+          paths.push(`<path d="M ${f(cx + r.start.x)} ${f(cy + r.start.y)} C ${f(cx + r.ctrl1.x)} ${f(cy + r.ctrl1.y)}, ${f(cx + r.ctrl2.x)} ${f(cy + r.ctrl2.y)}, ${f(cx + r.tip.x)} ${f(cy + r.tip.y)} C ${f(cx + r.ctrl2Mirror.x)} ${f(cy + r.ctrl2Mirror.y)}, ${f(cx + r.ctrl1Mirror.x)} ${f(cy + r.ctrl1Mirror.y)}, ${f(cx + r.start.x)} ${f(cy + r.start.y)} Z" fill="none" stroke="#8a8275" stroke-width="${w}" stroke-linejoin="round"/>`);
+        });
+      }
+
+      if (state.tier4.enabled) {
+        geom.interstitialWeb.forEach(seg => {
+          paths.push(`<path d="M ${f(cx + seg.pStart.x)} ${f(cy + seg.pStart.y)} Q ${f(cx + seg.c1.x)} ${f(cy + seg.c1.y)} ${f(cx + seg.pApex.x)} ${f(cy + seg.pApex.y)} Q ${f(cx + seg.c2.x)} ${f(cy + seg.c2.y)} ${f(cx + seg.pEnd.x)} ${f(cy + seg.pEnd.y)}" fill="none" stroke="#5c7fa3" stroke-opacity="${seg.isPrimeAligned ? '0.6' : '0.28'}" stroke-width="${seg.isPrimeAligned ? '1.3' : '0.85'}"/>`);
+        });
+      }
+
+      geom.primaryCusps.forEach(c => {
+        paths.push(`<path d="M ${f(cx + c.pA.x)} ${f(cy + c.pA.y)} Q ${f(cx + c.cLeft.x)} ${f(cy + c.cLeft.y)} ${f(cx + c.pCrown.x)} ${f(cy + c.pCrown.y)} Q ${f(cx + c.cRight.x)} ${f(cy + c.cRight.y)} ${f(cx + c.pB.x)} ${f(cy + c.pB.y)}" fill="none" stroke="#e8e0d0" stroke-opacity="0.7" stroke-width="1.6"/>`);
+      });
+
+      geom.primaryRibs.forEach(r => {
+        paths.push(`<path d="M ${f(cx + r.start.x)} ${f(cy + r.start.y)} C ${f(cx + r.ctrl1.x)} ${f(cy + r.ctrl1.y)}, ${f(cx + r.ctrl2.x)} ${f(cy + r.ctrl2.y)}, ${f(cx + r.tip.x)} ${f(cy + r.tip.y)} C ${f(cx + r.ctrl2Mirror.x)} ${f(cy + r.ctrl2Mirror.y)}, ${f(cx + r.ctrl1Mirror.x)} ${f(cy + r.ctrl1Mirror.y)}, ${f(cx + r.start.x)} ${f(cy + r.start.y)} Z" fill="rgba(201,162,93,0.10)" stroke="#c9a25d" stroke-width="1.5"/>`);
+      });
+
+      geom.terminalClusters.forEach(cl => {
+        cl.leaves.forEach(lf => {
+          paths.push(`<path d="M ${f(cx + lf.base.x)} ${f(cy + lf.base.y)} Q ${f(cx + lf.leftCtrl.x)} ${f(cy + lf.leftCtrl.y)} ${f(cx + lf.tip.x)} ${f(cy + lf.tip.y)} Q ${f(cx + lf.rightCtrl.x)} ${f(cy + lf.rightCtrl.y)} ${f(cx + lf.base.x)} ${f(cy + lf.base.y)} Z" fill="rgba(110,163,141,0.18)" stroke="#6ea38d" stroke-width="1.35"/>`);
+        });
+      });
+
+      geom.bossPetals.forEach(p => {
+        paths.push(`<path d="M ${f(cx + p.origin.x)} ${f(cy + p.origin.y)} Q ${f(cx + p.c1.x)} ${f(cy + p.c1.y)} ${f(cx + p.apex.x)} ${f(cy + p.apex.y)} Q ${f(cx + p.c2.x)} ${f(cy + p.c2.y)} ${f(cx + p.origin.x)} ${f(cy + p.origin.y)} Z" fill="rgba(201,162,93,0.24)" stroke="#e8e0d0" stroke-width="1.5"/>`);
+      });
+
+      const svgContent = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
+  <title>Gothic Prime Orchestrator — Boss ${n1} / Frame ${n2} / Terminal ${n3} (${totalTerminalTips} tips)</title>
+  ${paths.join('\n  ')}
+</svg>`;
+
+      const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gothic_prime_b${n1}_f${n2}_t${n3}.svg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`Exported gothic_prime_b${n1}_f${n2}_t${n3}.svg`);
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-message').textContent = msg;
+      banner.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add('opacity-0', 'translate-y-2');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 8. CANVAS PAN / ZOOM INTERACTION & RESPONSIVE RESIZE
+    // =========================================================================
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      dragStart = { x: e.clientX - state.view.panX, y: e.clientY - state.view.panY };
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      state.view.panX = e.clientX - dragStart.x;
+      state.view.panY = e.clientY - dragStart.y;
+      renderCanvas();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 0.93 : 1.07;
+      state.view.zoom = Math.min(2.6, Math.max(0.45, state.view.zoom * delta));
+      renderCanvas();
+    }, { passive: false });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        isDragging = true;
+        dragStart = {
+          x: e.touches[0].clientX - state.view.panX,
+          y: e.touches[0].clientY - state.view.panY
+        };
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (!isDragging || e.touches.length !== 1) return;
+      state.view.panX = e.touches[0].clientX - dragStart.x;
+      state.view.panY = e.touches[0].clientY - dragStart.y;
+      renderCanvas();
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', () => {
+      isDragging = false;
+    });
+
+    window.addEventListener('resize', renderCanvas);
+
+    // Initialize default preset on load
+    window.addEventListener('DOMContentLoaded', () => {
+      applyPreset('boss8_cusp4_leaf3');
+    });
+  </script>
+</body>
+</html>

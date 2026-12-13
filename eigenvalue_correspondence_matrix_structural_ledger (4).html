@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eigenvalue Correspondence Matrix &amp; Structural Ledger</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-obsidian: #0c0d13;
+      --bg-panel: #12141e;
+      --bg-card: #171a27;
+      --bg-input: #1e2233;
+      --border-subtle: #292e42;
+      --border-gold: rgba(212, 175, 55, 0.36);
+      --gold: #d4af37;
+      --gold-bright: #f3d46b;
+      --gold-dim: rgba(212, 175, 55, 0.16);
+      --sage: #6ea38d;
+      --sage-dim: rgba(110, 163, 141, 0.18);
+      --emerald: #38d399;
+      --emerald-dim: rgba(56, 211, 153, 0.16);
+      --cobalt: #5c7fa3;
+      --parchment: #ede8dc;
+      --parchment-muted: #9a96a8;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-obsidian);
+      color: var(--parchment);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    .font-serif-title {
+      font-family: var(--font-serif);
+    }
+
+    .font-mono-tech {
+      font-family: var(--font-mono);
+    }
+
+    /* Custom Architectural Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #252a3d;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--bg-obsidian);
+      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.5);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"].emerald-slider::-webkit-slider-thumb {
+      background: var(--emerald);
+      box-shadow: 0 0 0 1px rgba(56, 211, 153, 0.5);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--bg-obsidian);
+      cursor: pointer;
+    }
+
+    input[type="range"].emerald-slider::-moz-range-thumb {
+      background: var(--emerald);
+    }
+
+    /* Active Pill States */
+    .pill-gold-active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    .pill-emerald-active {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: #a7f3d0;
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0e1017;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b3146;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col selection:bg-amber-500/20 selection:text-amber-200">
+
+  <!-- Top Astronomical & Architectural Header -->
+  <header class="sticky top-0 z-30 border-b border-[#292e42] bg-[#11131d]/95 backdrop-blur px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <!-- Compass / Eigen-Lattice Emblem SVG -->
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#23273b] to-[#11131d] border border-[#d4af37]/45 flex items-center justify-center shadow-lg shrink-0">
+        <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="11" stroke="#d4af37" stroke-width="1.4" stroke-opacity="0.65"/>
+          <polygon points="14,4 22.66,19 5.34,19" stroke="#38d399" stroke-width="1.25" stroke-opacity="0.85" fill="none"/>
+          <polygon points="14,24 22.66,9 5.34,9" stroke="#6ea38d" stroke-width="1.1" stroke-opacity="0.6" fill="none"/>
+          <circle cx="14" cy="14" r="2.3" fill="#f3d46b"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="font-serif-title text-base sm:text-lg font-semibold tracking-wide text-[#ede8dc]">
+            Eigenvalue Correspondence Matrix &amp; Structural Ledger
+          </h1>
+          <span class="font-mono-tech text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#d4af37]/15 text-[#f3d46b] border border-[#d4af37]/35">
+            Invariant Key · {1, 2, 3, 5}
+          </span>
+        </div>
+        <p class="text-xs text-[#9a96a8] mt-0.5">
+          Cross-Instrument Relational Key: Gothic Primes {2, 3, 5}, Fourier Cycle-Rings, Golden Dust Midpoint Manifolds &amp; Quadratic Julia Boundaries
+        </p>
+      </div>
+    </div>
+
+    <!-- Ledger Export Actions -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button onclick="exportMarkdownLedger()"
+        class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-xl bg-[#d4af37]/15 hover:bg-[#d4af37]/25 text-[#ede8dc] border border-[#d4af37]/45 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-[#f3d46b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span>Export Markdown Ledger (.md)</span>
+      </button>
+
+      <button onclick="exportJSONSchema()"
+        class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-xl bg-[#38d399]/15 hover:bg-[#38d399]/25 text-[#ede8dc] border border-[#38d399]/45 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-[#38d399]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="16 18 22 12 16 6"/>
+          <polyline points="8 6 2 12 8 18"/>
+        </svg>
+        <span>Export JSON Schema (.json)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="flex-1 max-w-[1640px] w-full mx-auto p-4 sm:p-5 flex flex-col gap-5">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: SYNCHRONIZED SPECTRAL & RELATIONAL SIMULATOR               -->
+    <!-- ===================================================================== -->
+    <section class="rounded-2xl bg-[#12141e] border border-[#292e42] p-4 sm:p-5 shadow-2xl flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#292e42] pb-3">
+        <div>
+          <div class="font-mono-tech text-[10px] uppercase tracking-widest text-[#d4af37]">
+            Live Synchronized Cross-Domain Simulator
+          </div>
+          <h2 class="text-sm sm:text-base font-semibold text-[#ede8dc]">
+            Shared Prime Weights &amp; Attenuated Coupling Across All Three Instruments
+          </h2>
+        </div>
+
+        <!-- Quick Regime Presets -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="applySimulatorPreset('triad')" id="sim-preset-triad"
+            class="sim-preset-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#292e42] bg-[#171a27] text-[#9a96a8] hover:text-[#ede8dc] transition cursor-pointer pill-gold-active">
+            Canonical 1 : ½ : ⅓ : ⅕
+          </button>
+          <button onclick="applySimulatorPreset('dyadic')" id="sim-preset-dyadic"
+            class="sim-preset-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#292e42] bg-[#171a27] text-[#9a96a8] hover:text-[#ede8dc] transition cursor-pointer">
+            Prime 2 Basilica (p=2)
+          </button>
+          <button onclick="applySimulatorPreset('triadic')" id="sim-preset-triadic"
+            class="sim-preset-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#292e42] bg-[#171a27] text-[#9a96a8] hover:text-[#ede8dc] transition cursor-pointer">
+            Prime 3 Rabbit (p=3)
+          </button>
+          <button onclick="applySimulatorPreset('quintic')" id="sim-preset-quintic"
+            class="sim-preset-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#292e42] bg-[#171a27] text-[#9a96a8] hover:text-[#ede8dc] transition cursor-pointer">
+            Prime 5 Star (p=5)
+          </button>
+        </div>
+      </div>
+
+      <!-- Simulator Grid: Controls Left (4 cols) | 3 Synced Canvases + Eigen Spectrum Right (8 cols) -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+        <!-- Left Control Console -->
+        <div class="xl:col-span-4 rounded-xl bg-[#171a27] border border-[#292e42] p-3.5 flex flex-col justify-between gap-3">
+          <div class="flex flex-col gap-3">
+            <!-- Subdivision Multiplier & Play/Pause -->
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-[#ede8dc]">Subdivision Multiplier</span>
+              <div class="inline-flex bg-[#0d0e15] p-1 rounded-lg border border-[#292e42] gap-1">
+                <button onclick="setSubMultiplier(1)" id="mult-1" class="mult-btn text-xs font-mono-tech px-2.5 py-1 rounded-md border border-transparent pill-gold-active cursor-pointer">1×</button>
+                <button onclick="setSubMultiplier(2)" id="mult-2" class="mult-btn text-xs font-mono-tech px-2.5 py-1 rounded-md border border-transparent text-[#9a96a8] cursor-pointer">2×</button>
+                <button onclick="setSubMultiplier(3)" id="mult-3" class="mult-btn text-xs font-mono-tech px-2.5 py-1 rounded-md border border-transparent text-[#9a96a8] cursor-pointer">3×</button>
+              </div>
+            </div>
+
+            <!-- Prime Generator Weight Sliders {1, 2, 3, 5} -->
+            <div class="flex flex-col gap-2.5 pt-1 border-t border-[#292e42]">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-[#ede8dc]">Whole Fundamental <span class="font-mono-tech text-[#f3d46b]">(w₁)</span></span>
+                  <span id="val-w1" class="font-mono-tech text-[#f3d46b]">1.00</span>
+                </div>
+                <input type="range" id="slider-w1" min="0.00" max="1.00" step="0.01" value="1.00" oninput="onSimParamChange()" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-[#ede8dc]">Prime 2 · Dyadic <span class="font-mono-tech text-[#d4af37]">(w₂)</span></span>
+                  <span id="val-w2" class="font-mono-tech text-[#d4af37]">0.50</span>
+                </div>
+                <input type="range" id="slider-w2" min="0.00" max="1.00" step="0.01" value="0.50" oninput="onSimParamChange()" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-[#ede8dc]">Prime 3 · Triadic <span class="font-mono-tech text-[#6ea38d]">(w₃)</span></span>
+                  <span id="val-w3" class="font-mono-tech text-[#6ea38d]">0.33</span>
+                </div>
+                <input type="range" id="slider-w3" min="0.00" max="1.00" step="0.01" value="0.33" oninput="onSimParamChange()" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-[#ede8dc]">Prime 5 · Quintic <span class="font-mono-tech text-[#818cf8]">(w₅)</span></span>
+                  <span id="val-w5" class="font-mono-tech text-[#818cf8]">0.20</span>
+                </div>
+                <input type="range" id="slider-w5" min="0.00" max="1.00" step="0.01" value="0.20" oninput="onSimParamChange()" />
+              </div>
+            </div>
+
+            <!-- Attenuated Julia Coupling Scale (alpha) -->
+            <div class="pt-2 border-t border-[#292e42]">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-[#ede8dc]">Attenuated Coupling Scale <span class="font-mono-tech text-[#38d399]">(α)</span></span>
+                <span id="val-alpha" class="font-mono-tech text-[#38d399]">0.045</span>
+              </div>
+              <input type="range" class="emerald-slider" id="slider-alpha" min="0.000" max="0.500" step="0.001" value="0.045" oninput="onSimParamChange()" />
+              <div class="flex justify-between text-[10px] text-[#9a96a8] font-mono-tech mt-1">
+                <span>0.000 (Decoupled)</span>
+                <span>0.045 (Poised)</span>
+                <span>0.500 (Strong Drive)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Row: Toggle Animation & Log State -->
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#292e42]">
+            <button onclick="toggleSimMotion()" id="btn-sim-motion"
+              class="text-xs px-3 py-2 rounded-xl border border-[#292e42] bg-[#12141e] hover:border-[#d4af37]/50 text-[#ede8dc] transition cursor-pointer">
+              Pause Phase θ
+            </button>
+            <button onclick="logCurrentStateToLedger()"
+              class="flex-1 text-xs font-medium px-3 py-2 rounded-xl bg-[#d4af37]/20 hover:bg-[#d4af37]/30 text-[#f3d46b] border border-[#d4af37]/50 transition cursor-pointer text-center">
+              + Log Current State to Bench Ledger
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 8 Columns: 3 Live Synced Micro-Canvases + Graph Laplacian Eigenmode Spectrum -->
+        <div class="xl:col-span-8 flex flex-col gap-3">
+          <!-- Three Synchronized Micro-Previews -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Preview A: Gothic Prime Subdivision Tree -->
+            <div class="rounded-xl bg-[#0e1017] border border-[#292e42] p-2.5 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-mono-tech text-[10px] uppercase tracking-wider text-[#d4af37]">(a) Gothic Prime Tree</span>
+                <span id="badge-gothic-lineage" class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-[#d4af37]/15 text-[#f3d46b] border border-[#d4af37]/30">3 : 6 : 5</span>
+              </div>
+              <div class="relative w-full aspect-square rounded-lg overflow-hidden border border-[#292e42]/70 bg-[#0b0c12]">
+                <canvas id="canvas-gothic" class="w-full h-full block"></canvas>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <div id="caption-gothic" class="font-mono-tech text-[10px] text-[#ede8dc] truncate">
+                  3¹ → 3×2 → 5¹ = 3 : 6 : 5
+                </div>
+                <div id="caption-gothic-sub" class="font-mono-tech text-[9.5px] text-[#6ea38d] truncate">
+                  Valid Prime Seeds {3, 3, 5} · 30 Tips
+                </div>
+              </div>
+            </div>
+
+            <!-- Preview B: Fourier Cycle-Ring & Golden Dust Midpoint Manifold -->
+            <div class="rounded-xl bg-[#0e1017] border border-[#292e42] p-2.5 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono-tech text-[10px] uppercase tracking-wider text-[#f3d46b]">(b) Cycle-Ring &amp; Dust</span>
+                <span id="badge-fourier-mode" class="font-mono-tech text-[10px] text-[#6ea38d]">M = ½(z₁+z₂)</span>
+              </div>
+              <div class="relative w-full aspect-square rounded-lg overflow-hidden border border-[#292e42]/70 bg-[#0b0c12]">
+                <canvas id="canvas-fourier" class="w-full h-full block"></canvas>
+              </div>
+              <div id="caption-fourier" class="font-mono-tech text-[10px] text-[#9a96a8] truncate">
+                Caustic Spread: 0.48 · Tension: 1.34
+              </div>
+            </div>
+
+            <!-- Preview C: Coupled Quadratic Julia Boundary -->
+            <div class="rounded-xl bg-[#0e1017] border border-[#292e42] p-2.5 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono-tech text-[10px] uppercase tracking-wider text-[#38d399]">(c) Coupled Julia Set</span>
+                <span id="badge-julia-bulb" class="font-mono-tech text-[10px] text-[#38d399]">c₀ + α·H(θ)</span>
+              </div>
+              <div class="relative w-full aspect-square rounded-lg overflow-hidden border border-[#292e42]/70 bg-[#0b0c12]">
+                <canvas id="canvas-julia" class="w-full h-full block"></canvas>
+              </div>
+              <div id="caption-julia" class="font-mono-tech text-[10px] text-[#9a96a8] truncate">
+                c = -0.512 + 0.521i
+              </div>
+            </div>
+          </div>
+
+          <!-- Normalized Graph Laplacian Eigenmode Spectrum Bar Chart -->
+          <div class="rounded-xl bg-[#171a27] border border-[#292e42] p-3.5 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-mono-tech text-[10px] uppercase tracking-wider text-[#5c7fa3]">
+                  Spectral Graph Laplacian &amp; Harmonic Modal Balance
+                </span>
+                <h3 class="text-xs font-semibold text-[#ede8dc]">
+                  Normalized Eigenmode Spectrum (λₖ / λ₂ Ratios &amp; Fiedler Algebraic Connectivity)
+                </h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 font-mono-tech text-xs">
+                <span class="px-2 py-0.5 rounded bg-[#0d0e15] border border-[#292e42] text-[#f3d46b]" id="telemetry-fiedler">
+                  Fiedler λ₂/λ_max: 0.241
+                </span>
+                <span class="px-2 py-0.5 rounded bg-[#0d0e15] border border-[#292e42] text-[#38d399]" id="telemetry-ratios">
+                  1 : 0.50 : 0.33 : 0.20
+                </span>
+              </div>
+            </div>
+
+            <!-- 4 Spectral Eigenmode Bars -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="eigen-spectrum-grid">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: COMPACT STRUCTURAL LEDGER & EIGENVALUE CORRESPONDENCE MATRIX -->
+    <!-- ===================================================================== -->
+    <section class="rounded-2xl bg-[#12141e] border border-[#292e42] p-4 sm:p-5 shadow-2xl flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="font-mono-tech text-[10px] uppercase tracking-widest text-[#6ea38d]">
+            Formal Correspondence Grammar · Non-Literal Structural Equivalence
+          </div>
+          <h2 class="text-base sm:text-lg font-serif-title font-semibold text-[#ede8dc]">
+            Compact Structural Ledger &amp; Eigenvalue Correspondence Matrix
+          </h2>
+        </div>
+
+        <!-- Search & Domain Filter -->
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div class="relative flex-1 sm:w-64">
+            <input type="text" id="matrix-search" oninput="filterCorrespondenceMatrix()"
+              placeholder="Filter by prime, eigenvalue, threshold..."
+              class="w-full text-xs bg-[#171a27] border border-[#292e42] focus:border-[#d4af37] rounded-xl px-3 py-2 text-[#ede8dc] placeholder-[#9a96a8] outline-none" />
+          </div>
+          <select id="matrix-domain-filter" onchange="filterCorrespondenceMatrix()"
+            class="text-xs bg-[#171a27] border border-[#292e42] focus:border-[#d4af37] rounded-xl px-3 py-2 text-[#ede8dc] outline-none cursor-pointer">
+            <option value="all">All 5 Mathematical Domains</option>
+            <option value="gothic">1. Gothic Prime Trees</option>
+            <option value="fourier">2. 2D Fourier Cycle-Rings</option>
+            <option value="midpoint">3. Golden Dust Midpoint Manifold</option>
+            <option value="julia">4. Quadratic Julia Boundaries</option>
+            <option value="laplacian">5. Spectral Graph Laplacian</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Desktop Responsive Matrix Table -->
+      <div class="overflow-x-auto rounded-xl border border-[#292e42] bg-[#0e1017]">
+        <table class="w-full text-left border-collapse min-w-[980px]">
+          <thead>
+            <tr class="border-b border-[#292e42] bg-[#161926] font-mono-tech text-[10px] uppercase tracking-wider text-[#9a96a8]">
+              <th class="py-3 px-3.5 w-[17%]">Mathematical Domain / Instrument</th>
+              <th class="py-3 px-3.5 w-[18%]">Invariant Discrete Generators (Seeds &amp; Eigenmodes)</th>
+              <th class="py-3 px-3.5 w-[18%]">Continuous Condition Modulators (Responsive Variables)</th>
+              <th class="py-3 px-3.5 w-[16%]">Relational Ratio &amp; Normalization Law</th>
+              <th class="py-3 px-3.5 w-[16%]">Bifurcation &amp; Stability Threshold</th>
+              <th class="py-3 px-3.5 w-[15%]">Bench State Transfer Formula</th>
+            </tr>
+          </thead>
+          <tbody id="correspondence-tbody" class="divide-y divide-[#292e42]/70 text-xs">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: BOUNDARY THRESHOLDS & REPEATABLE BENCH PROTOCOL LOG        -->
+    <!-- ===================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Left 5 Cols: Boundary & Stability Thresholds Ledger -->
+      <div class="lg:col-span-5 rounded-2xl bg-[#12141e] border border-[#292e42] p-4 sm:p-5 flex flex-col gap-3">
+        <div>
+          <div class="font-mono-tech text-[10px] uppercase tracking-widest text-[#d4af37]">
+            Regime Transitions &amp; Critical Limits
+          </div>
+          <h2 class="text-base font-serif-title font-semibold text-[#ede8dc]">
+            Boundary &amp; Stability Thresholds Ledger
+          </h2>
+        </div>
+
+        <div class="flex flex-col gap-2.5 text-xs">
+          <div class="rounded-xl bg-[#171a27] border border-[#292e42] p-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-semibold text-[#f3d46b]">I. Jordan-to-Cusp Pinching Threshold</span>
+              <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-[#d4af37]/15 text-[#f3d46b]">|z′(θ)| = 0</span>
+            </div>
+            <p class="text-[#9a96a8] leading-relaxed">
+              Occurs when retrograde prime harmonics satisfy <span class="font-mono-tech text-[#ede8dc]">Σ k·wₖ·e^(ikθ) = 0</span>. Below this bound, the Fourier boundary remains a smooth simple Jordan curve; crossing it folds lobes into acute Gothic cusps and self-intersecting hypotrochoids.
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-[#171a27] border border-[#292e42] p-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-semibold text-[#6ea38d]">II. Midpoint Caustic Collapse vs. Unfolding</span>
+              <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-[#6ea38d]/15 text-[#6ea38d]">w₁ = w₃ = w₅ = 0</span>
+            </div>
+            <p class="text-[#9a96a8] leading-relaxed">
+              When odd prime weights vanish, central symmetry forces <span class="font-mono-tech text-[#ede8dc]">z(θ + π) = -z(θ)</span>, collapsing all opposite-chord midpoints onto the origin <span class="font-mono-tech text-[#ede8dc]">(0,0)</span>. Any non-zero odd prime unfolds the Wigner caustic manifold into radial ridges.
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-[#171a27] border border-[#292e42] p-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-semibold text-[#38d399]">III. Mandelbrot Bulb &amp; Cantor Escape Limit</span>
+              <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-[#38d399]/15 text-[#38d399]">α ≤ 0.12 · |z| &gt; 2</span>
+            </div>
+            <p class="text-[#9a96a8] leading-relaxed">
+              Keeping sensitivity <span class="font-mono-tech text-[#ede8dc]">α ∈ [0.005, 0.120]</span> keeps <span class="font-mono-tech text-[#ede8dc]">c(θ) = c_base + α·H(θ)</span> within the connected hyperbolic bulb neighborhood; excessive <span class="font-mono-tech text-[#ede8dc]">α</span> pushes <span class="font-mono-tech text-[#ede8dc]">c</span> across the boundary into disconnected Cantor dust.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 7 Cols: Repeatable Bench Protocol & Preset State Logger -->
+      <div class="lg:col-span-7 rounded-2xl bg-[#12141e] border border-[#292e42] p-4 sm:p-5 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-mono-tech text-[10px] uppercase tracking-widest text-[#38d399]">
+              Reproducible Experiment Record
+            </div>
+            <h2 class="text-base font-serif-title font-semibold text-[#ede8dc]">
+              Repeatable Bench Protocol &amp; Logged State Snapshots
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="logCurrentStateToLedger()"
+              class="text-xs font-medium px-3 py-1.5 rounded-lg bg-[#38d399]/15 hover:bg-[#38d399]/25 text-[#a7f3d0] border border-[#38d399]/40 transition cursor-pointer">
+              + Capture Active State
+            </button>
+            <button onclick="clearBenchLog()"
+              class="text-xs px-2.5 py-1.5 rounded-lg bg-[#171a27] hover:bg-[#1e2233] text-[#9a96a8] border border-[#292e42] transition cursor-pointer">
+              Clear Log
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs text-[#9a96a8]">
+          Each logged snapshot records normalized prime ratios, subdivision order, attenuated sensitivity <span class="font-mono-tech text-[#ede8dc]">α</span>, resulting complex parameter <span class="font-mono-tech text-[#38d399]">c</span>, and Laplacian Fiedler ratio <span class="font-mono-tech text-[#f3d46b]">λ₂/λ_max</span> so any studio discovery can be reproduced across instruments.
+        </p>
+
+        <!-- Persistent Interactive Bench Log Table -->
+        <div class="overflow-x-auto rounded-xl border border-[#292e42] bg-[#0e1017] flex-1">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="border-b border-[#292e42] bg-[#161926] font-mono-tech text-[10px] uppercase tracking-wider text-[#9a96a8]">
+                <th class="py-2.5 px-3">Timestamp / Tag</th>
+                <th class="py-2.5 px-3">Prime Weights (w₁:w₂:w₃:w₅)</th>
+                <th class="py-2.5 px-3">Mult · α</th>
+                <th class="py-2.5 px-3">Resulting Julia c</th>
+                <th class="py-2.5 px-3">Fiedler λ₂/λ_max</th>
+                <th class="py-2.5 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="bench-log-tbody" class="divide-y divide-[#292e42]/70 font-mono-tech text-[11px]">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 rounded-xl bg-[#1a1d2d] border border-[#d4af37] px-4 py-2.5 text-xs text-[#ede8dc] shadow-2xl">
+    Saved to ledger.
+  </div>
+
+  <script>
+    /**
+     * Eigenvalue Correspondence Matrix & Structural Ledger
+     * Synchronizes a live 3-domain micro-simulator (Gothic Prime Tree,
+     * Fourier Cycle-Ring & Golden Dust Midpoint Manifold, and Coupled Julia Set)
+     * with a searchable Correspondence Matrix, Stability Threshold Ledger,
+     * and persistent Bench State Logger with Markdown & JSON export.
+     */
+
+    // =========================================================================
+    // 1. CORRESPONDENCE MATRIX DATA SPECIFICATION (5 MATHEMATICAL DOMAINS)
+    // =========================================================================
+    const CORRESPONDENCE_ROWS = [
+      {
+        id: 'gothic',
+        domain: '1. Gothic Prime Subdivision Trees',
+        file: 'gothic_prime_orchestrator.html',
+        accent: '#d4af37',
+        generators: 'Irreducible prime seeds {2, 3, 5}; component-tree tier exponents (2→4→8, 3→6→12, 5→10); dihedral/cyclic symmetry groups Cₙ ⋉ Cₘ.',
+        modulators: 'Bay aspect proportion (lancet vs. wide bay), scale cascade ratio, cusp depth, ogee rib flare, leaf splay, and directional daylight/load bias.',
+        normalization: 'Subdivision cascade 1 : 1/n₁ : 1/n₂ : 1/(n₂·n₃); LCM bridge order lcm(n₁, n₂) aligning interstitial tracery ribs.',
+        threshold: 'Pinched ogee inversion when rib flare < -0.35; centrifugal vs. centripetal orientation flip across outer bay boundary.',
+        transfer: 'nₖ = pₖ · mₖ; Modal weight W_p ∝ Σ_tier (1 + ¼ log₂ mₖ)'
+      },
+      {
+        id: 'fourier',
+        domain: '2. 2D Fourier Cycle-Rings & Epicycles',
+        file: 'fourier_cycle_rings_orchestrator.html',
+        accent: '#f3d46b',
+        generators: 'Integer harmonic frequencies k = ±p·m for p ∈ {1, 2, 3, 5}; prograde (+k) vs. retrograde (-k) chirality; LCM angular crossings (6, 10, 15).',
+        modulators: 'Harmonic weights wₖ ∈ [0, 1], phase offsets φₖ ∈ [-π, π], fractional symmetry-slip winding ν ∈ [2, 5], and angular velocity ω.',
+        normalization: 'Normalized modal energy λ_norm(k) = wₖ² / Σ wⱼ²; canonical inverse-prime decay 1 : ½ : ⅓ : ⅕.',
+        threshold: 'Zero-speed cusp catastrophe |z′(θ)| = |Σ i·k·wₖ·e^(i(kθ+φₖ))| → 0 transitioning simple Jordan curves into self-intersecting hypotrochoids.',
+        transfer: 'H(θ) = Σ_{k∈{1,2,3,5}} wₖ · e^(i(kθ + φₖ))'
+      },
+      {
+        id: 'midpoint',
+        domain: '3. Golden Dust Midpoint Manifold',
+        file: 'fourier_cycle_rings_orchestrator.html (3D Dome)',
+        accent: '#6ea38d',
+        generators: 'Pairwise chord sampling intervals Δθ ∈ {all-pairs, π, 2π/2, 2π/3, 2π/5}; Wigner / catacaustic fold topology.',
+        modulators: 'Buoyant rise-and-fall drift amplitude, caustic crowding glow, chord span tension |z(θ₁) - z(θ₂)|, and 3D dome elevation relief.',
+        normalization: 'Normalized midpoint locus M = ½(z(θ₁) + z(θ₂)); 3D elevation Y(M) ∝ (|z₁ - z₂| / 2R_max) + ρ_caustic^0.55.',
+        threshold: 'Origin collapse threshold: when odd primes vanish (w₁=w₃=w₅=0), z(θ+π) = -z(θ) collapses opposite midpoints onto (0,0).',
+        transfer: 'M(θ₁, θ₂) = ½(z(θ₁) + z(θ₂)); Dome Y = (0.72·ŝ + 0.55·ρ)·R₃D'
+      },
+      {
+        id: 'julia',
+        domain: '4. Quadratic Julia Boundaries & Prime Bulbs',
+        file: 'julia_spinning_radii_orchestrator.html',
+        accent: '#38d399',
+        generators: 'Mandelbrot rational rotation-number bulbs p/q ∈ {1/2, 1/3, 1/5} and Siegel golden-mean rotation; critical orbit z₀ = 0.',
+        modulators: 'Complex anchor c_base = Re(c) + i·Im(c), attenuated coupling sensitivity α ∈ [0, 0.5], micro-epicycle sweep phase θ, and Fatou light shimmer.',
+        normalization: 'Spectral-attenuated harmonic drive Δc = α · Σ (wₖ / √k) · e^(i(kθ + φₖ)); smooth continuous escape potential ν = log₂(log|zₙ|).',
+        threshold: 'Connected-to-Cantor dichotomy: escape radius |zₙ| > 2; sensitivity α > 0.15 can push c across the Mandelbrot boundary into Cantor dust.',
+        transfer: 'z_{n+1} = zₙ² + c,  c(θ) = c_base + α · H_att(θ)'
+      },
+      {
+        id: 'laplacian',
+        domain: '5. Spectral Graph Laplacian & Spring Networks',
+        file: 'Cross-Instrument Bridge Layer',
+        accent: '#5c7fa3',
+        generators: 'Discrete cycle/tree adjacency matrix A, degree matrix D, and graph Laplacian L = D - A; ordered eigenvalues 0 = λ₁ < λ₂ ≤ ... ≤ λ_N.',
+        modulators: 'Coupling stiffness weights wₖ across prime channels, subdivision depth m, and boundary clamping vs. free ring boundary conditions.',
+        normalization: 'Scale-free eigenvalue ratios λₖ / λ₂ and algebraic connectivity (Fiedler ratio) λ₂ / λ_max invariant under uniform physical scaling.',
+        threshold: 'Connectivity bottleneck λ₂ → 0 signaling structural pinching or fragmentation of a connected component into disconnected sub-trees.',
+        transfer: 'L = D - A,  λ_k(C_N) = 2 - 2·cos(2πk / N),  ρ_Fiedler = λ₂ / λ_max'
+      }
+    ];
+
+    // =========================================================================
+    // 2. SIMULATOR & LEDGER STATE
+    // =========================================================================
+    const simState = {
+      playing: true,
+      theta: 0.4,
+      mult: 1,
+      w1: 1.00,
+      w2: 0.50,
+      w3: 0.33,
+      w5: 0.20,
+      alpha: 0.045,
+      baseCre: -0.5125,
+      baseCim: 0.5213,
+      regimeLabel: 'Canonical 1 : ½ : ⅓ : ⅕',
+      benchLog: []
+    };
+
+    const STORAGE_KEY = 'halcyon_eigenvalue_bench_log_v1';
+
+    // =========================================================================
+    // 3. GRAPH LAPLACIAN & RELATIONAL TELEMETRY ENGINE
+    // =========================================================================
+    function computeSpectralMetrics() {
+      const { w1, w2, w3, w5, mult } = simState;
+      const weights = [
+        { k: 1 * mult, p: 1, w: w1, label: `Mode k=${1 * mult} (Whole)`, color: '#f3d46b' },
+        { k: 2 * mult, p: 2, w: w2, label: `Mode k=${2 * mult} (Prime 2)`, color: '#d4af37' },
+        { k: 3 * mult, p: 3, w: w3, label: `Mode k=${3 * mult} (Prime 3)`, color: '#6ea38d' },
+        { k: 5 * mult, p: 5, w: w5, label: `Mode k=${5 * mult} (Prime 5)`, color: '#818cf8' }
+      ];
+
+      // Construct weighted ring-lattice Laplacian spectrum on N = 30 * mult nodes
+      // Cycle Laplacian eigenvalue for mode k is 2 * w_p * (1 - cos(2*pi*k / N))
+      const N = 30 * mult;
+      const rawEigs = weights.map(item => {
+        const effectiveWeight = Math.max(0.05, item.w);
+        const lapEig = 2 * effectiveWeight * (1 - Math.cos((2 * Math.PI * item.k) / N));
+        return { ...item, lapEig };
+      });
+
+      const lambda2 = Math.max(1e-4, rawEigs[0].lapEig);
+      const lambdaMax = Math.max(lambda2, ...rawEigs.map(e => e.lapEig));
+      const fiedlerRatio = lambda2 / lambdaMax;
+
+      const totalEnergy = weights.reduce((acc, item) => acc + item.w * item.w, 0) || 1e-6;
+      const enriched = rawEigs.map(item => ({
+        ...item,
+        ratioToLambda2: item.lapEig / lambda2,
+        energyPct: Math.round(((item.w * item.w) / totalEnergy) * 100)
+      }));
+
+      // Normalized amplitude ratio string relative to max active weight
+      const maxW = Math.max(0.01, w1, w2, w3, w5);
+      const ratioStr = `${(w1 / maxW).toFixed(2)} : ${(w2 / maxW).toFixed(2)} : ${(w3 / maxW).toFixed(2)} : ${(w5 / maxW).toFixed(2)}`;
+
+      return { enriched, fiedlerRatio, ratioStr };
+    }
+
+    function evaluateHarmonicPoint(theta) {
+      const { w1, w2, w3, w5, mult } = simState;
+      const modes = [
+        { k: 1 * mult, p: 1, w: w1 },
+        { k: 2 * mult, p: 2, w: w2 },
+        { k: 3 * mult, p: 3, w: w3 },
+        { k: 5 * mult, p: 5, w: w5 }
+      ];
+
+      let x = 0;
+      let y = 0;
+      let attX = 0;
+      let attY = 0;
+      for (const m of modes) {
+        const ang = m.k * theta;
+        const dx = m.w * Math.cos(ang);
+        const dy = m.w * Math.sin(ang);
+        x += dx;
+        y += dy;
+        const att = 1 / Math.sqrt(m.p);
+        attX += dx * att;
+        attY += dy * att;
+      }
+      return { x, y, attX, attY };
+    }
+
+    /**
+     * Derives a strictly valid Gothic Prime Subdivision Tree series from the
+     * irreducible prime seeds {2, 3, 5}. Never produces composite seeds like 4:3:3;
+     * for example, Prime 3 Rabbit produces 3^1 -> 3x2 -> 3^1 = 3 : 6 : 3.
+     */
+    function deriveGothicPrimeSeries() {
+      const { w1, w2, w3, w5, mult } = simState;
+
+      // Choose dominant primary prime seed p2 from {2, 3, 5}
+      let p2 = 2;
+      if (w3 >= w2 && w3 >= w5) p2 = 3;
+      else if (w5 > w2 && w5 > w3) p2 = 5;
+
+      // Choose terminal prime seed p3 from {2, 3, 5}
+      let p3 = 3;
+      if (w5 > 0.35 && p2 !== 5) p3 = 5;
+      else if (w2 > 0.65 && p2 === 5) p3 = 2;
+      else if (p2 === 3) p3 = 3;
+
+      // Central boss & primary frame counts strictly generated from {2, 3, 5}
+      let n1, n2, fac1, fac2;
+      if (p2 === 2) {
+        const exp1 = w1 >= 0.70 ? 3 : 2; // 2^3 = 8 or 2^2 = 4
+        n1 = Math.pow(2, exp1) * mult;
+        n2 = 4 * mult;
+        fac1 = mult === 1 ? `2^${exp1}` : `2^${exp1}×${mult}`;
+        fac2 = mult === 1 ? `2²` : `2²×${mult}`;
+      } else if (p2 === 3) {
+        n1 = 3 * mult;
+        n2 = 6 * mult;
+        fac1 = mult === 1 ? `3¹` : `3×${mult}`;
+        fac2 = `3×${2 * mult}`;
+      } else {
+        n1 = 5 * mult;
+        n2 = 10 * mult;
+        fac1 = mult === 1 ? `5¹` : `5×${mult}`;
+        fac2 = `5×${2 * mult}`;
+      }
+
+      const n3 = p3;
+      const fac3 = `${p3}¹`;
+      const activeSeeds = Array.from(new Set([p2, p3])).sort((a, b) => a - b);
+
+      return {
+        n1,
+        n2,
+        n3,
+        seriesRatio: `${n1} : ${n2} : ${n3}`,
+        factorization: `${fac1} → ${fac2} → ${fac3}`,
+        seedLabel: `Valid Prime Seeds {${activeSeeds.join(', ')}}`
+      };
+    }
+
+    // =========================================================================
+    // 4. THREE SYNCHRONIZED MICRO-CANVAS RENDERERS
+    // =========================================================================
+    function prepHiDPICanvas(canvas) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(140, Math.round(rect.width));
+      const h = Math.max(140, Math.round(rect.height));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      return { ctx, w, h };
+    }
+
+    // (a) Gothic Prime Subdivision Tree Preview
+    function renderGothicPreview() {
+      const canvas = document.getElementById('canvas-gothic');
+      const { ctx, w, h } = prepHiDPICanvas(canvas);
+
+      ctx.fillStyle = '#0b0c12';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const R = Math.min(w, h) * 0.41;
+      ctx.translate(cx, cy);
+
+      // Derive valid Gothic prime counts strictly from {2, 3, 5}
+      const { n1, n2, n3, seriesRatio, factorization, seedLabel } = deriveGothicPrimeSeries();
+
+      document.getElementById('badge-gothic-lineage').textContent = seriesRatio;
+      document.getElementById('caption-gothic').textContent = `${factorization} = ${seriesRatio}`;
+      const subEl = document.getElementById('caption-gothic-sub');
+      if (subEl) {
+        subEl.textContent = `${seedLabel} · ${n2 * n3} Tips (${n2}×${n3})`;
+      }
+
+      // Subtle guide rings
+      [0.94, 0.62, 0.30].forEach(frac => {
+        ctx.beginPath();
+        ctx.arc(0, 0, R * frac, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(92, 127, 163, 0.24)';
+        ctx.setLineDash([3, 4]);
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Tier 2 Primary Ribs & Terminal Tier 3 Foliation
+      const bossR = R * (0.22 + simState.w1 * 0.14);
+      const frameR = R * 0.66;
+      const leafLen = R * (0.14 + simState.w3 * 0.10);
+
+      for (let i = 0; i < n2; i++) {
+        const th = (i / n2) * Math.PI * 2 - Math.PI / 2 + simState.theta * 0.15;
+        const thNext = ((i + 1) / n2) * Math.PI * 2 - Math.PI / 2 + simState.theta * 0.15;
+        const thMid = (th + thNext) * 0.5;
+
+        const x0 = Math.cos(th) * bossR * 0.75;
+        const y0 = Math.sin(th) * bossR * 0.75;
+        const x1 = Math.cos(th) * frameR;
+        const y1 = Math.sin(th) * frameR;
+
+        // Cusp arch between adjacent ribs
+        const ax0 = Math.cos(th) * frameR * 0.92;
+        const ay0 = Math.sin(th) * frameR * 0.92;
+        const ax1 = Math.cos(thNext) * frameR * 0.92;
+        const ay1 = Math.sin(thNext) * frameR * 0.92;
+        const apexX = Math.cos(thMid) * R * 0.93;
+        const apexY = Math.sin(thMid) * R * 0.93;
+
+        ctx.beginPath();
+        ctx.moveTo(ax0, ay0);
+        ctx.quadraticCurveTo(Math.cos(thMid) * frameR * 0.75, Math.sin(thMid) * frameR * 0.75, apexX, apexY);
+        ctx.quadraticCurveTo(Math.cos(thMid) * frameR * 0.75, Math.sin(thMid) * frameR * 0.75, ax1, ay1);
+        ctx.strokeStyle = 'rgba(237, 232, 220, 0.55)';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        // Primary structural rib
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.strokeStyle = '#d4af37';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Tier 3 Terminal leaves at tip
+        for (let k = 0; k < n3; k++) {
+          const tNorm = n3 === 1 ? 0 : (k / (n3 - 1)) - 0.5;
+          const la = th + tNorm * 1.15;
+          const lx = x1 + Math.cos(la) * leafLen;
+          const ly = y1 + Math.sin(la) * leafLen;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(lx, ly);
+          ctx.strokeStyle = '#6ea38d';
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(lx, ly, 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = '#6ea38d';
+          ctx.fill();
+        }
+      }
+
+      // Tier 1 Central Boss Petals
+      for (let j = 0; j < n1; j++) {
+        const phi = (j / n1) * Math.PI * 2 - Math.PI / 2 - simState.theta * 0.15;
+        const px = Math.cos(phi) * bossR;
+        const py = Math.sin(phi) * bossR;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(px, py);
+        ctx.strokeStyle = '#f3d46b';
+        ctx.lineWidth = 1.35;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#0b0c12';
+      ctx.fill();
+      ctx.strokeStyle = '#f3d46b';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // (b) Fourier Cycle-Ring & Golden Dust Midpoint Manifold Preview
+    function renderFourierMidpointPreview() {
+      const canvas = document.getElementById('canvas-fourier');
+      const { ctx, w, h } = prepHiDPICanvas(canvas);
+
+      ctx.fillStyle = '#0b0c12';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const R = Math.min(w, h) * 0.42;
+      ctx.translate(cx, cy);
+
+      // Sample 140 boundary points
+      const steps = 140;
+      const pts = [];
+      let maxR = 0.4;
+      for (let i = 0; i <= steps; i++) {
+        const th = (i / steps) * Math.PI * 2;
+        const p = evaluateHarmonicPoint(th);
+        const r = Math.hypot(p.x, p.y);
+        if (r > maxR) maxR = r;
+        pts.push(p);
+      }
+
+      const scale = (R * 0.88) / maxR;
+
+      // Concentric prime cycle-rings
+      [1.0, 0.76, 0.54].forEach((f, idx) => {
+        ctx.beginPath();
+        ctx.arc(0, 0, R * f, 0, Math.PI * 2);
+        ctx.strokeStyle = idx === 0
+          ? 'rgba(212, 175, 55, 0.24)'
+          : 'rgba(110, 163, 141, 0.18)';
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+      });
+
+      // Golden Dust Midpoint Cloud M = 0.5 * (z_i + z_j)
+      let sumSpan = 0;
+      let sumSq = 0;
+      const pairCount = 320;
+      const phi1 = 0.6180339887;
+      const phi2 = 0.7548776662;
+
+      for (let i = 0; i < pairCount; i++) {
+        const idx1 = Math.floor(((i * phi1) % 1) * steps);
+        const idx2 = Math.floor((((i + 0.5) * phi2) % 1) * steps);
+        const p1 = pts[idx1];
+        const p2 = pts[idx2];
+
+        const mx = 0.5 * (p1.x + p2.x);
+        const my = 0.5 * (p1.y + p2.y);
+        const span = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+        sumSpan += span;
+        sumSq += mx * mx + my * my;
+
+        const wave = Math.sin(simState.theta * 2.2 + i * 0.37) * 2.2;
+        const px = mx * scale;
+        const py = -my * scale - wave;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 1.15, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(243, 212, 107, 0.38)';
+        ctx.fill();
+      }
+
+      const spread = Math.sqrt(sumSq / pairCount);
+      const tension = sumSpan / pairCount;
+      document.getElementById('caption-fourier').textContent =
+        `Caustic Spread: ${spread.toFixed(2)} · Tension: ${tension.toFixed(2)}`;
+
+      // Closed Fourier Boundary Curve
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        const px = p.x * scale;
+        const py = -p.y * scale;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.strokeStyle = '#f3d46b';
+      ctx.lineWidth = 1.65;
+      ctx.stroke();
+
+      // Active Spinning Phasor Arm
+      const curr = evaluateHarmonicPoint(simState.theta);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(curr.x * scale, -curr.y * scale);
+      ctx.strokeStyle = '#38d399';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(curr.x * scale, -curr.y * scale, 3.0, 0, Math.PI * 2);
+      ctx.fillStyle = '#fffbeb';
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // (c) Coupled Quadratic Julia Boundary Preview
+    const juliaBuffer = document.createElement('canvas');
+    juliaBuffer.width = 132;
+    juliaBuffer.height = 132;
+    const juliaBufCtx = juliaBuffer.getContext('2d');
+    let lastJuliaKey = '';
+
+    function renderCoupledJuliaPreview() {
+      const canvas = document.getElementById('canvas-julia');
+      const { ctx, w, h } = prepHiDPICanvas(canvas);
+
+      const hPt = evaluateHarmonicPoint(simState.theta);
+      const liveCre = simState.baseCre + simState.alpha * hPt.attX;
+      const liveCim = simState.baseCim + simState.alpha * hPt.attY;
+
+      const sign = liveCim >= 0 ? '+' : '-';
+      document.getElementById('caption-julia').textContent =
+        `c = ${liveCre.toFixed(3)} ${sign} ${Math.abs(liveCim).toFixed(3)}i`;
+
+      const key = `${liveCre.toFixed(3)}_${liveCim.toFixed(3)}`;
+      if (key !== lastJuliaKey) {
+        lastJuliaKey = key;
+        const bw = juliaBuffer.width;
+        const bh = juliaBuffer.height;
+        const img = juliaBufCtx.createImageData(bw, bh);
+        const data = img.data;
+        const maxIter = 58;
+
+        let ptr = 0;
+        for (let py = 0; py < bh; py++) {
+          const z0i = 1.25 - (py / bh) * 2.5;
+          for (let px = 0; px < bw; px++) {
+            let zr = -1.25 + (px / bw) * 2.5;
+            let zi = z0i;
+            let iter = 0;
+            let mag2 = 0;
+
+            while (iter < maxIter) {
+              const zr2 = zr * zr;
+              const zi2 = zi * zi;
+              mag2 = zr2 + zi2;
+              if (mag2 > 16) break;
+              zi = 2 * zr * zi + liveCim;
+              zr = zr2 - zi2 + liveCre;
+              iter++;
+            }
+
+            if (iter >= maxIter) {
+              data[ptr++] = 16;
+              data[ptr++] = 68;
+              data[ptr++] = 74;
+              data[ptr++] = 255;
+            } else {
+              const t = Math.pow(iter / maxIter, 0.58);
+              data[ptr++] = Math.round(16 + t * 225);
+              data[ptr++] = Math.round(12 + t * 212);
+              data[ptr++] = Math.round(38 + (1 - Math.abs(t - 0.5) * 2) * 115);
+              data[ptr++] = 255;
+            }
+          }
+        }
+        juliaBufCtx.putImageData(img, 0, 0);
+      }
+
+      ctx.drawImage(juliaBuffer, 0, 0, w, h);
+
+      // Subtle crosshair for live c on the complex plane
+      const cx = ((liveCre + 1.25) / 2.5) * w;
+      const cy = ((1.25 - liveCim) / 2.5) * h;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.0, 0, Math.PI * 2);
+      ctx.strokeStyle = '#f3d46b';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.restore();
+      return { liveCre, liveCim };
+    }
+
+    // =========================================================================
+    // 5. MATRIX TABLE, SPECTRUM BARS & BENCH LOG RENDERING
+    // =========================================================================
+    function renderEigenSpectrumUI() {
+      const { enriched, fiedlerRatio, ratioStr } = computeSpectralMetrics();
+
+      document.getElementById('telemetry-fiedler').textContent =
+        `Fiedler λ₂/λ_max: ${fiedlerRatio.toFixed(3)}`;
+      document.getElementById('telemetry-ratios').textContent = ratioStr;
+
+      const grid = document.getElementById('eigen-spectrum-grid');
+      grid.innerHTML = enriched.map(item => `
+        <div class="rounded-lg bg-[#11131d] border border-[#292e42] p-2.5 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-medium text-[#ede8dc]">${item.label}</span>
+            <span class="font-mono-tech text-[#9a96a8]">${item.energyPct}%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-[#22273a] overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-150" style="width: ${item.energyPct}%; background: ${item.color};"></div>
+          </div>
+          <div class="flex justify-between font-mono-tech text-[10px] text-[#9a96a8]">
+            <span>λₖ/λ₂: <strong style="color:${item.color};">${item.ratioToLambda2.toFixed(2)}</strong></span>
+            <span>w_${item.p}: ${item.w.toFixed(2)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCorrespondenceMatrix() {
+      const query = (document.getElementById('matrix-search').value || '').toLowerCase().trim();
+      const domainFilter = document.getElementById('matrix-domain-filter').value;
+
+      const filtered = CORRESPONDENCE_ROWS.filter(row => {
+        if (domainFilter !== 'all' && row.id !== domainFilter) return false;
+        if (!query) return true;
+        const blob = `${row.domain} ${row.file} ${row.generators} ${row.modulators} ${row.normalization} ${row.threshold} ${row.transfer}`.toLowerCase();
+        return blob.includes(query);
+      });
+
+      const tbody = document.getElementById('correspondence-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-6 px-4 text-center text-[#9a96a8]">
+              No correspondence rows matched "${query}". Try searching for "prime", "cusp", "Fiedler", or "Julia".
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(row => `
+        <tr class="hover:bg-[#151824] transition align-top">
+          <td class="py-3.5 px-3.5">
+            <div class="font-semibold text-[#ede8dc] leading-snug" style="color: ${row.accent};">${row.domain}</div>
+            <div class="font-mono-tech text-[10px] text-[#9a96a8] mt-1">${row.file}</div>
+          </td>
+          <td class="py-3.5 px-3.5 text-[#ede8dc]/90 leading-relaxed">${row.generators}</td>
+          <td class="py-3.5 px-3.5 text-[#9a96a8] leading-relaxed">${row.modulators}</td>
+          <td class="py-3.5 px-3.5 font-mono-tech text-[11px] text-[#ede8dc]/90 leading-relaxed">${row.normalization}</td>
+          <td class="py-3.5 px-3.5 text-[#9a96a8] leading-relaxed">${row.threshold}</td>
+          <td class="py-3.5 px-3.5">
+            <code class="block font-mono-tech text-[11px] p-2 rounded-lg bg-[#151824] border border-[#292e42] text-[#f3d46b] leading-snug">
+              ${row.transfer}
+            </code>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function filterCorrespondenceMatrix() {
+      renderCorrespondenceMatrix();
+    }
+
+    // =========================================================================
+    // 6. PERSISTENT BENCH PROTOCOL LOGGER & EXPORTERS (.MD & .JSON)
+    // =========================================================================
+    function loadBenchLogFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            simState.benchLog = parsed;
+          }
+        }
+      } catch (e) {
+        simState.benchLog = [];
+      }
+
+      if (simState.benchLog.length === 0) {
+        logCurrentStateToLedger(true);
+      } else {
+        renderBenchLogTable();
+      }
+    }
+
+    function saveBenchLogToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(simState.benchLog));
+      } catch (e) {
+        // Ignore storage quota restrictions
+      }
+    }
+
+    function logCurrentStateToLedger(silent = false) {
+      const { fiedlerRatio, ratioStr } = computeSpectralMetrics();
+      const { seriesRatio, factorization } = deriveGothicPrimeSeries();
+      const hPt = evaluateHarmonicPoint(simState.theta);
+      const liveCre = simState.baseCre + simState.alpha * hPt.attX;
+      const liveCim = simState.baseCim + simState.alpha * hPt.attY;
+      const sign = liveCim >= 0 ? '+' : '-';
+
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 8);
+
+      const entry = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        timestamp: timeStr,
+        tag: simState.regimeLabel,
+        gothicSeries: seriesRatio,
+        gothicFactorization: factorization,
+        weights: `${simState.w1.toFixed(2)} : ${simState.w2.toFixed(2)} : ${simState.w3.toFixed(2)} : ${simState.w5.toFixed(2)}`,
+        normalizedRatios: ratioStr,
+        mult: simState.mult,
+        alpha: simState.alpha,
+        w1: simState.w1,
+        w2: simState.w2,
+        w3: simState.w3,
+        w5: simState.w5,
+        baseCre: simState.baseCre,
+        baseCim: simState.baseCim,
+        liveC: `${liveCre.toFixed(4)} ${sign} ${Math.abs(liveCim).toFixed(4)}i`,
+        fiedler: fiedlerRatio.toFixed(3)
+      };
+
+      simState.benchLog.unshift(entry);
+      if (simState.benchLog.length > 25) {
+        simState.benchLog.pop();
+      }
+
+      saveBenchLogToStorage();
+      renderBenchLogTable();
+      if (!silent) {
+        showToast(`Logged state (${entry.tag} · ${seriesRatio}) to Bench Ledger.`);
+      }
+    }
+
+    function restoreBenchEntry(id) {
+      const entry = simState.benchLog.find(item => item.id === id);
+      if (!entry) return;
+
+      simState.w1 = entry.w1;
+      simState.w2 = entry.w2;
+      simState.w3 = entry.w3;
+      simState.w5 = entry.w5;
+      simState.mult = entry.mult;
+      simState.alpha = entry.alpha;
+      simState.baseCre = entry.baseCre;
+      simState.baseCim = entry.baseCim;
+      simState.regimeLabel = entry.tag;
+
+      syncSimulatorControlsToState();
+      renderEigenSpectrumUI();
+      showToast(`Restored bench state: ${entry.tag}`);
+    }
+
+    function clearBenchLog() {
+      simState.benchLog = [];
+      saveBenchLogToStorage();
+      renderBenchLogTable();
+      showToast('Cleared Bench Protocol Log.');
+    }
+
+    function renderBenchLogTable() {
+      const tbody = document.getElementById('bench-log-tbody');
+      if (simState.benchLog.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-5 px-3 text-center text-[#9a96a8]">
+              No logged states yet. Click "+ Capture Active State" above to record an experiment snapshot.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = simState.benchLog.map(item => `
+        <tr class="hover:bg-[#151824] transition">
+          <td class="py-2.5 px-3">
+            <div class="text-[#ede8dc] font-semibold">${item.tag}</div>
+            <div class="text-[10px] text-[#9a96a8]">${item.timestamp} · Gothic ${item.gothicSeries || '3:6:5'}</div>
+          </td>
+          <td class="py-2.5 px-3 text-[#f3d46b]">${item.weights}</td>
+          <td class="py-2.5 px-3 text-[#ede8dc]">${item.mult}× · α=${item.alpha.toFixed(3)}</td>
+          <td class="py-2.5 px-3 text-[#38d399]">${item.liveC}</td>
+          <td class="py-2.5 px-3 text-[#6ea38d]">${item.fiedler}</td>
+          <td class="py-2.5 px-3 text-right">
+            <button onclick="restoreBenchEntry(${item.id})"
+              class="text-[10px] px-2 py-1 rounded bg-[#171a27] hover:bg-[#d4af37]/20 text-[#f3d46b] border border-[#292e42] hover:border-[#d4af37]/50 transition cursor-pointer">
+              Restore
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function exportMarkdownLedger() {
+      const { fiedlerRatio, ratioStr } = computeSpectralMetrics();
+      const { seriesRatio, factorization } = deriveGothicPrimeSeries();
+      const lines = [
+        '# Eigenvalue Correspondence Matrix & Structural Ledger',
+        `Generated: ${new Date().toISOString()}`,
+        '',
+        '## Active Studio State',
+        `- **Regime:** ${simState.regimeLabel}`,
+        `- **Gothic Prime Series:** ${factorization} = ${seriesRatio}`,
+        `- **Prime Weights (w1 : w2 : w3 : w5):** ${simState.w1.toFixed(2)} : ${simState.w2.toFixed(2)} : ${simState.w3.toFixed(2)} : ${simState.w5.toFixed(2)}`,
+        `- **Normalized Ratios:** ${ratioStr}`,
+        `- **Subdivision Multiplier:** ${simState.mult}x`,
+        `- **Julia Coupling Sensitivity (alpha):** ${simState.alpha.toFixed(3)}`,
+        `- **Fiedler Algebraic Connectivity (lambda_2 / lambda_max):** ${fiedlerRatio.toFixed(3)}`,
+        '',
+        '## Cross-Domain Correspondence Matrix',
+        '| Domain | Invariant Generators | Continuous Modulators | Normalization Law | Stability Threshold | Transfer Formula |',
+        '| :--- | :--- | :--- | :--- | :--- | :--- |'
+      ];
+
+      CORRESPONDENCE_ROWS.forEach(r => {
+        lines.push(`| ${r.domain} | ${r.generators} | ${r.modulators} | ${r.normalization} | ${r.threshold} | \`${r.transfer}\` |`);
+      });
+
+      if (simState.benchLog.length > 0) {
+        lines.push('', '## Logged Bench Snapshots', '| Timestamp | Tag | Gothic Series | Weights | Mult & Alpha | Live Julia c | Fiedler Ratio |', '| :--- | :--- | :--- | :--- | :--- | :--- | :--- |');
+        simState.benchLog.forEach(b => {
+          lines.push(`| ${b.timestamp} | ${b.tag} | ${b.gothicSeries || '3:6:5'} | ${b.weights} | ${b.mult}x, alpha=${b.alpha.toFixed(3)} | ${b.liveC} | ${b.fiedler} |`);
+        });
+      }
+
+      downloadTextFile(lines.join('\n'), 'eigenvalue_correspondence_ledger.md', 'text/markdown;charset=utf-8');
+      showToast('Exported eigenvalue_correspondence_ledger.md');
+    }
+
+    function exportJSONSchema() {
+      const { enriched, fiedlerRatio, ratioStr } = computeSpectralMetrics();
+      const { seriesRatio, factorization } = deriveGothicPrimeSeries();
+      const payload = {
+        schemaVersion: '1.0.0',
+        title: 'Eigenvalue Correspondence Matrix & Structural Ledger',
+        generatedAt: new Date().toISOString(),
+        invariantPrimeSeeds: [1, 2, 3, 5],
+        activeState: {
+          regimeLabel: simState.regimeLabel,
+          gothicPrimeSeries: seriesRatio,
+          gothicFactorization: factorization,
+          subdivisionMultiplier: simState.mult,
+          weights: { w1: simState.w1, w2: simState.w2, w3: simState.w3, w5: simState.w5 },
+          normalizedRatios: ratioStr,
+          juliaAnchor: { re: simState.baseCre, im: simState.baseCim },
+          couplingSensitivityAlpha: simState.alpha,
+          fiedlerConnectivityRatio: Number(fiedlerRatio.toFixed(4)),
+          eigenmodes: enriched
+        },
+        correspondenceMatrix: CORRESPONDENCE_ROWS,
+        loggedBenchSnapshots: simState.benchLog
+      };
+
+      downloadTextFile(JSON.stringify(payload, null, 2), 'eigenvalue_correspondence_schema.json', 'application/json;charset=utf-8');
+      showToast('Exported eigenvalue_correspondence_schema.json');
+    }
+
+    function downloadTextFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 7. SIMULATOR CONTROLS & ANIMATION LOOP
+    // =========================================================================
+    function onSimParamChange() {
+      simState.w1 = parseFloat(document.getElementById('slider-w1').value);
+      simState.w2 = parseFloat(document.getElementById('slider-w2').value);
+      simState.w3 = parseFloat(document.getElementById('slider-w3').value);
+      simState.w5 = parseFloat(document.getElementById('slider-w5').value);
+      simState.alpha = parseFloat(document.getElementById('slider-alpha').value);
+      simState.regimeLabel = 'Custom Prime Balance';
+
+      document.querySelectorAll('.sim-preset-btn').forEach(btn => btn.classList.remove('pill-gold-active'));
+      updateSliderLabels();
+      renderEigenSpectrumUI();
+    }
+
+    function updateSliderLabels() {
+      document.getElementById('val-w1').textContent = simState.w1.toFixed(2);
+      document.getElementById('val-w2').textContent = simState.w2.toFixed(2);
+      document.getElementById('val-w3').textContent = simState.w3.toFixed(2);
+      document.getElementById('val-w5').textContent = simState.w5.toFixed(2);
+      document.getElementById('val-alpha').textContent = simState.alpha.toFixed(3);
+    }
+
+    function syncSimulatorControlsToState() {
+      document.getElementById('slider-w1').value = simState.w1;
+      document.getElementById('slider-w2').value = simState.w2;
+      document.getElementById('slider-w3').value = simState.w3;
+      document.getElementById('slider-w5').value = simState.w5;
+      document.getElementById('slider-alpha').value = simState.alpha;
+
+      [1, 2, 3].forEach(m => {
+        document.getElementById(`mult-${m}`).classList.toggle('pill-gold-active', simState.mult === m);
+      });
+      updateSliderLabels();
+    }
+
+    function setSubMultiplier(m) {
+      simState.mult = m;
+      [1, 2, 3].forEach(val => {
+        document.getElementById(`mult-${val}`).classList.toggle('pill-gold-active', val === m);
+      });
+      renderEigenSpectrumUI();
+    }
+
+    function applySimulatorPreset(key) {
+      document.querySelectorAll('.sim-preset-btn').forEach(btn => btn.classList.remove('pill-gold-active'));
+      const activeBtn = document.getElementById(`sim-preset-${key}`);
+      if (activeBtn) activeBtn.classList.add('pill-gold-active');
+
+      if (key === 'triad') {
+        simState.w1 = 1.00;
+        simState.w2 = 0.50;
+        simState.w3 = 0.33;
+        simState.w5 = 0.20;
+        simState.mult = 1;
+        simState.alpha = 0.045;
+        simState.baseCre = -0.5125;
+        simState.baseCim = 0.5213;
+        simState.regimeLabel = 'Canonical 1 : ½ : ⅓ : ⅕';
+      } else if (key === 'dyadic') {
+        simState.w1 = 0.45;
+        simState.w2 = 0.88;
+        simState.w3 = 0.12;
+        simState.w5 = 0.08;
+        simState.mult = 1;
+        simState.alpha = 0.035;
+        simState.baseCre = -1.0000;
+        simState.baseCim = 0.0000;
+        simState.regimeLabel = 'Prime 2 Basilica (p=2)';
+      } else if (key === 'triadic') {
+        simState.w1 = 0.42;
+        simState.w2 = 0.14;
+        simState.w3 = 0.86;
+        simState.w5 = 0.12;
+        simState.mult = 1;
+        simState.alpha = 0.030;
+        simState.baseCre = -0.1226;
+        simState.baseCim = 0.7449;
+        simState.regimeLabel = 'Prime 3 Rabbit (p=3)';
+      } else if (key === 'quintic') {
+        simState.w1 = 0.38;
+        simState.w2 = 0.16;
+        simState.w3 = 0.14;
+        simState.w5 = 0.88;
+        simState.mult = 1;
+        simState.alpha = 0.025;
+        simState.baseCre = -0.5490;
+        simState.baseCim = 0.5310;
+        simState.regimeLabel = 'Prime 5 Star (p=5)';
+      }
+
+      lastJuliaKey = '';
+      syncSimulatorControlsToState();
+      renderEigenSpectrumUI();
+      showToast(`Loaded regime: ${simState.regimeLabel}`);
+    }
+
+    function toggleSimMotion() {
+      simState.playing = !simState.playing;
+      document.getElementById('btn-sim-motion').textContent = simState.playing ? 'Pause Phase θ' : 'Resume Phase θ';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-2');
+      }, 2600);
+    }
+
+    let lastTs = 0;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (simState.playing) {
+        simState.theta = (simState.theta + dt * 0.85) % (Math.PI * 2);
+      }
+
+      renderGothicPreview();
+      renderFourierMidpointPreview();
+      renderCoupledJuliaPreview();
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncSimulatorControlsToState();
+      renderEigenSpectrumUI();
+      renderCorrespondenceMatrix();
+      loadBenchLogFromStorage();
+      requestAnimationFrame(animationLoop);
+    });
+  </script>
+</body>
+</html>

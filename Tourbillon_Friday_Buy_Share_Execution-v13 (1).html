@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tourbillon Ver. 3.1 — Sell List &amp; Buy Execution Console (v13)</title>
+  <style>
+    :root {
+      --bg: #090c10;
+      --panel: #121821;
+      --panel-alt: #18202c;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #273244;
+      --brass: #d4a359;
+      --slate: #4f779d;
+      --green-bg: rgba(16, 185, 129, 0.16);
+      --green-ink: #34d399;
+      --green-bd: rgba(16, 185, 129, 0.45);
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --amber-ink: #fbbf24;
+      --amber-bd: rgba(245, 158, 11, 0.45);
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --red-ink: #f87171;
+      --red-bd: rgba(239, 68, 68, 0.45);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: #06080b;
+      color: var(--ink);
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      border-top: 3px solid var(--brass);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      color: var(--brass);
+      letter-spacing: 0.01em;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 20px 28px 44px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      color: var(--brass);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .slider-group {
+      margin-bottom: 14px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .slider-val {
+      font-weight: 700;
+      color: var(--brass);
+      font-variant-numeric: tabular-nums;
+    }
+    .slider-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--brass);
+      cursor: pointer;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-row label { cursor: pointer; color: var(--ink); flex: 1; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--slate);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi .lbl { font-size: 0.73rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi .num { font-size: 1.25rem; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .kpi .sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    th {
+      background: var(--panel-alt);
+      color: var(--brass);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+    tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.015);
+    }
+    tfoot td {
+      background: var(--panel-alt);
+      font-weight: 700;
+      color: var(--brass);
+      border-top: 2px solid var(--brass);
+    }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2), th:nth-child(10), td:nth-child(10), th:nth-child(11), td:nth-child(11), th:nth-child(9), td:nth-child(9) {
+      text-align: left;
+    }
+    .table-wrap {
+      max-height: 480px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .b-buy { background: var(--green-bg); color: var(--green-ink); border-color: var(--green-bd); }
+    .b-sell { background: var(--amber-bg); color: var(--amber-ink); border-color: var(--amber-bd); }
+    .b-excl { background: var(--red-bg); color: var(--red-ink); border-color: var(--red-bd); }
+    .btn-confirm {
+      background: var(--panel-alt);
+      color: var(--amber-ink);
+      border: 1px solid var(--amber-bd);
+      border-radius: 5px;
+      padding: 3px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-confirm:hover:not(:disabled) {
+      background: var(--amber-bg);
+    }
+    .btn-confirm.confirmed {
+      background: var(--green-bg);
+      color: var(--green-ink);
+      border-color: var(--green-bd);
+    }
+    .btn-confirm:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .note-box {
+      background: var(--panel-alt);
+      border-left: 3px solid var(--brass);
+      padding: 9px 12px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .cash-banner {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--green-ink);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .cash-banner h2 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      color: var(--green-ink);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Tourbillon Ver. 3.1 — Friday Sell &amp; Buy Execution Console</h1>
+      <p>Workbook: Tourbillon Ver. 3.1 (Joint Projects) • Buy List Sorted by Gauge Index Ascending • No Exclusions on Sell List • Exclusions &amp; Weight Cap Retained on Buy List</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="layout">
+      <aside>
+        <div class="card">
+          <h2>Interactive Filter Sliders</h2>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <span>%age Share No. to Sell</span>
+              <span class="slider-val" id="valSellPct">20%</span>
+            </div>
+            <input type="range" id="sliderSellPct" min="10" max="50" step="1" value="20" />
+            <div class="slider-sub">Range: 10% to 50% (default 20%) — ROUNDUP whole shares held</div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <span>Min Released Sell (£)</span>
+              <span class="slider-val" id="valMinRelSell">£50.00</span>
+            </div>
+            <input type="range" id="sliderMinRelSell" min="0" max="100" step="1" value="50" />
+            <div class="slider-sub">Range: £0 to £100 (default £50) — blocks small-value share sales below threshold</div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <span>Top Gauge Index Buys Available</span>
+              <span class="slider-val" id="valTopBuys">12</span>
+            </div>
+            <input type="range" id="sliderTopBuys" min="0" max="25" step="1" value="12" />
+            <div class="slider-sub">Range: 0 to 25 (all TOP GAUGE BUY rows on the HTML sheet)</div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <span>Bottom Gauge Index Sell Count Limit</span>
+              <span class="slider-val" id="valBottomGauge">6</span>
+            </div>
+            <input type="range" id="sliderBottomGauge" min="0" max="25" step="1" value="6" />
+            <div class="slider-sub">Range: 0 to 25 (default 6) — selects Sell status rows in Sell List</div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <span>Max Share Weight Cap (% Total Shares — Buy List Only)</span>
+              <span class="slider-val" id="valWtCap">25%</span>
+            </div>
+            <input type="range" id="sliderWtCap" min="10" max="50" step="1" value="25" />
+            <div class="slider-sub">Range: 10% to 50% (default 25%) — applies to Buy List only</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Available Buy Cash &amp; Rules</h2>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <span>Base Cash Pot (£)</span>
+              <span class="slider-val" id="valBaseCash">£5,000.00</span>
+            </div>
+            <input type="range" id="sliderBaseCash" min="0" max="25000" step="50" value="5000" />
+            <div class="slider-sub">£5,000 base pot + sum of confirmed released sells</div>
+          </div>
+
+          <div class="toggle-row">
+            <label for="chkWkCap">Enforce Friday 12-Buy / 12-Sell Cap</label>
+            <input type="checkbox" id="chkWkCap" checked />
+          </div>
+          <div class="toggle-row">
+            <label for="chkExclBuy">Exclude MTLN &amp; III on Buy List</label>
+            <input type="checkbox" id="chkExclBuy" checked />
+          </div>
+          <div class="toggle-row">
+            <label for="chkMutualEx">Enforce Mutual Exclusivity (No Dual Buy/Sell)</label>
+            <input type="checkbox" id="chkMutualEx" checked />
+          </div>
+
+          <div class="note-box">
+            <strong>Buy List Order:</strong> Sorted by Gauge Index ascending, with exclusions and weight cap retained.
+          </div>
+
+          <div class="toggle-row" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+            <label for="chkAttnNWG"><strong>NWG Attention Flag:</strong> Skip NWG Tomorrow</label>
+            <input type="checkbox" id="chkAttnNWG" checked />
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <div class="kpis">
+          <div class="kpi" style="border-top-color:#f59e0b;">
+            <div class="lbl">Confirmed Sales</div>
+            <div class="num" id="kpiConfirmedCnt">0</div>
+            <div class="sub" id="kpiSellShSum">Total sell shares: 0</div>
+          </div>
+          <div class="kpi" style="border-top-color:#10b981;">
+            <div class="lbl">Active Buy Tickets</div>
+            <div class="num" id="kpiBuyCnt">0</div>
+            <div class="sub" id="kpiBuyAlloc">£0.00 total est. buy</div>
+          </div>
+          <div class="kpi" style="border-top-color:#34d399;">
+            <div class="lbl">Available Buy Cash (£)</div>
+            <div class="num" id="kpiBuyCash">£5,000.00</div>
+            <div class="sub" id="kpiSellRelSum">Confirmed sells: £0.00</div>
+          </div>
+          <div class="kpi" style="border-top-color:#ef4444;">
+            <div class="lbl">Filtered Out (Buy List)</div>
+            <div class="num" id="kpiFiltered">0</div>
+            <div class="sub">Excluded or over Buy weight cap</div>
+          </div>
+        </div>
+
+        <!-- 1. SELL LIST AT TOP (NO EXCLUSIONS & NO WEIGHT CAP FILTER) -->
+        <div class="card">
+          <h2>1. Sell List — Sorted by Gauge Index Descending (No Exclusions)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticker</th>
+                  <th>Held Sh</th>
+                  <th>Sell Sh (ROUNDUP)</th>
+                  <th>Price (p)</th>
+                  <th>Hold Val (£)</th>
+                  <th>Share Wt %</th>
+                  <th>Gauge Index</th>
+                  <th>Released Sell £</th>
+                  <th>Sell Status</th>
+                  <th>Confirm Sale</th>
+                </tr>
+              </thead>
+              <tbody id="sellBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. AVAILABLE BUY CASH AND RELEASED SELL BREAKDOWN -->
+        <div class="cash-banner">
+          <h2>2. Available Buy Cash &amp; Released Sell Breakdown</h2>
+          <div class="kpis" style="margin-bottom:0;">
+            <div class="kpi" style="border-top-color:#4f779d;">
+              <div class="lbl">Base Cash (£5k Default)</div>
+              <div class="num" id="cashBaseOut">£5,000.00</div>
+              <div class="sub">Fixed base cash pot</div>
+            </div>
+            <div class="kpi" style="border-top-color:#f59e0b;">
+              <div class="lbl">Confirmed Released Sells</div>
+              <div class="num" id="cashReleasedOut">£0.00</div>
+              <div class="sub" id="cashSellShSub">Sell Sh × Price (£) confirmed</div>
+            </div>
+            <div class="kpi" style="border-top-color:#10b981;">
+              <div class="lbl">Available Buy Cash (£5k + Sells)</div>
+              <div class="num" id="cashTotalBuyOut">£5,000.00</div>
+              <div class="sub">Base £5k + Confirmed Released Sells</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. BUY LIST SORTED BY GAUGE INDEX ASCENDING -->
+        <div class="card">
+          <h2>3. Buy List — Sorted by Gauge Index Ascending (Exclusions &amp; Weight Cap Retained)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticker</th>
+                  <th>Held Sh</th>
+                  <th>Price (p)</th>
+                  <th>Hold Val (£)</th>
+                  <th>Share Wt %</th>
+                  <th>Av Index</th>
+                  <th>Gauge Index</th>
+                  <th>Est. Buy £ (ROUNDDOWN)</th>
+                  <th>Status / Guardrail</th>
+                </tr>
+              </thead>
+              <tbody id="buyBody"></tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="7"><strong>Total Estimated Buy (£)</strong></td>
+                  <td id="buyTotalFoot">£0.00</td>
+                  <td>Sum of Est. Buy £</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const workbookSource = {
+      name: "Tourbillon Ver. 3.1",
+      folder: "Selena & Clara - Joint Projects",
+      tabs: ["LIVE-DRAFT", "Frustum", "INPUT-FTSE100-Prices", "OUTPUT", "Trades 212 Records"]
+    };
+    const rows = [{"rec": "1", "ticker": "AAF", "shares": 2, "avg_buy_p": 275.0, "live_p": 278.0, "av_idx": 20.0, "gauge_idx": 1.014, "sheet_action": "SELL"}, {"rec": "2", "ticker": "AAL", "shares": 0, "avg_buy_p": 0.0, "live_p": 3547.0, "av_idx": 980.0, "gauge_idx": 0.834, "sheet_action": "BUY"}, {"rec": "3", "ticker": "ABDN", "shares": 0, "avg_buy_p": 0.0, "live_p": 237.6, "av_idx": 0.0, "gauge_idx": 0.911, "sheet_action": "BUY"}, {"rec": "4", "ticker": "ABF", "shares": 0, "avg_buy_p": 0.0, "live_p": 1952.0, "av_idx": 318.0, "gauge_idx": 0.924, "sheet_action": "BUY"}, {"rec": "5", "ticker": "ADM", "shares": 0, "avg_buy_p": 0.0, "live_p": 3988.0, "av_idx": 742.0, "gauge_idx": 0.996, "sheet_action": "BUY"}, {"rec": "6", "ticker": "ALW", "shares": 4, "avg_buy_p": 1378.0, "live_p": 1358.5, "av_idx": 73.0, "gauge_idx": 0.993, "sheet_action": "BUY"}, {"rec": "7", "ticker": "ANTO", "shares": 53, "avg_buy_p": 2719.64, "live_p": 2914.0, "av_idx": 971.0, "gauge_idx": 0.992, "sheet_action": "BUY"}, {"rec": "8", "ticker": "BAB", "shares": 0, "avg_buy_p": 0.0, "live_p": 546.0, "av_idx": 246.0, "gauge_idx": 0.841, "sheet_action": "BUY"}, {"rec": "9", "ticker": "BARC", "shares": 8, "avg_buy_p": 409.38, "live_p": 412.9, "av_idx": 48.0, "gauge_idx": 1.015, "sheet_action": "SELL"}, {"rec": "10", "ticker": "BATS", "shares": 0, "avg_buy_p": 0.0, "live_p": 14484.0, "av_idx": 529.0, "gauge_idx": 0.884, "sheet_action": "BUY"}, {"rec": "11", "ticker": "BBOX", "shares": 0, "avg_buy_p": 0.0, "live_p": 2053.0, "av_idx": 5.0, "gauge_idx": 0.991, "sheet_action": "BUY"}, {"rec": "12", "ticker": "BBY", "shares": 0, "avg_buy_p": 0.0, "live_p": 1184.5, "av_idx": 260.0, "gauge_idx": 0.749, "sheet_action": "BUY"}, {"rec": "13", "ticker": "BGEO", "shares": 0, "avg_buy_p": 0.0, "live_p": 412.1, "av_idx": 5893.0, "gauge_idx": 0.665, "sheet_action": "BUY"}, {"rec": "14", "ticker": "BLND", "shares": 0, "avg_buy_p": 0.0, "live_p": 4608.0, "av_idx": 35.0, "gauge_idx": 0.967, "sheet_action": "BUY"}, {"rec": "15", "ticker": "BNZL", "shares": 0, "avg_buy_p": 0.0, "live_p": 144.2, "av_idx": 662.0, "gauge_idx": 0.975, "sheet_action": "BUY"}, {"rec": "16", "ticker": "BRBY", "shares": 0, "avg_buy_p": 0.0, "live_p": 938.0, "av_idx": 153.0, "gauge_idx": 0.986, "sheet_action": "BUY"}, {"rec": "17", "ticker": "BT.A", "shares": 0, "avg_buy_p": 0.0, "live_p": 12040.0, "av_idx": 38.0, "gauge_idx": 0.89, "sheet_action": "BUY"}, {"rec": "18", "ticker": "BTRW", "shares": 0, "avg_buy_p": 0.0, "live_p": 427.0, "av_idx": 85.0, "gauge_idx": 0.948, "sheet_action": "BUY"}, {"rec": "19", "ticker": "CCC", "shares": 0, "avg_buy_p": 0.0, "live_p": 2968.0, "av_idx": 2555.0, "gauge_idx": 0.66, "sheet_action": "BUY"}, {"rec": "20", "ticker": "CCEP", "shares": 0, "avg_buy_p": 0.0, "live_p": 575.0, "av_idx": 1328.0, "gauge_idx": 0.914, "sheet_action": "BUY"}, {"rec": "21", "ticker": "CCH", "shares": 0, "avg_buy_p": 0.0, "live_p": 1194.5, "av_idx": 978.0, "gauge_idx": 0.834, "sheet_action": "BUY"}, {"rec": "22", "ticker": "CNA", "shares": 18, "avg_buy_p": 150.33, "live_p": 155.25, "av_idx": 22.0, "gauge_idx": 1.012, "sheet_action": "SELL"}, {"rec": "23", "ticker": "CPG", "shares": 0, "avg_buy_p": 0.0, "live_p": 279.2, "av_idx": 328.0, "gauge_idx": 0.921, "sheet_action": "BUY"}, {"rec": "24", "ticker": "CRDA", "shares": 0, "avg_buy_p": 0.0, "live_p": 4506.0, "av_idx": 824.0, "gauge_idx": 0.929, "sheet_action": "BUY"}, {"rec": "25", "ticker": "CTEC", "shares": 0, "avg_buy_p": 0.0, "live_p": 9145.0, "av_idx": 30.0, "gauge_idx": 0.89, "sheet_action": "BUY"}, {"rec": "26", "ticker": "DCC", "shares": 0, "avg_buy_p": 0.0, "live_p": 4440.0, "av_idx": 1488.0, "gauge_idx": 0.99, "sheet_action": "BUY"}, {"rec": "27", "ticker": "DGE", "shares": 0, "avg_buy_p": 0.0, "live_p": 155.25, "av_idx": 179.0, "gauge_idx": 0.948, "sheet_action": "BUY"}, {"rec": "28", "ticker": "DPLM", "shares": 0, "avg_buy_p": 0.0, "live_p": 36.19, "av_idx": 2370.0, "gauge_idx": 0.814, "sheet_action": "BUY"}, {"rec": "29", "ticker": "EDV", "shares": 0, "avg_buy_p": 0.0, "live_p": 3968.0, "av_idx": 1411.0, "gauge_idx": 0.93, "sheet_action": "BUY"}, {"rec": "30", "ticker": "EXPN", "shares": 0, "avg_buy_p": 0.0, "live_p": 278.4, "av_idx": 862.0, "gauge_idx": 0.836, "sheet_action": "BUY"}, {"rec": "31", "ticker": "EZJ", "shares": 0, "avg_buy_p": 0.0, "live_p": 6485.0, "av_idx": 207.0, "gauge_idx": 0.989, "sheet_action": "BUY"}, {"rec": "32", "ticker": "FCIT", "shares": 0, "avg_buy_p": 0.0, "live_p": 2020.0, "av_idx": 41.0, "gauge_idx": 0.925, "sheet_action": "BUY"}, {"rec": "33", "ticker": "FRES", "shares": 12, "avg_buy_p": 2253.5, "live_p": 2399.0, "av_idx": 153.0, "gauge_idx": 0.993, "sheet_action": "BUY"}, {"rec": "34", "ticker": "GAW", "shares": 0, "avg_buy_p": 0.0, "live_p": 3615.0, "av_idx": 846.0, "gauge_idx": 0.995, "sheet_action": "BUY"}, {"rec": "35", "ticker": "GLEN", "shares": 0, "avg_buy_p": 0.0, "live_p": 3167.0, "av_idx": 0.0, "gauge_idx": 0.761, "sheet_action": "BUY"}, {"rec": "36", "ticker": "GSK", "shares": 0, "avg_buy_p": 0.0, "live_p": 692.44, "av_idx": 90.0, "gauge_idx": 0.988, "sheet_action": "BUY"}, {"rec": "37", "ticker": "HLMA", "shares": 4, "avg_buy_p": 3452.0, "live_p": 3702.0, "av_idx": 95.0, "gauge_idx": 1.006, "sheet_action": "SELL"}, {"rec": "38", "ticker": "HLN", "shares": 9, "avg_buy_p": 342.33, "live_p": 364.0, "av_idx": 52.0, "gauge_idx": 0.925, "sheet_action": "BUY"}, {"rec": "39", "ticker": "HSBA", "shares": 0, "avg_buy_p": 0.0, "live_p": 16600.0, "av_idx": 0.0, "gauge_idx": 0.844, "sheet_action": "BUY"}, {"rec": "40", "ticker": "HSX", "shares": 0, "avg_buy_p": 0.0, "live_p": 490.0, "av_idx": 587.0, "gauge_idx": 0.986, "sheet_action": "BUY"}, {"rec": "41", "ticker": "HWDN", "shares": 0, "avg_buy_p": 0.0, "live_p": 2015.0, "av_idx": 75.0, "gauge_idx": 0.94, "sheet_action": "BUY"}, {"rec": "42", "ticker": "IAG", "shares": 0, "avg_buy_p": 0.0, "live_p": 3722.0, "av_idx": 22.0, "gauge_idx": 0.986, "sheet_action": "BUY"}, {"rec": "43", "ticker": "ICG", "shares": 3, "avg_buy_p": 1832.0, "live_p": 1797.0, "av_idx": 154.0, "gauge_idx": 1.005, "sheet_action": "SELL"}, {"rec": "44", "ticker": "IGG", "shares": 65, "avg_buy_p": 921.31, "live_p": 948.0, "av_idx": 126.0, "gauge_idx": 1.019, "sheet_action": "SELL"}, {"rec": "45", "ticker": "IHG", "shares": 0, "avg_buy_p": 0.0, "live_p": 1981.0, "av_idx": 3807.0, "gauge_idx": 0.948, "sheet_action": "BUY"}, {"rec": "46", "ticker": "III", "shares": 0, "avg_buy_p": 0.0, "live_p": 772.0, "av_idx": 1171.0, "gauge_idx": 0.902, "sheet_action": "BUY"}, {"rec": "47", "ticker": "IMB", "shares": 0, "avg_buy_p": 0.0, "live_p": 452.0, "av_idx": 691.0, "gauge_idx": 0.93, "sheet_action": "BUY"}, {"rec": "48", "ticker": "IMI", "shares": 0, "avg_buy_p": 0.0, "live_p": 1805.0, "av_idx": 715.0, "gauge_idx": 0.865, "sheet_action": "BUY"}, {"rec": "49", "ticker": "INVP", "shares": 42, "avg_buy_p": 554.5, "live_p": 577.5, "av_idx": 45.0, "gauge_idx": 1.005, "sheet_action": "SELL"}, {"rec": "50", "ticker": "ITH", "shares": 0, "avg_buy_p": 0.0, "live_p": 180.2, "av_idx": 78.0, "gauge_idx": 0.896, "sheet_action": "BUY"}, {"rec": "51", "ticker": "ITRK", "shares": 0, "avg_buy_p": 0.0, "live_p": 2698.0, "av_idx": 992.0, "gauge_idx": 0.995, "sheet_action": "BUY"}, {"rec": "52", "ticker": "KGF", "shares": 0, "avg_buy_p": 0.0, "live_p": 3563.0, "av_idx": 44.0, "gauge_idx": 0.903, "sheet_action": "BUY"}, {"rec": "53", "ticker": "LAND", "shares": 0, "avg_buy_p": 0.0, "live_p": 2936.0, "av_idx": 54.0, "gauge_idx": 0.971, "sheet_action": "BUY"}, {"rec": "54", "ticker": "LGEN", "shares": 0, "avg_buy_p": 0.0, "live_p": 0.0, "av_idx": 60.0, "gauge_idx": 0.813, "sheet_action": "BUY"}, {"rec": "55", "ticker": "LLOY", "shares": 0, "avg_buy_p": 0.0, "live_p": 579.0, "av_idx": 12.0, "gauge_idx": 0.936, "sheet_action": "BUY"}, {"rec": "56", "ticker": "LMP", "shares": 0, "avg_buy_p": 0.0, "live_p": 243.6, "av_idx": 12.0, "gauge_idx": 0.949, "sheet_action": "BUY"}, {"rec": "57", "ticker": "LSEG", "shares": 0, "avg_buy_p": 0.0, "live_p": 5910.0, "av_idx": 1312.0, "gauge_idx": 0.925, "sheet_action": "BUY"}, {"rec": "58", "ticker": "MKS", "shares": 0, "avg_buy_p": 0.0, "live_p": 83.12, "av_idx": 47.0, "gauge_idx": 0.921, "sheet_action": "BUY"}, {"rec": "59", "ticker": "MNG", "shares": 0, "avg_buy_p": 0.0, "live_p": 365.1, "av_idx": 48.0, "gauge_idx": 0.851, "sheet_action": "BUY"}, {"rec": "60", "ticker": "MRO", "shares": 0, "avg_buy_p": 0.0, "live_p": 686.0, "av_idx": 143.0, "gauge_idx": 0.931, "sheet_action": "BUY"}, {"rec": "61", "ticker": "MTLN", "shares": 217, "avg_buy_p": 3689.02, "live_p": 3528.37, "av_idx": 704.0, "gauge_idx": 1.153, "sheet_action": "SELL"}, {"rec": "62", "ticker": "NWG", "shares": 0, "avg_buy_p": 0.0, "live_p": 94.64, "av_idx": 60744.0, "gauge_idx": 0.012, "sheet_action": "BUY"}, {"rec": "63", "ticker": "NXT", "shares": 0, "avg_buy_p": 0.0, "live_p": 184.7, "av_idx": 358.0, "gauge_idx": 0.948, "sheet_action": "BUY"}, {"rec": "64", "ticker": "PCT", "shares": 0, "avg_buy_p": 0.0, "live_p": 10520.0, "av_idx": 247.0, "gauge_idx": 0.85, "sheet_action": "BUY"}, {"rec": "65", "ticker": "PRU", "shares": 0, "avg_buy_p": 0.0, "live_p": 443.2, "av_idx": 145.0, "gauge_idx": 0.96, "sheet_action": "BUY"}, {"rec": "66", "ticker": "PSH", "shares": 0, "avg_buy_p": 0.0, "live_p": 328.7, "av_idx": 1035.0, "gauge_idx": 0.953, "sheet_action": "BUY"}, {"rec": "67", "ticker": "PSON", "shares": 0, "avg_buy_p": 0.0, "live_p": 524.0, "av_idx": 305.0, "gauge_idx": 0.997, "sheet_action": "BUY"}, {"rec": "68", "ticker": "REL", "shares": 0, "avg_buy_p": 0.0, "live_p": 42.4, "av_idx": 204.0, "gauge_idx": 0.961, "sheet_action": "BUY"}, {"rec": "69", "ticker": "RIO", "shares": 0, "avg_buy_p": 0.0, "live_p": 1278.0, "av_idx": 794.0, "gauge_idx": 0.916, "sheet_action": "BUY"}, {"rec": "70", "ticker": "RKT", "shares": 0, "avg_buy_p": 0.0, "live_p": 579.8, "av_idx": 1202.0, "gauge_idx": 0.852, "sheet_action": "BUY"}, {"rec": "71", "ticker": "RTO", "shares": 0, "avg_buy_p": 0.0, "live_p": 15800.0, "av_idx": 101.0, "gauge_idx": 0.813, "sheet_action": "BUY"}, {"rec": "72", "ticker": "SBRY", "shares": 0, "avg_buy_p": 0.0, "live_p": 572.0, "av_idx": 0.0, "gauge_idx": 1.011, "sheet_action": "SELL"}, {"rec": "73", "ticker": "SDLF", "shares": 0, "avg_buy_p": 0.0, "live_p": 966.0, "av_idx": 273.0, "gauge_idx": 0.759, "sheet_action": "BUY"}, {"rec": "74", "ticker": "SGE", "shares": 0, "avg_buy_p": 0.0, "live_p": 4000.0, "av_idx": 178.0, "gauge_idx": 0.85, "sheet_action": "BUY"}, {"rec": "75", "ticker": "SGRO", "shares": 0, "avg_buy_p": 0.0, "live_p": 1276.0, "av_idx": 203.0, "gauge_idx": 0.998, "sheet_action": "BUY"}, {"rec": "76", "ticker": "SHEL", "shares": 0, "avg_buy_p": 0.0, "live_p": 3124.0, "av_idx": 941.0, "gauge_idx": 0.777, "sheet_action": "BUY"}, {"rec": "77", "ticker": "SMIN", "shares": 7, "avg_buy_p": 2590.0, "live_p": 2774.0, "av_idx": 182.0, "gauge_idx": 1.005, "sheet_action": "SELL"}, {"rec": "78", "ticker": "SMT", "shares": 0, "avg_buy_p": 0.0, "live_p": 5700.0, "av_idx": 495.0, "gauge_idx": 0.749, "sheet_action": "BUY"}, {"rec": "79", "ticker": "SPX", "shares": 0, "avg_buy_p": 0.0, "live_p": 1404.2, "av_idx": 442.0, "gauge_idx": 0.959, "sheet_action": "BUY"}, {"rec": "80", "ticker": "SSE", "shares": 0, "avg_buy_p": 0.0, "live_p": 386.7, "av_idx": 462.0, "gauge_idx": 0.966, "sheet_action": "BUY"}, {"rec": "81", "ticker": "STAN", "shares": 0, "avg_buy_p": 0.0, "live_p": 335.2, "av_idx": 713.0, "gauge_idx": 0.829, "sheet_action": "BUY"}, {"rec": "82", "ticker": "STJ", "shares": 0, "avg_buy_p": 0.0, "live_p": 880.5, "av_idx": 248.0, "gauge_idx": 0.997, "sheet_action": "BUY"}, {"rec": "83", "ticker": "SVT", "shares": 0, "avg_buy_p": 0.0, "live_p": 1129.0, "av_idx": 466.0, "gauge_idx": 0.998, "sheet_action": "BUY"}, {"rec": "84", "ticker": "TSCO", "shares": 0, "avg_buy_p": 0.0, "live_p": 932.6, "av_idx": 71.0, "gauge_idx": 0.96, "sheet_action": "BUY"}, {"rec": "85", "ticker": "ULVR", "shares": 0, "avg_buy_p": 0.0, "live_p": 3805.0, "av_idx": 503.0, "gauge_idx": 0.997, "sheet_action": "BUY"}, {"rec": "86", "ticker": "VOD", "shares": 0, "avg_buy_p": 0.0, "live_p": 2773.0, "av_idx": 36.0, "gauge_idx": 0.898, "sheet_action": "BUY"}, {"rec": "87", "ticker": "WEIR", "shares": 67, "avg_buy_p": 2177.16, "live_p": 2298.0, "av_idx": 272.0, "gauge_idx": 1.173, "sheet_action": "SELL"}, {"rec": "88", "ticker": "WPP", "shares": 0, "avg_buy_p": 0.0, "live_p": 1192.0, "av_idx": 117.0, "gauge_idx": 0.718, "sheet_action": "BUY"}, {"rec": "89", "ticker": "WTB", "shares": 0, "avg_buy_p": 0.0, "live_p": 7750.0, "av_idx": 410.0, "gauge_idx": 0.987, "sheet_action": "BUY"}];
+    const confirmedSales = new Set();
+
+    const fmtGBP = (n) => "£" + Number(n || 0).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtInt = (n) => Number(n || 0).toLocaleString("en-GB", { maximumFractionDigits: 0 });
+
+    function toggleConfirm(ticker) {
+      if (confirmedSales.has(ticker)) {
+        confirmedSales.delete(ticker);
+      } else {
+        confirmedSales.add(ticker);
+      }
+      render();
+    }
+
+    function filterGaugeSharesForTopGaugeBuy(candidates, statusPredicate) {
+      const topGaugeRows = candidates.filter(statusPredicate);
+      const sumTopGauge = topGaugeRows.reduce((acc, item) => acc + (item.r.gauge_idx || 0), 0);
+      return topGaugeRows.map(item => ({
+        ...item,
+        gaugeShare: sumTopGauge > 0 ? ((item.r.gauge_idx || 0) / sumTopGauge) : 0.0
+      }));
+    }
+
+    function render() {
+      const sellPct = +document.getElementById("sliderSellPct").value;
+      const minReleasedSellGBP = +document.getElementById("sliderMinRelSell").value;
+      const topNBuys = +document.getElementById("sliderTopBuys").value;
+      const bottomGaugeN = +document.getElementById("sliderBottomGauge").value;
+      const maxWtPct = +document.getElementById("sliderWtCap").value;
+      const baseCash = +document.getElementById("sliderBaseCash").value;
+      const enforceWkCap = document.getElementById("chkWkCap").checked;
+      const excludeBuyBlocked = document.getElementById("chkExclBuy").checked;
+      const mutualEx = document.getElementById("chkMutualEx").checked;
+
+      document.getElementById("valSellPct").textContent = sellPct + "%";
+      document.getElementById("valMinRelSell").textContent = fmtGBP(minReleasedSellGBP);
+      document.getElementById("valTopBuys").textContent = String(topNBuys);
+      document.getElementById("valBottomGauge").textContent = String(bottomGaugeN);
+      document.getElementById("valWtCap").textContent = maxWtPct + "%";
+      document.getElementById("valBaseCash").textContent = fmtGBP(baseCash);
+
+      const totalShareValue = rows.reduce((acc, r) => acc + (r.shares * r.live_p) / 100.0, 0);
+      const buyLimit = enforceWkCap ? Math.min(topNBuys, 12) : topNBuys;
+      const sellLimit = enforceWkCap ? Math.min(bottomGaugeN, 12) : bottomGaugeN;
+
+      // Held tickers sorted by Gauge Index DESCENDING (All exclusions & weight cap removed from Sell List)
+      const heldSortedDesc = rows
+        .filter(r => r.shares > 0)
+        .sort((a, b) => b.gauge_idx - a.gauge_idx);
+
+      let filteredCount = 0;
+      let assignedSells = 0;
+      let confirmedCount = 0;
+      let confirmedReleasedSum = 0;
+      let totalSellShares = 0;
+      const sellTickersSet = new Set();
+
+      const sellHtmlParts = heldSortedDesc.map((r) => {
+        const priceGBP = r.live_p / 100.0;
+        const holdVal = r.shares * priceGBP;
+        const wtPct = totalShareValue > 0 ? (holdVal / totalShareValue) * 100.0 : 0.0;
+
+        let isCandidateSell = false;
+        if (bottomGaugeN > 0 && assignedSells < sellLimit) {
+          assignedSells++;
+          isCandidateSell = true;
+        }
+
+        const candidateSellShares = isCandidateSell ? Math.ceil(r.shares * (sellPct / 100.0)) : 0;
+        const candidateReleasedSell = isCandidateSell ? candidateSellShares * priceGBP : 0.0;
+        const belowMinSell = isCandidateSell && candidateReleasedSell < minReleasedSellGBP;
+
+        const isSellStatus = isCandidateSell && !belowMinSell;
+        const sellShares = isSellStatus ? candidateSellShares : 0;
+        const releasedSell = isSellStatus ? candidateReleasedSell : 0.0;
+        const isConfirmed = isSellStatus && confirmedSales.has(r.ticker);
+
+        let badgeHtml = '<span class="badge b-buy">HOLD</span>';
+        if (belowMinSell) {
+          badgeHtml = '<span class="badge b-excl">BELOW MIN (&lt; ' + fmtGBP(minReleasedSellGBP) + ')</span>';
+        } else if (isSellStatus) {
+          badgeHtml = '<span class="badge b-sell">SELL</span>';
+        }
+
+        if (isSellStatus) {
+          totalSellShares += sellShares;
+        }
+        if (isConfirmed) {
+          confirmedCount++;
+          confirmedReleasedSum += releasedSell;
+          if (mutualEx) sellTickersSet.add(r.ticker);
+        }
+
+        const btnHtml = isSellStatus
+          ? '<button type="button" class="btn-confirm ' + (isConfirmed ? 'confirmed' : '') + '" onclick="toggleConfirm(\'' + r.ticker + '\')">' +
+              (isConfirmed ? 'Confirmed ✓' : 'Confirm Sale') +
+            '</button>'
+          : '<button type="button" class="btn-confirm" disabled>' + (belowMinSell ? 'Blocked' : 'N/A') + '</button>';
+
+        return (
+          "<tr>" +
+            "<td><strong>" + r.ticker + "</strong></td>" +
+            "<td>" + fmtInt(r.shares) + "</td>" +
+            "<td>" + fmtInt(sellShares) + "</td>" +
+            "<td>" + r.live_p.toFixed(2) + "</td>" +
+            "<td>" + fmtGBP(holdVal) + "</td>" +
+            "<td>" + wtPct.toFixed(2) + "%</td>" +
+            "<td>" + r.gauge_idx.toFixed(3) + "</td>" +
+            "<td>" + fmtGBP(releasedSell) + "</td>" +
+            "<td>" + badgeHtml + "</td>" +
+            "<td>" + btnHtml + "</td>" +
+          "</tr>"
+        );
+      });
+
+      const availableBuyCash = baseCash + confirmedReleasedSum;
+
+      // Buy list sorted by Gauge Index ASCENDING (exclusions & weight cap retained on Buy List)
+      const allTopGaugeBuys = [...rows]
+        .filter(r => r.sheet_action === "BUY" && r.live_p > 0)
+        .sort((a, b) => a.gauge_idx - b.gauge_idx);
+
+      const skipNWG = document.getElementById("chkAttnNWG") ? document.getElementById("chkAttnNWG").checked : true;
+
+      const eligibleBuys = [];
+      const attentionBuyRows = [];
+
+      allTopGaugeBuys.forEach(r => {
+        if ((eligibleBuys.length + attentionBuyRows.length) >= Math.max(0, buyLimit)) return;
+        const holdVal = (r.shares * r.live_p) / 100.0;
+        const wtPct = totalShareValue > 0 ? (holdVal / totalShareValue) * 100.0 : 0.0;
+        const isExcluded = excludeBuyBlocked && (r.ticker === "MTLN" || r.ticker === "III");
+        const overWt = wtPct > maxWtPct;
+        const conflictSell = mutualEx && sellTickersSet.has(r.ticker);
+
+        if (isExcluded || overWt) {
+          filteredCount++;
+          return;
+        }
+        if (conflictSell) {
+          return;
+        }
+        if (skipNWG && r.ticker === "NWG") {
+          attentionBuyRows.push({ r, holdVal, wtPct, status: "NEEDS ATTENTION" });
+          return;
+        }
+        eligibleBuys.push({ r, holdVal, wtPct, status: "TOP GAUGE BUY" });
+      });
+
+      const filteredGaugeShares = filterGaugeSharesForTopGaugeBuy(
+        eligibleBuys,
+        item => item.status === "TOP GAUGE BUY"
+      );
+
+      let buyTotalEst = 0;
+      const activeBuyHtmlParts = filteredGaugeShares.map(({ r, holdVal, wtPct, gaugeShare }) => {
+        const estBuyRoundedDown = Math.floor(gaugeShare * availableBuyCash);
+        buyTotalEst += estBuyRoundedDown;
+
+        return (
+          "<tr>" +
+            "<td><strong>" + r.ticker + "</strong></td>" +
+            "<td>" + fmtInt(r.shares) + "</td>" +
+            "<td>" + r.live_p.toFixed(2) + "</td>" +
+            "<td>" + fmtGBP(holdVal) + "</td>" +
+            "<td>" + wtPct.toFixed(2) + "%</td>" +
+            "<td>" + fmtInt(r.av_idx) + "</td>" +
+            "<td>" + r.gauge_idx.toFixed(3) + "</td>" +
+            "<td>" + fmtGBP(estBuyRoundedDown) + "</td>" +
+            '<td><span class="badge b-buy">TOP GAUGE BUY</span></td>' +
+          "</tr>"
+        );
+      });
+
+      const attnHtmlParts = attentionBuyRows.map(({ r, holdVal, wtPct }) => (
+        "<tr>" +
+          "<td><strong>" + r.ticker + "</strong></td>" +
+          "<td>" + fmtInt(r.shares) + "</td>" +
+          "<td>" + r.live_p.toFixed(2) + "</td>" +
+          "<td>" + fmtGBP(holdVal) + "</td>" +
+          "<td>" + wtPct.toFixed(2) + "%</td>" +
+          "<td>" + fmtInt(r.av_idx) + "</td>" +
+          "<td>" + r.gauge_idx.toFixed(3) + "</td>" +
+          "<td>" + fmtGBP(0) + "</td>" +
+          '<td><span class="badge b-excl">NEEDS ATTENTION (SKIP TOMORROW)</span></td>' +
+        "</tr>"
+      ));
+
+      const buyHtmlParts = [...attnHtmlParts, ...activeBuyHtmlParts];
+
+      document.getElementById("sellBody").innerHTML = sellHtmlParts.join("") || '<tr><td colspan="10">No held shares found.</td></tr>';
+      document.getElementById("buyBody").innerHTML = buyHtmlParts.join("") || '<tr><td colspan="9">No TOP GAUGE BUY tickers match current filters.</td></tr>';
+      document.getElementById("buyTotalFoot").textContent = fmtGBP(buyTotalEst);
+
+      document.getElementById("kpiConfirmedCnt").textContent = confirmedCount + " / " + assignedSells;
+      document.getElementById("kpiSellShSum").textContent = "Sell shares (" + sellPct + "% ceil): " + fmtInt(totalSellShares);
+      document.getElementById("kpiBuyCnt").textContent = String(filteredGaugeShares.length) + (attentionBuyRows.length > 0 ? " (" + attentionBuyRows.length + " attn)" : "");
+      document.getElementById("kpiBuyAlloc").textContent = fmtGBP(buyTotalEst) + " total est. buy";
+      document.getElementById("kpiBuyCash").textContent = fmtGBP(availableBuyCash);
+      document.getElementById("kpiSellRelSum").textContent = "Confirmed sells: " + fmtGBP(confirmedReleasedSum);
+      document.getElementById("kpiFiltered").textContent = String(filteredCount);
+
+      document.getElementById("cashBaseOut").textContent = fmtGBP(baseCash);
+      document.getElementById("cashReleasedOut").textContent = fmtGBP(confirmedReleasedSum);
+      document.getElementById("cashSellShSub").textContent = "Total Sell Sh: " + fmtInt(totalSellShares);
+      document.getElementById("cashTotalBuyOut").textContent = fmtGBP(availableBuyCash);
+    }
+
+    document.querySelectorAll("input").forEach(el => el.addEventListener("input", render));
+    render();
+  </script>
+</body>
+</html>
