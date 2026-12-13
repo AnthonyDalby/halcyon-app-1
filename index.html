@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Halcyon Studio — Interactive Workbenches &amp; Spectral Directory (halcyon-app-1)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b0e14',
+            slatecard: '#121722',
+            slateelev: '#182030',
+            brass: '#c49a6c',
+            teal: '#4ecdc4',
+            parchment: '#eef2f7',
+            mutedink: '#94a3b8'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b0e14;
+      color: #eef2f7;
+      background-image:
+        linear-gradient(to right, rgba(196, 154, 108, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(196, 154, 108, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+      overflow-x: hidden;
+    }
+    .hairline {
+      border-color: rgba(196, 154, 108, 0.18);
+    }
+    .glass-header {
+      background: rgba(11, 14, 20, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(196, 154, 108, 0.18);
+    }
+    .workbench-card {
+      background: #121722;
+      border: 1px solid rgba(196, 154, 108, 0.16);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .workbench-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(196, 154, 108, 0.55);
+      box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.65);
+    }
+    .featured-card {
+      background: linear-gradient(145deg, #151c29 0%, #121722 65%, #16212c 100%);
+      border: 1px solid rgba(196, 154, 108, 0.45);
+      box-shadow: 0 0 0 1px rgba(78, 205, 196, 0.08), 0 18px 40px -15px rgba(0, 0, 0, 0.75);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0e14; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #c49a6c; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-[#c49a6c]/30 selection:text-[#eef2f7] min-h-screen flex flex-col">
+
+  <!-- TOP ARCHITECTURAL HEADER -->
+  <header class="sticky top-0 z-40 glass-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-4">
+        <!-- Custom Retro Circular Hummingbird Emblem -->
+        <a href="https://www.halcyonstudio.org/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 group shrink-0">
+          <div class="w-10 h-10 rounded-full bg-[#0b0e14] border border-[#c49a6c]/40 flex items-center justify-center shadow-md group-hover:border-[#4ecdc4] transition-colors">
+            <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Halcyon Studio Hummingbird Emblem">
+              <!-- Outer Precision Drafting Ring -->
+              <circle cx="32" cy="32" r="29" stroke="#334155" stroke-width="1.4" stroke-dasharray="3 2"/>
+              <circle cx="32" cy="32" r="25" stroke="#c49a6c" stroke-width="1" stroke-opacity="0.65"/>
+              <!-- Upper Swept Wing (Emerald) -->
+              <path d="M29 31C23 20 14 14 9 13C14 21 19 27 26 32Z" fill="#10b981"/>
+              <!-- Secondary Wing (Teal / Cobalt) -->
+              <path d="M27 33C19 26 12 24 8 25C14 29 20 33 26 35Z" fill="#4ecdc4"/>
+              <!-- Body & Tail Plume -->
+              <path d="M28 33C33 30 38 30 41 33C37 38 31 41 24 44L17 51L22 41C24 37 26 35 28 33Z" fill="#0284c7"/>
+              <path d="M25 38L16 49L21 39Z" fill="#10b981"/>
+              <!-- Ruby Throat Gorget -->
+              <path d="M36 31C39 31 41 33 40 35.5C38.5 37 36 36.5 35 34.5C34.5 33 35 31.5 36 31Z" fill="#f43f5e"/>
+              <!-- Head & Brass Needle Beak -->
+              <circle cx="39" cy="29.5" r="3.2" fill="#10b981"/>
+              <circle cx="40" cy="29" r="0.8" fill="#0b0e14"/>
+              <path d="M42 29.2L55 26.8L42 30.8Z" fill="#c49a6c"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold tracking-wider text-sm text-[#eef2f7] uppercase">Halcyon Studio</span>
+              <span class="hidden sm:inline-block font-mono text-[10px] px-2 py-0.5 rounded bg-[#c49a6c]/15 text-[#c49a6c] border border-[#c49a6c]/35">APP CDN · REPO 01</span>
+            </div>
+            <span class="block font-mono text-[10px] text-slate-400">anthonydalby.github.io/halcyon-app-1</span>
+          </div>
+        </a>
+
+        <!-- External Studio Links -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <a href="https://www.halcyonstudio.org/projects.html" target="_blank" rel="noopener noreferrer"
+             class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121722] hover:bg-[#182030] text-slate-200 border hairline text-xs font-medium transition">
+            <span>Project Studio Index</span>
+            <span class="text-[#c49a6c]">↗</span>
+          </a>
+          <a href="https://www.halcyonstudio.org/" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#c49a6c]/15 hover:bg-[#c49a6c]/25 text-[#c49a6c] border border-[#c49a6c]/45 text-xs font-semibold transition">
+            <span>halcyonstudio.org</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+
+    <!-- HERO & WIX CMS ORCHESTRATOR PATH UTILITY -->
+    <section class="rounded-2xl bg-[#121722]/95 border hairline p-6 sm:p-8 relative overflow-hidden shadow-xl">
+      <!-- Corner Drafting Ticks -->
+      <div class="absolute top-2.5 left-2.5 w-3 h-3 border-t border-l border-[#c49a6c]/60"></div>
+      <div class="absolute top-2.5 right-2.5 w-3 h-3 border-t border-r border-[#c49a6c]/60"></div>
+      <div class="absolute bottom-2.5 left-2.5 w-3 h-3 border-b border-l border-[#c49a6c]/60"></div>
+      <div class="absolute bottom-2.5 right-2.5 w-3 h-3 border-b border-r border-[#c49a6c]/60"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-[#4ecdc4]">
+            <span class="w-2 h-2 rounded-full bg-[#4ecdc4] animate-pulse"></span>
+            <span>Computational Architecture &amp; Spectral Topology Lab</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#eef2f7]">
+            Halcyon Studio Interactive Workbenches
+          </h1>
+          <p class="text-sm text-slate-300 leading-relaxed max-w-2xl">
+            Standalone WebGL, Three.js, and spectral-geometry simulators hosted on GitHub Pages for zero-latency embedding into
+            <a href="https://www.halcyonstudio.org/" target="_blank" rel="noopener noreferrer" class="text-[#c49a6c] underline decoration-[#c49a6c]/40 hover:decoration-[#c49a6c]">halcyonstudio.org</a>.
+            Select any module below to launch fullscreen or copy its canonical HTTPS endpoint for Wix CMS <code class="font-mono text-xs text-[#4ecdc4] bg-[#0b0e14] px-1.5 py-0.5 rounded">orchestratorPath</code> binding.
+          </p>
+        </div>
+
+        <!-- Quick-Copy Wix CMS orchestratorPath Bar -->
+        <div class="lg:col-span-5 bg-[#0b0e14] border hairline rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-[#c49a6c] font-semibold">Wix CMS · orchestratorPath Target</span>
+            <span id="copy-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#4ecdc4]/15 text-[#4ecdc4] border border-[#4ecdc4]/30">CANAL ST. v3.6</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="cms-url-input" type="text" readonly
+              value="https://anthonydalby.github.io/halcyon-app-1/CanalSt_Studio_Orchestrator_v3_6.html"
+              class="w-full bg-[#121722] border border-slate-700/80 rounded-lg px-3 py-2 font-mono text-xs text-[#eef2f7] focus:outline-none focus:border-[#4ecdc4]" />
+            <button onclick="copyUrlFromInput()"
+              class="shrink-0 px-3.5 py-2 rounded-lg bg-[#c49a6c] hover:bg-[#d4aa7c] text-[#0b0e14] font-bold text-xs transition cursor-pointer">
+              Copy URL
+            </button>
+          </div>
+          <p class="font-mono text-[10px] text-slate-400">
+            Click <span class="text-slate-200">"Copy Embed URL"</span> on any workbench card below to load its path here and copy it to your clipboard.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED FLAGSHIP MODULE: CANAL ST. STUDIO ORCHESTRATOR v3.6 -->
+    <section aria-labelledby="featured-heading">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="featured-heading" class="font-mono text-xs uppercase tracking-widest text-[#c49a6c] font-bold">
+          ★ Flagship Commission Workbench (Live on halcyonstudio.org)
+        </h2>
+        <span class="font-mono text-[11px] text-slate-400">RIBA STAGES 0–7 · NG1 7EH</span>
+      </div>
+
+      <div class="featured-card rounded-2xl p-6 sm:p-7">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#4ecdc4]/15 text-[#4ecdc4] border border-[#4ecdc4]/35">
+                ● LIVE DEPLOYED
+              </span>
+              <span class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#c49a6c]/15 text-[#c49a6c] border border-[#c49a6c]/35">
+                Architectural Digital Twin
+              </span>
+              <span class="font-mono text-[11px] text-slate-400">CanalSt_Studio_Orchestrator_v3_6.html</span>
+            </div>
+
+            <h3 class="text-xl sm:text-2xl font-bold text-[#eef2f7]">
+              Canal St. Studio Orchestrator v3.6
+            </h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Full-lifecycle RIBA 0–7 architectural workbench for Canal Street, Nottingham (NG1 7EH). Integrates real-world OpenStreetMap &amp; SRTM elevation context, interactive Fiedler <span class="font-mono text-[#4ecdc4]">λ₂</span> spectral adjacency graphs, subtractive solid/void massing, live section clipping planes, elemental £m Bills of Quantities, JCT SBC/Q 2024 contract tracking, and LETI / UK Building Regulations auditing.
+            </p>
+
+            <!-- Telemetry Pills -->
+            <div class="flex flex-wrap gap-2 pt-1 font-mono text-[11px]">
+              <span class="px-2.5 py-1 rounded-md bg-[#0b0e14] border hairline text-slate-300">GIA: <strong class="text-[#c49a6c]">2,955 m²</strong></span>
+              <span class="px-2.5 py-1 rounded-md bg-[#0b0e14] border hairline text-slate-300">Spaces: <strong class="text-[#4ecdc4]">18 Nodes</strong></span>
+              <span class="px-2.5 py-1 rounded-md bg-[#0b0e14] border hairline text-slate-300">Modes: <strong class="text-slate-100">Model · Drawing · Render · Brief</strong></span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0 min-w-[235px]">
+            <a href="https://anthonydalby.github.io/halcyon-app-1/CanalSt_Studio_Orchestrator_v3_6.html"
+               target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#4ecdc4] hover:bg-[#5fdad1] text-[#0b0e14] font-bold text-xs shadow-lg transition">
+              <span>Launch Live Workbench</span>
+              <span>↗</span>
+            </a>
+            <a href="https://www.halcyonstudio.org/project-studio.html?slug=canal-st-orchestrator-v3-6"
+               target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#182030] hover:bg-[#1f293d] text-[#eef2f7] border border-[#c49a6c]/45 font-semibold text-xs transition">
+              <span>View on Project Studio</span>
+              <span class="text-[#c49a6c]">↗</span>
+            </a>
+            <button onclick="selectAndCopy('https://anthonydalby.github.io/halcyon-app-1/CanalSt_Studio_Orchestrator_v3_6.html', 'CANAL ST. v3.6')"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#0b0e14] hover:bg-[#182030] text-[#c49a6c] border hairline font-mono text-[11px] transition cursor-pointer">
+              <span>Copy Embed URL</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEARCH & FILTER CONTROLS -->
+    <section class="space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#121722] border hairline rounded-xl p-4">
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5" id="filter-bar">
+          <button data-filter="all" onclick="setCategoryFilter('all')"
+            class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#c49a6c] text-[#0b0e14] cursor-pointer transition">
+            All Workbenches (8)
+          </button>
+          <button data-filter="Architecture & BIM" onclick="setCategoryFilter('Architecture & BIM')"
+            class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0b0e14] text-slate-300 border hairline hover:border-[#c49a6c]/50 cursor-pointer transition">
+            Architecture &amp; BIM
+          </button>
+          <button data-filter="Spectral & Graph Theory" onclick="setCategoryFilter('Spectral & Graph Theory')"
+            class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0b0e14] text-slate-300 border hairline hover:border-[#c49a6c]/50 cursor-pointer transition">
+            Spectral &amp; Graph Theory
+          </button>
+          <button data-filter="Bio-Tectonic & Fabrication" onclick="setCategoryFilter('Bio-Tectonic & Fabrication')"
+            class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0b0e14] text-slate-300 border hairline hover:border-[#c49a6c]/50 cursor-pointer transition">
+            Bio-Tectonic &amp; Fabrication
+          </button>
+        </div>
+
+        <!-- Live Search Input -->
+        <div class="relative w-full md:w-72">
+          <input id="search-input" type="text" placeholder="Filter by title, keyword, or file..."
+            oninput="renderDirectory()"
+            class="w-full bg-[#0b0e14] border hairline rounded-lg pl-9 pr-3 py-2 text-xs text-[#eef2f7] placeholder-slate-500 focus:outline-none focus:border-[#4ecdc4]" />
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- WORKBENCH DIRECTORY GRID -->
+      <div id="directory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t hairline bg-[#0b0e14] py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="flex items-center gap-2 font-mono">
+        <span class="text-[#c49a6c] font-bold">HALCYON STUDIO</span>
+        <span>·</span>
+        <span>Nottingham, UK</span>
+        <span>·</span>
+        <span>GitHub Pages Static App Host</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/AnthonyDalby/halcyon-app-1" target="_blank" rel="noopener noreferrer" class="hover:text-[#4ecdc4] transition">
+          GitHub Repository ↗
+        </a>
+        <a href="https://www.halcyonstudio.org/projects.html" target="_blank" rel="noopener noreferrer" class="hover:text-[#c49a6c] transition">
+          Project Studio ↗
+        </a>
+        <a href="https://www.halcyonstudio.org/" target="_blank" rel="noopener noreferrer" class="text-[#c49a6c] font-semibold hover:underline">
+          halcyonstudio.org ↗
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-[#182030] border border-[#4ecdc4]/60 text-[#eef2f7] shadow-2xl font-mono text-xs">
+    <span class="w-2 h-2 rounded-full bg-[#4ecdc4]"></span>
+    <span id="toast-msg">Copied URL to clipboard</span>
+  </div>
+
+  <script>
+    const BASE_PAGES_URL = 'https://anthonydalby.github.io/halcyon-app-1/';
+
+    const WORKBENCHES = [
+      {
+        id: 'canal-st-v3-6',
+        title: 'Canal St. Studio Orchestrator v3.6',
+        file: 'CanalSt_Studio_Orchestrator_v3_6.html',
+        category: 'Architecture & BIM',
+        status: 'Live on Main',
+        statusColor: 'teal',
+        description: 'RIBA 0–7 architectural workbench for Canal Street, Nottingham (NG1 7EH) with Three.js massing, live section cuts, Fiedler λ₂ adjacency graphs, £m BoQ, and LETI / UK Building Regulations auditing.',
+        studioLink: 'https://www.halcyonstudio.org/project-studio.html?slug=canal-st-orchestrator-v3-6',
+        tags: ['Three.js', 'RIBA 0–7', 'LETI / Regs', 'BoQ']
+      },
+      {
+        id: 'gothic-prime',
+        title: 'Gothic Prime Orchestrator',
+        file: 'Gothic_Prime_Orchestrator.html',
+        category: 'Architecture & BIM',
+        status: 'Studio Module',
+        statusColor: 'brass',
+        description: 'Parametric ribbed-vault and pointed-arch structural generator governed by prime-number harmonic ratios, thrust-line equilibrium vectors, and stone-course stereotomy.',
+        studioLink: 'https://www.halcyonstudio.org/projects.html',
+        tags: ['Stereotomy', 'Prime Ratios', 'Vaulting']
+      },
+      {
+        id: 'fourier-cycle-rings',
+        title: 'Fourier Cycle-Rings & Eigenmode Orchestrator',
+        file: 'Fourier_Cycle_Rings_Eigenmode_Orchestrator.html',
+        category: 'Spectral & Graph Theory',
+        status: 'Studio Module',
+        statusColor: 'brass',
+        description: 'Interactive spectral decomposition workbench mapping discrete graph Laplacians onto rotating Fourier epicycles and harmonic spatial eigenmodes.',
+        studioLink: 'https://www.halcyonstudio.org/projects.html',
+        tags: ['Laplacian', 'Fourier Series', 'Eigenmodes']
+      },
+      {
+        id: 'eigenvalue-matrix',
+        title: 'Eigenvalue Correspondence Matrix',
+        file: 'Eigenvalue_Correspondence_Matrix.html',
+        category: 'Spectral & Graph Theory',
+        status: 'Studio Module',
+        statusColor: 'brass',
+        description: 'Cross-topology spectral alignment matrix comparing Fiedler values (λ₂), algebraic connectivity, and adjacency isomorphism across architectural floorplates.',
+        studioLink: 'https://www.halcyonstudio.org/projects.html',
+        tags: ['Fiedler λ₂', 'Adjacency', 'Spectral']
+      },
+      {
+        id: 'julia-spinning-radii',
+        title: 'Julia & Spinning Radii Orchestrator',
+        file: 'Julia_Spinning_Radii_Orchestrator.html',
+        category: 'Spectral & Graph Theory',
+        status: 'Studio Module',
+        statusColor: 'brass',
+        description: 'Complex-plane boundary explorer coupling Julia set escape-time fractals with nested spinning-radii harmonic linkages for generative facade screens.',
+        studioLink: 'https://www.halcyonstudio.org/projects.html',
+        tags: ['Complex Dynamics', 'Epicycles', 'Screens']
+      },
+      {
+        id: 'biotectonic-fourier-stl',
+        title: 'BioTectonic Fourier STL Workbench',
+        file: 'BioTectonic_Fourier_STL_Workbench.html',
+        category: 'Bio-Tectonic & Fabrication',
+        status: 'Studio Module',
+        statusColor: 'brass',
+        description: 'Morphogenetic shell synthesizer translating multi-harmonic Fourier descriptors into manifold watertight 3D meshes with direct binary STL export for fabrication.',
+        studioLink: 'https://www.halcyonstudio.org/projects.html',
+        tags: ['STL Export', 'Morphogenesis', '3D Print']
+      },
+      {
+        id: 'pillow-sphere-dome',
+        title: 'Pillow Sphere & Dome Studio',
+        file: 'Pillow_Sphere_Dome_Studio.html',
+        category: 'Bio-Tectonic & Fabrication',
+        status: 'Studio Module',
+        statusColor: 'brass',
+        description: 'Geodesic and pneumatic ETFE cushion dome configurator calculating panel curvature, nodal strut lengths, and solar insolation envelopes.',
+        studioLink: 'https://www.halcyonstudio.org/projects.html',
+        tags: ['ETFE Pneumatic', 'Geodesic', 'Envelopes']
+      },
+      {
+        id: 'dogwhelk-spectral',
+        title: 'Dogwhelk Spectral Visualizer',
+        file: 'Dogwhelk_Spectral_Visualizer.html',
+        category: 'Bio-Tectonic & Fabrication',
+        status: 'Studio Module',
+        statusColor: 'brass',
+        description: 'Logarithmic helicospiral shell acoustic and spectral geometry analyzer inspired by Nucella lapillus marine morphogenesis and coastal wave-exposure forms.',
+        studioLink: 'https://www.halcyonstudio.org/projects.html',
+        tags: ['Helicospiral', 'Biomimicry', 'Acoustics']
+      }
+    ];
+
+    let activeCategory = 'all';
+
+    function setCategoryFilter(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isMatch = btn.dataset.filter === cat;
+        if (isMatch) {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#c49a6c] text-[#0b0e14] cursor-pointer transition';
+        } else {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0b0e14] text-slate-300 border hairline hover:border-[#c49a6c]/50 cursor-pointer transition';
+        }
+      });
+      renderDirectory();
+    }
+
+    function renderDirectory() {
+      const grid = document.getElementById('directory-grid');
+      const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+
+      const filtered = WORKBENCHES.filter(item => {
+        const matchesCat = activeCategory === 'all' || item.category === activeCategory;
+        const haystack = `${item.title} ${item.file} ${item.category} ${item.description} ${item.tags.join(' ')}`.toLowerCase();
+        const matchesQuery = !query || haystack.includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-xl bg-[#121722] border hairline p-8 text-center space-y-2">
+            <p class="font-mono text-xs text-[#c49a6c]">NO MATCHING WORKBENCHES FOUND</p>
+            <p class="text-xs text-slate-400">Clear your search query or switch back to "All Workbenches".</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const liveUrl = BASE_PAGES_URL + item.file;
+        const isLive = item.statusColor === 'teal';
+        const pillClass = isLive
+          ? 'bg-[#4ecdc4]/15 text-[#4ecdc4] border-[#4ecdc4]/35'
+          : 'bg-[#c49a6c]/15 text-[#c49a6c] border-[#c49a6c]/35';
+
+        return `
+          <article class="workbench-card rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400">${item.category}</span>
+                <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full border ${pillClass}">
+                  ${isLive ? '● ' : ''}${item.status}
+                </span>
+              </div>
+
+              <div>
+                <h3 class="text-base font-bold text-[#eef2f7] leading-snug">${item.title}</h3>
+                <p class="font-mono text-[11px] text-[#c49a6c] mt-0.5 truncate" title="${item.file}">${item.file}</p>
+              </div>
+
+              <p class="text-xs text-slate-300 leading-relaxed">
+                ${item.description}
+              </p>
+
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${item.tags.map(t => `<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#0b0e14] border hairline text-slate-300">${t}</span>`).join('')}
+              </div>
+            </div>
+
+            <div class="pt-3 border-t hairline flex flex-col gap-2">
+              <div class="grid grid-cols-2 gap-2">
+                <a href="${liveUrl}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg ${isLive ? 'bg-[#4ecdc4] text-[#0b0e14] font-bold hover:bg-[#5fdad1]' : 'bg-[#182030] text-[#eef2f7] border hairline hover:border-[#4ecdc4] font-semibold'} text-xs transition">
+                  <span>Open App</span>
+                  <span>↗</span>
+                </a>
+                <button onclick="selectAndCopy('${liveUrl}', '${item.title.replace(/'/g, "\\'")}')"
+                  class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-[#0b0e14] hover:bg-[#182030] text-[#c49a6c] border hairline font-mono text-[11px] transition cursor-pointer">
+                  <span>Copy Embed URL</span>
+                </button>
+              </div>
+              <a href="${item.studioLink}" target="_blank" rel="noopener noreferrer"
+                 class="text-center font-mono text-[10px] text-slate-400 hover:text-[#c49a6c] transition py-0.5">
+                Halcyon Project Studio Entry →
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function copyTextToClipboard(text) {
+      const input = document.getElementById('cms-url-input');
+      input.value = text;
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+      } catch (e) {
+        if (navigator.clipboard) navigator.clipboard.writeText(text);
+      }
+      showToast('Copied: ' + text);
+    }
+
+    function copyUrlFromInput() {
+      const input = document.getElementById('cms-url-input');
+      copyTextToClipboard(input.value);
+    }
+
+    function selectAndCopy(url, label) {
+      const badge = document.getElementById('copy-badge');
+      if (badge) badge.textContent = label.toUpperCase();
+      copyTextToClipboard(url);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      msgEl.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDirectory();
+    });
+  </script>
+</body>
+</html>
